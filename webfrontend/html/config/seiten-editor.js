@@ -19,7 +19,7 @@
 // Zwei Aufrufer, je mit eigenem Kontext: der Reiter „Seiten-Editor" im
 // Panel-Editor (seKontextReiter).
 const SE_WIDGETS=[['weather','Wetter'],['calendar','Kalender'],['audio','Audio'],['energy','Energiefluss'],
-  ['camera','Kamera'],['chart','Verlauf'],['header','Kopfzeile']];
+  ['camera','Kamera'],['chart','Verlauf'],['status','Werte'],['header','Kopfzeile']];
 const SE_PANE_NAMEN={weather:'Wetter', calendar:'Kalender', player:'Audio', energy:'Energiefluss',
   camera:'Kamera', chart:'Verlauf', status:'Werte', header:'Kopfzeile', haus:'Hausübersicht'};
 const SE_GRIFF='<svg viewBox="0 0 10 16" width="10" height="16" aria-hidden="true"><g fill="currentColor">'+
@@ -75,6 +75,7 @@ function seAnsicht(ctx){
   }
   return {pg:pg, folge:folge, raster:raster, leiste:leiste, nachRaum:nachRaum};
 }
+function sePaneWert(k){ return k==='status' ? 'status:' : paneWert(k); }
 function sePaneArt(v){ if(!v) return ''; const i=v.indexOf(':'); return i>0?v.slice(0,i):v; }
 // Zeigt die Visu das Hinweis-Symbol der Gesten (Vorgaben und Ansicht gemischt,
 // ohne Eintrag der Standard aus /api/meta)? Dann reserviert sie die Fusszeile
@@ -83,6 +84,12 @@ function gestenHinweisGilt(u){
   const an=(k, std)=>typeof u[k]==='boolean' ? u[k] : !!(META||{})[std];
   return an('gesten', 'gestenStandard') && an('gestenHinweis', 'gestenHinweisStandard');
 }
+// Kachel-Set mit Aufbau "zeile": jede Kachel ist eine Zeile (1 x 1), das Raster
+// rechnet die Visu immer selbst - die gespeicherte Groesse bleibt stehen und
+// gilt wieder mit einem anderen Set.
+function seZeile(u){ const s=kachelSetMeta(u.tileSet); return (s && s.aufbau==='zeile') ? s : null; }
+function seGr(e, r){ return r.zeile ? {w:1, h:1} : LoxRaster.groesse(e, r.cols, r.rows); }
+function seLage(liste, r){ return LoxRaster.rasterLage(r.zeile ? liste.map(()=>({w:1, h:1})) : liste, r.cols, r.rows); }
 // Raster am Vorschaugeraet, wie rasterFuer()/autoRaster() der Visu es rechnen.
 // Widget nur mit Split (die Kopfzeile ist keines: sie nimmt eine Zeile Hoehe);
 // waagerechte Seiten mit Punkten wie seitenQuer(): Split und kein quadratischer Schirm.
@@ -90,12 +97,14 @@ function seRaster(ctx, a){
   const u=ctx.ui(), g=ctx.geraet(), M=LoxRaster.VISU_MASSE, art=sePaneArt(u.pane);
   const kopf=art==='header', widget=u.split && !!art && !kopf, leiste=a.leiste.length>0;
   const quer=u.split && !LoxRaster.quadratisch(g.vw, g.vh), lm=leisteMasse(u.tileSet, g.vw, g.vh);
-  const basis={art:art, kopf:kopf, widget:widget, leiste:leiste, quer:quer, hoch:g.vh>g.vw, tabLeiste:lm};
-  if(u.auto){
+  const zs=seZeile(u), zm=n=>LoxRaster.setMass(zs.masse||{}, n, g.vw, 0);
+  const basis={art:art, kopf:kopf, widget:widget, leiste:leiste, quer:quer, hoch:g.vh>g.vw, tabLeiste:lm, zeile:!!zs};
+  if(u.auto || zs){
     const r=LoxRaster.autoRaster(Object.assign({}, M, lm, {w:g.vw, h:g.vh, ziel:u.ziel, wachsen:kachelZiel().wachsen||1,
       widget:widget, paneCols:u.paneCols||0, paneShare:(META.paneCols||{}).anteil||0, seitenQuer:quer,
       fussH:LoxRaster.fussH(u.hinweis, quer, g.vw, M.hinweisH),
-      breiten:a.raster.map(e=>({w:e.w, h:e.h})),
+      breiten:a.raster.map(e=>zs ? {w:1, h:1} : {w:e.w, h:e.h}),
+      zeile:zs ? {h:zm('--zeile-h')||72, spalte:zm('--zeile-spalte')||420} : null,
       kopfH:kopf?(ks=>Math.round(LoxRaster.KOPF_H*ks)):null, leisteH:leiste?(ks=>Math.round(LoxRaster.LEISTE_H*ks)):null}));
     return Object.assign(basis, r, {auto:true});
   }
@@ -169,7 +178,7 @@ function seKontextReiter(){
         pane:(u.panes||{})[tab()]||'', werteLeiste:Array.isArray(u.valueBar) && u.valueBar.indexOf(tab())>-1,
         tileSet:u.tileSet||'', klassisch:u.tileLayout==='classic' && !u.tileSet, hinweis:gestenHinweisGilt(u)}; },
     hide:()=>p.hide||[], tiles:()=>p.tiles||{},
-    setPane:k=>{ const v=k?paneWert(k):''; p.ui=p.ui||{}; p.ui.panes=p.ui.panes||{};
+    setPane:k=>{ const v=k?sePaneWert(k):''; p.ui=p.ui||{}; p.ui.panes=p.ui.panes||{};
       if(v) p.ui.panes[tab()]=v; else delete p.ui.panes[tab()];
       if(!Object.keys(p.ui.panes).length) delete p.ui.panes;
       markDirty(); renderPanes(p); },
@@ -199,7 +208,7 @@ function seUmschalten(ctx, id){ const a=seAnsicht(ctx);
   if(a.folge.some(e=>e.id===id)) seEntfernen(ctx, id); else if(seEinfuegen(ctx, id, a.raster.length)) seZustand(ctx.key).folgen=id; }
 function seGroesse(ctx, id, w, h){ const a=seAnsicht(ctx);
   seSchreiben(ctx.seite(), a.folge.map(e=>e.id===id ? {id:e.id, w:h===2?2:w, h:h} : e)); ctx.geaendert(); }
-function seWidget(ctx, k){ const cur=sePaneArt(ctx.ui().pane), neu=sePaneArt(paneWert(k));
+function seWidget(ctx, k){ const cur=sePaneArt(ctx.ui().pane), neu=sePaneArt(sePaneWert(k));
   ctx.setPane(cur===neu ? '' : k); }
 
 // ---- Zeichnen ----
@@ -328,7 +337,7 @@ function seFlaecheHtml(ctx, st, a, r, lage){
     h+='<div class="se-zelle" style="'+seKasten(seZelle(geo, z, s, 1, 1), g)+'"></div>';
   a.raster.forEach((e,i)=>{
     const z=lage.zeile[i]; if(Math.floor(z/R)!==st.blatt) return;
-    const gr=LoxRaster.groesse(e, r.cols, r.rows), c=seCtrl(e.id), an=st.sel===e.id;
+    const gr=seGr(e, r), c=seCtrl(e.id), an=st.sel===e.id;
     const mass=(gr.w>1||gr.h>1)?'<span class="se-mass">'+gr.w+' × '+gr.h+'</span>':'';
     const spieler=seSpieler(c, gr, ctx.ui());
     const play=spieler ? '<span class="se-play">'+(c.cover?'<img src="'+esc(c.cover)+'" alt="">':'')+
@@ -372,12 +381,13 @@ function seFeldHtml(ctx, st, a, r){
   const e=a.raster.find(x=>x.id===st.sel), m=seZustand(ctx.pkey).meldung;
   let h='<div class="grph">'+T('Ausgewählt')+'</div>'+(m?'<p class="hint se-meldung">'+esc(m)+'</p>':'');
   if(!e) return h+'<p class="hint">'+T('Kachel antippen, um Größe und Reihenfolge zu ändern.')+'</p>';
-  const c=seCtrl(e.id), i=a.raster.indexOf(e), eff=LoxRaster.groesse(e, r.cols, r.rows);
+  const c=seCtrl(e.id), i=a.raster.indexOf(e), eff=seGr(e, r);
   h+='<p class="se-name"><b>'+esc(c.name)+'</b><span>'+esc([c.roomName, c.type].filter(Boolean).join(' · '))+'</span></p>'+
+    (r.zeile ? '<p class="hint">'+esc(T('Dieses Kachel-Set zeigt jede Kachel als Zeile, eine Größe gibt es nicht.'))+'</p>' :
     '<label class="lbl">'+T('Größe')+'</label><div class="seg se-groesse">'+[[1,1],[2,1],[2,2]].map(([w,hh])=>{
       const an=e.w===w && e.h===hh;
-      return '<button type="button" data-se-gr="'+w+','+hh+'" aria-pressed="'+an+'"'+(an?' class="on"':'')+'>'+w+' × '+hh+'</button>'; }).join('')+'</div>'+
-    ((eff.w!==e.w||eff.h!==e.h)?'<p class="hint">'+esc(T('Auf diesem Gerät zeigt die Visu sie')+' '+eff.w+' × '+eff.h+' – '+T('dafür fehlen Spalten oder Zeilen.'))+'</p>':'')+
+      return '<button type="button" data-se-gr="'+w+','+hh+'" aria-pressed="'+an+'"'+(an?' class="on"':'')+'>'+w+' × '+hh+'</button>'; }).join('')+'</div>')+
+    ((!r.zeile && (eff.w!==e.w||eff.h!==e.h))?'<p class="hint">'+esc(T('Auf diesem Gerät zeigt die Visu sie')+' '+eff.w+' × '+eff.h+' – '+T('dafür fehlen Spalten oder Zeilen.'))+'</p>':'')+
     '<label class="lbl">'+T('Reihenfolge')+'</label><div class="se-knoepfe">'+
       '<button type="button" class="minibtn" data-se-mv="-1"'+(i>0?'':' disabled')+'>'+T('nach vorn')+'</button>'+
       '<button type="button" class="minibtn" data-se-mv="1"'+(i<a.raster.length-1?'':' disabled')+'>'+T('nach hinten')+'</button></div>'+
@@ -423,16 +433,37 @@ function seKopfWert(ctx, u, dazu){
   else neu=uu.filter(x=>x!==u);
   ctx.setPaneRoh(neu.length ? 'header:'+neu.join(',') : 'header');
 }
+// Werte-Widget ("status:<uuid>,..."): Bausteine als Zeilen auf der Widget-Flaeche
+function seWerteWidget(pane){ return sePaneArt(pane)==='status' ? wArg(pane).split(',').filter(Boolean) : []; }
+function seWerteWidgetHtml(ctx){
+  const uu=seWerteWidget(ctx.ui().pane);
+  return '<div class="se-kopfwerte"><label class="lbl">'+T('Werte im Widget')+'</label>'+
+    '<select data-se-werte-neu><option value="">'+T('＋ hinzufügen …')+'</option>'+controlOptions()+'</select>'+
+    ((svMax()&&uu.length>=svMax())?'<span class="ccmut">'+T('Mehr passt nicht ins Widget.')+'</span>':'')+
+    '<div class="picked">'+(uu.length
+      ? uu.map(u=>{ const c=seCtrl(u);
+          return '<span class="chip on" data-se-werte-weg="'+esc(u)+'">'+esc(c?c.name:u)+
+            '<span class="rm">'+esc((c&&c.roomName)||'')+'</span><span class="x">×</span></span>'; }).join('')
+      : '<span class="none">'+T('Bausteine wählen, sie stehen untereinander auf der Widget-Fläche.')+'</span>')+'</div></div>';
+}
+function seWerteWidgetWert(ctx, u, dazu){
+  const uu=seWerteWidget(ctx.ui().pane);
+  let neu;
+  if(dazu){ if(!u || uu.indexOf(u)>-1 || (svMax() && uu.length>=svMax())) return; neu=uu.concat([u]); }
+  else neu=uu.filter(x=>x!==u);
+  ctx.setPaneRoh('status:'+neu.join(','));
+}
 function seWidHtml(ctx){
   const u=ctx.ui(), cur=sePaneArt(u.pane);
-  return '<div class="grph">'+T('Widgets')+'</div><div class="se-wl">'+SE_WIDGETS.filter(([k])=>!!paneWert(k)).map(([k,n])=>{
-      const an=sePaneArt(paneWert(k))===cur, aus=!u.split && k!=='header';
+  return '<div class="grph">'+T('Widgets')+'</div><div class="se-wl">'+SE_WIDGETS.filter(([k])=>!!sePaneWert(k)).map(([k,n])=>{
+      const an=sePaneArt(sePaneWert(k))===cur, aus=!u.split && k!=='header';
       return '<button type="button" class="se-w'+(an?' on':'')+'" data-se-w="'+k+'" aria-pressed="'+an+'"'+(aus?' disabled':'')+'>'+
         '<span class="se-grip">'+SE_GRIFF+'</span>'+esc(T(n))+'</button>'; }).join('')+'</div>'+
     '<p class="hint">'+(u.split
       ? T('Ein Widget steht quer rechts neben den Kacheln, hochkant darunter; die Kopfzeile liegt über ihnen. Antippen oder auf die Fläche ziehen, noch einmal antippen nimmt es weg.')
       : T('Split ist aus: ein Widget daneben gibt es nicht, die Kopfzeile über den Kacheln schon.'))+'</p>'+
-    ((cur==='header' && ctx.setPaneRoh) ? seKopfWerteHtml(ctx) : '');
+    ((cur==='header' && ctx.setPaneRoh) ? seKopfWerteHtml(ctx) : '')+
+    ((cur==='status' && ctx.setPaneRoh) ? seWerteWidgetHtml(ctx) : '');
 }
 // Ganzer Editor in host. Die Filterzeile der Palette steht fest (Fokus und
 // Cursor im Suchfeld bleiben), alles andere zeichnet seZeichnen() neu.
@@ -455,7 +486,7 @@ function seZeichnen(host){
   teil('liste').innerHTML=a.pg.widget?'':sePalListeHtml(ctx, a);
   teil('wid').innerHTML=a.pg.widget?'':seWidHtml(ctx);
   if(a.pg.widget){ teil('mitte').innerHTML=seMitteHtml(ctx, st, a, null, null); teil('feld').innerHTML=''; host._seLage=null; return; }
-  const r=seRaster(ctx, a), lage=LoxRaster.rasterLage(a.raster, r.cols, r.rows);
+  const r=seRaster(ctx, a), lage=seLage(a.raster, r);
   if(st.folgen){ const i=a.raster.findIndex(e=>e.id===st.folgen); if(i>-1) st.blatt=Math.floor(lage.zeile[i]/Math.max(1,r.rows)); st.folgen=null; }
   teil('mitte').innerHTML=seMitteHtml(ctx, st, a, r, lage);
   teil('feld').innerHTML=seFeldHtml(ctx, st, a, r);
@@ -497,6 +528,8 @@ function seKlick(host, ev){
   if(weg && ctx.seiteWeg){ ev.stopPropagation(); ctx.seiteWeg(Number(weg.dataset.seSeiteWeg)); return; }
   const kw=ev.target.closest('[data-se-kopf-weg]');
   if(kw){ seKopfWert(ctx, kw.dataset.seKopfWeg, false); seZeichnen(host); return; }
+  const wwg=ev.target.closest('[data-se-werte-weg]');
+  if(wwg){ seWerteWidgetWert(ctx, wwg.dataset.seWerteWeg, false); seZeichnen(host); return; }
   const kc=ev.target.closest('.kw-chip');
   if(kc){ const e=ctx.seite(), n=kameraWahlNeu(e.widget||'', kc); if(n){ e.widget=n; ctx.geaendert(); seEigenNeu(host); seZeichnen(host); } return; }
   const ww=ev.target.closest('[data-se-wweg]');
@@ -532,6 +565,7 @@ function seAenderung(host, ev){
     if(!n) return; e.widget=n; ctx.geaendert(); seEigenNeu(host); }
   else if(t.matches('[data-se-wneu]')){ seWidgetWerte(ctx, t.value, true); seEigenNeu(host); }
   else if(t.matches('[data-se-kopf-neu]')) seKopfWert(ctx, t.value, true);
+  else if(t.matches('[data-se-werte-neu]')) seWerteWidgetWert(ctx, t.value, true);
   else return;
   seZeichnen(host);
 }
@@ -603,9 +637,9 @@ function seZiel(z, x, y){
   const s=Math.max(0, Math.min(r.cols-1, Math.floor((dx-geo.raster.x-M.pad+M.gap/2)/(geo.cw+M.gap))));
   const zr=Math.max(0, Math.min(R-1, Math.floor((dy-geo.raster.y-M.pad+M.gap/2)/(geo.ch+M.gap))));
   const zeile=seZustand(host._se.key).blatt*R+zr;
-  let i=a.raster.findIndex((e,k)=>{ const gr=LoxRaster.groesse(e, r.cols, r.rows);
+  let i=a.raster.findIndex((e,k)=>{ const gr=seGr(e, r);
     return zeile>=lage.zeile[k] && zeile<lage.zeile[k]+gr.h && s>=lage.spalte[k] && s<lage.spalte[k]+gr.w; });
-  if(i>-1){ const gr=LoxRaster.groesse(a.raster[i], r.cols, r.rows), mitte=geo.raster.x+M.pad+(lage.spalte[i]+gr.w/2)*(geo.cw+M.gap);
+  if(i>-1){ const gr=seGr(a.raster[i], r), mitte=geo.raster.x+M.pad+(lage.spalte[i]+gr.w/2)*(geo.cw+M.gap);
     if(dx>mitte) i++; }
   else i=a.raster.filter((e,k)=>lage.zeile[k]<zeile || (lage.zeile[k]===zeile && lage.spalte[k]<s)).length;
   const alt=a.raster.findIndex(e=>e.id===z.id);
@@ -623,7 +657,7 @@ function seMarke(z){
   const {a, r, geo}=host._seLage, g=host._se.geraet(), R=Math.max(1, r.rows), st=seZustand(host._se.key);
   const neu=a.raster.filter(e=>e.id!==z.id), e=a.raster.find(x=>x.id===z.id) || {id:z.id, w:seStdBreite(host._se.tiles(), z.id), h:1};
   neu.splice(z.ziel.i, 0, e);
-  const l=LoxRaster.rasterLage(neu, r.cols, r.rows), k=z.ziel.i, gr=LoxRaster.groesse(e, r.cols, r.rows);
+  const l=seLage(neu, r), k=z.ziel.i, gr=seGr(e, r);
   if(Math.floor(l.zeile[k]/R)!==st.blatt){ m.hidden=true; return; }
   m.setAttribute('style', seKasten(seZelle(geo, l.zeile[k]-st.blatt*R, l.spalte[k], gr.w, gr.h), g)); m.hidden=false;
 }
@@ -649,7 +683,7 @@ function seUp(){
     st.sel=z.id; st.folgen=z.id;
   }
   else if(zi && zi.art==='palette'){ seEntfernen(ctx, z.id); if(st.sel===z.id) st.sel=null; }
-  else if(zi && zi.art==='widget'){ if(sePaneArt(ctx.ui().pane)!==sePaneArt(paneWert(z.id))) ctx.setPane(z.id); }
+  else if(zi && zi.art==='widget'){ if(sePaneArt(ctx.ui().pane)!==sePaneArt(sePaneWert(z.id))) ctx.setPane(z.id); }
   seZeichnen(z.host);
 }
 
@@ -722,6 +756,14 @@ function renderTileEditor(){
         '<div class="ovctrl">'+overlayFields(ov.overlay,'tov_')+'</div></div>'+
       (c.stat?chartStyleRows(c,ov):'')+
       breiteRow(c,ov)+
+      lichtTippRow(c,ov)+
+      (c.type==='Gate'?'<div class="frow" style="margin-top:4px"><label class="lbl">'+T('Tor')+'</label><label class="chk" style="margin:0">'+
+        '<input type="checkbox" id="tDirekt"'+(ov.direkt?' checked':'')+'> '+T('Direkt fahren (auf / zu / stopp) statt Detailseite')+'</label></div>':'')+
+      (c.type==='CentralLightController'?'<div class="frow" style="margin-top:4px"><label class="lbl">'+T('Zentral')+'</label><label class="chk" style="margin:0">'+
+        '<input type="checkbox" id="tDirekt"'+(ov.direkt?' checked':'')+'> '+T('Tipp schaltet alles aus statt Raumliste')+'</label></div>':'')+
+      kachelErweiterungen(c,ov)+
+      '<div class="frow" style="margin-top:4px"><label class="lbl">'+T('Schutz')+'</label><label class="chk" style="margin:0">'+
+        '<input type="checkbox" id="tLang"'+(ov.lang?' checked':'')+'> '+T('Nur 1 s gedrückt halten schaltet')+'</label></div>'+
       '<div class="frow" style="margin-top:4px"><button class="minibtn" id="tileReset">Kachel zurücksetzen</button></div>'+
     '</div></div>';
   bindColor('bg'); bindColor('border'); bindColor('iconColor'); bindColor('textColor');
@@ -740,12 +782,93 @@ function renderTileEditor(){
       if(o.overlay) delete o.overlay; else o.overlay={}; pruneTile(); renderTileEditor(); renderTileList(); markDirty(); }; }
   { const ts=$('#tChartStyle'); if(ts) ts.onchange=()=>setChartStyle(ts.value); }
   { const tw=$('#tWidth'); if(tw) tw.onchange=()=>setTile('w', tw.value?parseInt(tw.value):null); }
+  { const tl=$('#tLichtTipp'); if(tl) tl.onchange=()=>setTile('lichtTipp', tl.value?parseInt(tl.value):null); }
+  { const td=$('#tDirekt'); if(td) td.onchange=()=>setTile('direkt', td.checked?true:null); }
+  { const tg=$('#tLang'); if(tg) tg.onchange=()=>setTile('lang', tg.checked?true:null); }
   { const tr=$('#tChartRange'); if(tr) tr.onchange=()=>setTile('chart', tr.value); }
+  kachelErweiterungenBinden(c);
   $('#tileReset').onclick=()=>{ if(PANELS[cur].tiles) delete PANELS[cur].tiles[tileSel]; renderTileEditor(); renderTileList(); markDirty(); };
   renderIconPick('builtin'); drawPrev();
 }
+// ---- Kachel-Erweiterungen: Warnen, Grenzwerte (Vorgaben, gelten in allen Ansichten),
+// Kopfzeile/Uhr-Seite (Kurzname, nur wenn an, ohne Rahmen), Sammelkachel, Bewohner ----
+const SAMMEL_JANEIN=['InfoOnlyDigital','Switch','Pushbutton','PresenceDetector','TimedSwitch'];
+const SAMMEL_TEXT=['TextState','InfoOnlyText'];
+function vgUi(){ const g=PANELS.__global__; if(!g) return null; g.ui=g.ui||{}; return g.ui; }
+function vgKachel(feld){ const u=vgUi(); return ((u&&u[feld])||{})[tileSel]; }
+function setVgKachel(feld,v){ const u=vgUi(); if(!u) return; const m=Object.assign({}, u[feld]||{});
+  if(v==null) delete m[tileSel]; else m[tileSel]=v;
+  if(Object.keys(m).length) u[feld]=m; else delete u[feld];
+  markieren('ansicht:__global__'); markDirty(); }
+function bausteinWahl(id, titel, gewaehlt, typen){
+  const liste=(META.controls||[]).filter(x=>x.uuid!==tileSel && typen.includes(x.type))
+    .sort((a,b)=>(a.name||'').localeCompare(b.name||''));
+  const sel=new Set(gewaehlt||[]);
+  return '<details class="bwahl" id="'+id+'" style="margin:4px 0 6px"><summary>'+esc(titel)+' <span class="bwz">('+sel.size+' '+T('gewählt')+')</span></summary>'+
+    '<input type="text" class="bwsuch" placeholder="'+esc(T('Suchen…'))+'" style="max-width:240px;margin:6px 0">'+
+    '<div class="bwlist" style="max-height:220px;overflow:auto">'+(liste.length ? liste.map(x=>'<label class="chk" style="display:block;margin:2px 0" data-n="'+esc(((x.name||'')+' '+(x.roomName||'')).toLowerCase())+'">'+
+      '<input type="checkbox" value="'+esc(x.uuid)+'"'+(sel.has(x.uuid)?' checked':'')+'> '+bausteinSymbol(x).replace('class="tico','style="display:inline-block;vertical-align:middle;margin-right:4px" class="tico')+esc(x.name)+' <span style="color:var(--muted)">· '+esc(bausteinArt(x))+'</span>'+(x.roomName?' <span style="color:var(--muted)">· '+esc(x.roomName)+'</span>':'')+'</label>').join('')
+      : '<div class="hint">'+T('Keine passenden Bausteine.')+'</div>')+'</div>'+
+    '<div class="hint">'+T('Höchstens 8.')+'</div></details>';
+}
+function bausteinWahlBinden(id, feld){
+  const box=$('#'+id); if(!box) return;
+  const su=box.querySelector('.bwsuch'); if(su) su.oninput=()=>{ const q=su.value.trim().toLowerCase();
+    box.querySelectorAll('.bwlist label').forEach(l=>{ l.hidden=!!q && !l.dataset.n.includes(q); }); };
+  box.querySelectorAll('.bwlist input').forEach(i=>i.onchange=()=>{
+    const v=[...box.querySelectorAll('.bwlist input:checked')].map(x=>x.value).slice(0,8);
+    if(v.length>=8) box.querySelectorAll('.bwlist input:not(:checked)').forEach(x=>x.disabled=true);
+    else box.querySelectorAll('.bwlist input').forEach(x=>x.disabled=false);
+    const z=box.querySelector('.bwz'); if(z) z.textContent='('+v.length+' '+T('gewählt')+')';
+    setTile(feld, v.length?v:null); });
+}
+function kachelErweiterungen(c,ov){
+  const w=vgKachel('warnen')||'', g=vgKachel('grenzwerte')||{};
+  const text=SAMMEL_TEXT.includes(c.type);
+  return '<div class="grph" style="margin-top:10px">'+T('Warnen')+'</div>'+
+    '<div class="frow"><label class="lbl">'+T('Rot, wenn')+'</label><select id="tWarnen">'+
+      [['',T('nie (Standard)')],['an',T('an (z. B. Fenster offen)')],['aus',T('aus (z. B. Alarm unscharf)')],['ruhig',T('ruhig: „Alles ok“ ohne Grün')]]
+        .map(([v,l])=>'<option value="'+v+'"'+(w===v?' selected':'')+'>'+esc(l)+'</option>').join('')+'</select></div>'+
+    (c.type==='InfoOnlyAnalog' ? '<div class="frow"><label class="lbl">'+T('Grenzwerte')+'</label>'+
+      '<input type="number" step="any" id="tGwMin" placeholder="'+esc(T('min'))+'" value="'+(g.min!=null?esc(String(g.min)):'')+'" style="max-width:100px"> '+
+      '<input type="number" step="any" id="tGwMax" placeholder="'+esc(T('max'))+'" value="'+(g.max!=null?esc(String(g.max)):'')+'" style="max-width:100px"></div>'+
+      '<div class="hint" style="margin:2px 0 6px">'+T('Außerhalb von min … max wird die Kachel rot, z. B. pH oder Chlor.')+'</div>' : '')+
+    '<div class="hint" style="margin:2px 0 6px">'+T('Warnen und Grenzwerte gelten in allen Ansichten (Vorgaben).')+'</div>'+
+    '<div class="grph" style="margin-top:10px">'+T('Kopfzeile und Uhr-Seite')+'</div>'+
+    '<div class="frow"><label class="lbl">'+T('Kurzname')+'</label><input type="text" id="tKurz" maxlength="24" value="'+esc(ov.kurz||'')+'" placeholder="'+esc(c.name||'')+'" style="max-width:200px"></div>'+
+    '<div class="frow"><label class="lbl"></label><label class="chk" style="margin:0"><input type="checkbox" id="tNurAn"'+(ov.nurAn?' checked':'')+'> '+T('Nur zeigen, wenn an (z. B. Müll heute/morgen)')+'</label></div>'+
+    '<div class="frow"><label class="lbl"></label><label class="chk" style="margin:0"><input type="checkbox" id="tFrei"'+(ov.frei?' checked':'')+'> '+T('Ohne Rahmen, eingebautes Symbol')+'</label></div>'+
+    '<div class="grph" style="margin-top:10px">'+T('Zusammenfassen')+'</div>'+
+    bausteinWahl('tMit', text ? T('Sammelkachel: weitere Abfall-Texte (Müll)') : T('Sammelkachel: weitere Ja/Nein-Bausteine (z. B. Bewohner)'),
+      ov.mit, text ? SAMMEL_TEXT : SAMMEL_JANEIN.concat([c.type]))+
+    ((c.type==='Switch'||c.type==='Pushbutton') ? bausteinWahl('tBewohner', T('Bewohner an diesem Schalter (z. B. Abwesend)'), ov.bewohner, SAMMEL_JANEIN) : '')+
+    '<div class="hint" style="margin:2px 0 6px">'+T('Sammelkachel: eine Kachel nennt, welche der Bausteine an sind („Anna, Ben da“, „Alle da“); Name = Teil nach dem Doppelpunkt. Bei Abfall-Texten zeigt sie die nächste Abholung.')+'</div>';
+}
+function kachelErweiterungenBinden(c){
+  { const x=$('#tWarnen'); if(x) x.onchange=()=>setVgKachel('warnen', x.value||null); }
+  { const a=$('#tGwMin'), b=$('#tGwMax');
+    const gw=()=>{ const e={}; const mn=parseFloat(a.value), mx=parseFloat(b.value);
+      if(!isNaN(mn)) e.min=mn; if(!isNaN(mx)) e.max=mx; setVgKachel('grenzwerte', Object.keys(e).length?e:null); };
+    if(a) a.onchange=gw; if(b) b.onchange=gw; }
+  { const x=$('#tKurz'); if(x) x.onchange=()=>setTile('kurz', x.value.trim()||null); }
+  { const x=$('#tNurAn'); if(x) x.onchange=()=>setTile('nurAn', x.checked?true:null); }
+  { const x=$('#tFrei'); if(x) x.onchange=()=>setTile('frei', x.checked?true:null); }
+  bausteinWahlBinden('tMit','mit'); bausteinWahlBinden('tBewohner','bewohner');
+}
 // Breite der Kachel in Spalten: zwei fuer Audio, Raumregelung und Energiefluss
 // (Standard nach Typ, Liste vom Server: META.kachelBreit), je Kachel uebersteuerbar
+// Lichtsteuerung: was ein kurzer Tipp auf die Kachel tut. Standard = Menue oeffnen;
+// mit Stimmung schaltet der Tipp aus bzw. in die Stimmung, langer Druck oeffnet das Menue.
+function lichtTippRow(c,ov){
+  if(c.type!=='LightControllerV2') return '';
+  const lc=(META.lichtStimmungen||[]).find(x=>x.uuid===c.uuid), moods=(lc&&lc.moods)||[{id:777,name:'Viel Licht'}];
+  const cur=ov.lichtTipp?String(ov.lichtTipp):'';
+  return '<div class="frow" style="margin-top:4px"><label class="lbl">'+T('Antippen')+'</label>'+
+    '<select id="tLichtTipp"><option value=""'+(cur===''?' selected':'')+'>'+T('Menü öffnen (Standard)')+'</option>'+
+    moods.map(m=>'<option value="'+esc(String(m.id))+'"'+(cur===String(m.id)?' selected':'')+'>'+
+      esc(T('Schalten: aus / ')+m.name)+'</option>').join('')+'</select></div>'+
+    '<div class="hint" style="margin:2px 0 6px">'+T('Mit „Schalten“: kurz tippen schaltet aus bzw. in die Stimmung, lang drücken öffnet das Menü.')+'</div>';
+}
 function breiteRow(c,ov){
   const breit=(META.kachelBreit||[]).indexOf(c.type)>=0, cur=ov.w?String(ov.w):'';
   const opts=[['',T('Standard')+' ('+(breit?T('breit'):T('schmal'))+')'],['1',T('1 Spalte')],['2',T('2 Spalten (breit)')]];

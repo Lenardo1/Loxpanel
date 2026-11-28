@@ -671,3 +671,23 @@
   .wznote code{background:var(--panel2);border-radius:3px;padding:1px 5px;}
   @media(max-width:900px){ .wzbox.ge{height:auto;} .ge-body{grid-template-columns:1fr;} .ge-links{border-right:0;border-bottom:1px solid var(--line);}
     .ge-vor{height:320px;flex:none;} }
+
+/* Bausteinauswahl mit Symbol (config/auswahl.js) */
+.bwknopf{display:inline-flex;align-items:center;gap:8px;max-width:420px;min-width:200px;padding:6px 10px;border:1px solid var(--line,#3a3f49);border-radius:8px;background:var(--card,#1d2027);color:inherit;font:inherit;cursor:pointer;text-align:left}
+.bwknopf .tico,.bwpop .tico{width:20px;height:20px;background:var(--muted,#9aa3ad);flex:none;-webkit-mask:var(--u) no-repeat center/contain;mask:var(--u) no-repeat center/contain}
+.bwknopf .tico.gen,.bwpop .tico.gen{background:#3a3f49;border-radius:4px;-webkit-mask:none;mask:none}
+.bwpop{position:absolute;z-index:9999;width:min(460px,calc(100vw - 16px));max-height:60vh;display:flex;flex-direction:column;gap:6px;padding:8px;border:1px solid var(--line,#3a3f49);border-radius:10px;background:var(--card,#1d2027);box-shadow:0 8px 28px rgba(0,0,0,.45)}
+.bwpop-such{width:100%;max-width:none}
+.bwpop-list{overflow:auto;min-height:0}
+.bwpop-raum{font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted,#9aa3ad);padding:8px 6px 2px}
+.bwpop-row{display:flex;align-items:center;gap:8px;padding:6px;border-radius:6px;cursor:pointer}
+.bwpop-row:hover{background:rgba(255,255,255,.06)}
+.bwpop-nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bwpop-art{flex:none;font-size:12px;color:var(--muted,#9aa3ad)}
+.bwpop-leer{padding:10px;color:var(--muted,#9aa3ad)}
+
+/* Seiten-Editor-Knopf unter Inhalt → Eigene Auswahl */
+.se-cta{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:8px 0 14px;padding:14px 16px;border:1px solid var(--accent);border-radius:6px;background:var(--panel2);}
+.se-cta .btn{font-size:15px;padding:12px 22px;display:inline-flex;align-items:center;gap:10px;}
+.se-cta-ic{font-size:18px;line-height:1;}
+.se-cta .hint{margin:0;flex:1 1 220px;}
