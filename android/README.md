@@ -106,6 +106,22 @@ läuft, bevor die Anzeige etwas lädt:
   Wächter; fällt der Server im Netz aus, lädt die Anzeige alle 2 s neu. Die
   App verhält sich wie Fully Kiosk: Der Konfigurator meldet sie unter „Neues
   Gerät gefunden“ und vergibt Namen und Ansicht.
+- **Nur im Hintergrund (Begleit-Tablet):** Vorn bleibt eine andere App, z. B.
+  die Loxone-App. LoxPanel blendet dort das Wetter ein, wenn in der
+  Loxone-App kein Menü und keine Detailansicht offen ist, schaltet das Display
+  über den Bewegungsmelder und meldet sich beim Plugin „BLE Presence“ als
+  Scanner (`BegleiterDienst`, `BlePresenceService`, `WetterOverlay`). Ins Feld
+  kommt die Adresse des LoxPanel-Servers. Die Wahl zeigt die App nur, solange
+  sie noch nicht eingerichtet ist. Dafür braucht sie zusätzliche Rechte, die
+  man am Tablet freigibt: Standort und Bluetooth für den Scanner, „Über anderen
+  Apps einblenden“ und die Bedienungshilfe für das Wetter, Systemeinstellungen
+  ändern für die Helligkeit. Der Konfigurator zeigt den Zustand des Scanners
+  unter *Geräte*.
+
+**Offene Schnittstellen:** Der Weckdienst (`WachDienst`, Port 2971, Display
+an/aus per HTTP) und `/api/begleiter` am Server haben keine Anmeldung. Beides
+ist nur aktiv, wenn man es nutzt, und gehört deshalb nur in ein vertrautes
+Heimnetz.
 
 Später ändern: auf der Uhr-Seite den Finger drei Sekunden liegen lassen
 (`KioskActivity.LANGER_DRUCK_MS`; das Display wacht dabei wie bei jedem Tippen
