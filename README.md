@@ -89,6 +89,32 @@ im Browser – ganz ohne Programmierung und ohne die Loxone-App.
   aus bzw. in eine gewählte Stimmung (langer Druck öffnet weiter das Menü), Tore
   fahren per Tipp auf/zu/stopp statt Detailseite, und auf Wunsch schaltet eine
   Kachel nur nach 1 s gedrückt halten (Schutz z. B. für „Abwesend“).
+  Einstellbar unter *Ansicht → Aussehen → Kacheln gestalten*, Kachel anklicken.
+- **Weitere Kachel-Optionen** (unter *Ansicht → Aussehen → Kacheln gestalten*,
+  Kachel anklicken): **Warnen** färbt eine Kachel rot, wenn etwas an bzw. aus
+  ist (z. B. Fenster offen), **Grenzwerte** tun das für Messwerte (z. B. pH am
+  Pool). Dazu **Kurzname**, **nur zeigen, wenn an** (z. B. Müll heute/morgen),
+  **Sammelkachel** (mehrere Ja/Nein-Bausteine in einer Kachel: „Anna, Ben da“,
+  „Alle da“; bei Abfall-Texten die nächste Abholung) und **Bewohner** an einem
+  Schalter wie „Abwesend“. Warnen und Grenzwerte gelten in allen Ansichten.
+- **Kachel-Set „Loxone-App (Zeilen)“ und Anzeige** (unter *Ansicht →
+  Aussehen*): flache Zeilen und Tab-Leiste wie in der Loxone-App, eigene
+  Akzentfarbe je Ansicht. In der Gruppe *Anzeige*: ohne Raumnamen, Uhr-Seite
+  schwarz (Sparmodus), Kopfzeile ohne Kästen und Schirm-Hinweis bei Regen.
+- **Kopfzeile:** eine schmale Zeile über den Kacheln mit Uhr, Wetter und frei
+  gewählten Werten, statt eines Widgets daneben. Einstellbar unter *Ansicht →
+  Inhalt → Widget, Kopfzeile, Werteleiste*, für eigene Seiten im Seiten-Editor.
+- **Nacht mit mehreren Auslösern:** unter *Vorgaben → Nacht → Auslöser*. Es ist
+  Nacht, sobald einer der gewählten Bausteine an ist, ohne Auslöser entscheidet
+  der Sonnenuntergang.
+- **Begleit-Tablet und BLE-Scanner** (Android-App): Beim Einrichten der App
+  „Nur im Hintergrund (Begleit-Tablet)“ wählen. Vorn bleibt eine andere App,
+  z. B. die Loxone-App, LoxPanel blendet das Wetter ein, schaltet das Display
+  über den Bewegungsmelder und meldet sich beim Plugin „BLE Presence“ als
+  Scanner. Den Zustand zeigt der Konfigurator unter *Geräte*. Braucht
+  zusätzliche Android-Rechte (Standort, Bluetooth, Bedienungshilfe). Weckdienst
+  und Begleit-Schnittstelle sind im Heimnetz ohne Anmeldung erreichbar, sobald
+  man sie nutzt.
 - **Ein Design für alle Geräte:** dieselbe Oberfläche skaliert auf Wandpanel,
   Tablet und Smartphone.
 - **Display nach Anwesenheit:** auf Android-Panels (LoxPanel-App, Fully Kiosk,
@@ -169,6 +195,7 @@ LoxPanel erkennt die Bausteine automatisch aus der Miniserver-Struktur (kein man
 <tr><td><code>SolarPumpController</code></td><td>Solarpumpen-Steuerung</td><td align="center">⬜</td><td></td></tr>
 <tr><td><code>SpotPriceOptimizer</code></td><td>Strompreis-Optimierer</td><td align="center">⬜</td><td></td></tr>
 <tr><td><code>Wallbox</code></td><td>Wallbox / Ladestation</td><td align="center">⬜</td><td></td></tr>
+<tr><td><code>Wallbox2</code></td><td>Wallbox (Gen. 2)</td><td align="center">✅</td><td>Kachel und Detailseite</td></tr>
 <tr><th colspan="4" align="left">Klima / Heizung</th></tr>
 <tr><td><code>AcControl</code></td><td>Klimaanlage / AC</td><td align="center">✅</td><td>Modus/Fan/Soll</td></tr>
 <tr><td><code>ClimateControllerUS</code></td><td>Klimaregelung (US)</td><td align="center">✅</td><td></td></tr>
@@ -453,6 +480,7 @@ und ohne LoxBerry.
 
 Vollständige Release-Notes: [GitHub Releases](https://github.com/Lenardo1/Loxpanel/releases).
 
+- **1.0.3** – **Kacheln direkt schalten** (von DuettM): Licht per Tipp in eine Stimmung, Tor direkt auf/zu, Schutz durch 1 s Halten. Aus der Sammlung von DuettM außerdem **Loxone-App-Optik**, **Begleit-Tablet**, **BLE-Scanner**, **Standby**, **Kopfzeile** und neue Kachel-Optionen (Warnen, Grenzwerte, Kurzname, nur An, frei, Sammelkachel, Bewohner, Zentral-Licht direkt), alle im Konfigurator einstellbar. Der Konfigurator zeigt bei jeder Bausteinauswahl **Symbol, Art und Raum** mit Suche, das Widget **„Werte“** ist wieder im Seiten-Editor wählbar, und der Seiten-Editor ist unter Inhalt → Eigene Auswahl über einen großen Knopf erreichbar. Jede Kachelseite lässt sich über das Widget groß ziehen. Kameras beenden ihren Strom beim Entfernen wirklich und wählen beim Einrichten die Intercom mit Bild vor. Die Einrichtungskarte erscheint nicht mehr beim nächtlichen Neustart.
 - **1.0.2** – **Widget groß ziehen:** Doppeltipp aufs Widget oder der Pfeil am Rand zieht es im Split über die Kacheln, ein Anlagenschema oder die Türsprechanlage zieht der Gegenpfeil über das Widget; nach einstellbarer Zeit (Konfigurator „Widget groß“, Standard 30 s) geht es von selbst zurück. Klingelt es, wird die **Türsprechanlage automatisch groß**, auf Wunsch mit **Klingelton** (Vorgaben → Verhalten). **Gegensprechen** auch mit einem Server im Netz (LoxBerry/Docker), Displays werden unter Einstellungen → SIP freigegeben. Gestapelte Kameras teilen sich wieder die Höhe des Widgets.
 - **1.0.1** – **Grafana-Sammel-Panels** mit vielen Datenpunkten zeigen bis zu 12 Linien (vorher 6), mit eigenen Farben und knapper Legende. Die **Verlaufs-Pane** zeichnet Diagramme in der echten Pane-Größe, Linien und Schrift werden nicht mehr in die Höhe gezogen oder gestaucht.
 - **1.0.0** – Erste stabile Version. **Verläufe aus Grafana** (z. B. Stats4Lox-Daten) als Verlauf-Widget mit 24 h / 7 Tage / 30 Tage, eingerichtet unter Einstellungen → Grafana. **Klimaregler** zeigt, welche Räume Heiz- oder Kühlanforderung haben (mit Ist-/Soll-Temperatur, Tipp öffnet den Raum). **Mehrere Kameras pro Widget**, gestapelt in voller Höhe oder zum Blättern; **Widget-Pager** mit blätterbaren Seiten je Widget. **Strompreis-Optimierer** (Preis, Prognose, Zyklus starten/abbrechen), **Energiefluss** mit Hausverbrauch in der Mitte, **aktive zuerst** bei Zentralen und Fensterüberwachung. Kameras: ein Strom je Kamera für alle Zuschauer mit selbständigem Neuverbinden, Bild passt in flache Felder. Wecker zeigt die nächste Weckzeit in Ortszeit. Android-App hält WLAN und CPU wach, solange der Server läuft. LoxBerry-Plugin startet nach einem Update nicht mehr neu.
