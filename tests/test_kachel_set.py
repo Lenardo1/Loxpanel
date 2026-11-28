@@ -73,18 +73,28 @@ def test_zeile_rechnet_das_raster_immer_selbst():
     assert app.resolve_profile("default")["gridAuto"] == 0
 
 
-def test_groessen_des_sets_gehen_vor_die_vorgaben():
+def test_vorgaben_gehen_vor_die_groessen_des_sets():
+    # Globale Vorgaben bleiben stehen, auch mit Kachel-Set. Das Set fuellt
+    # nur die Groessen, die weder Vorgabe noch Ansicht einstellen.
     app = _App({"default": {"ui": {}},
                 "app": {"ui": {"tileSet": "loxapp"}},
                 "eigen": {"ui": {"tileSet": "loxapp", "nameSize": 22}}})
     app.theme = {"ui": {"iconSize": 38, "nameSize": 18, "subSize": 15, "roomSize": 11}, "states": {}}
-    soll = KACHEL_SETS["loxapp"]["groessen"]
     v = app.resolve_profile("app")["vars"]
-    assert (v["--ico-size"], v["--name-size"], v["--sub-size"]) == \
-        (f"{soll['iconSize']}px", f"{soll['nameSize']}px", f"{soll['subSize']}px")
-    assert v["--room-size"] == "11px"                    # bringt das Set nicht mit: Vorgabe gilt
+    assert (v["--ico-size"], v["--name-size"], v["--sub-size"], v["--room-size"]) == \
+        ("38px", "18px", "15px", "11px")
     v = app.resolve_profile("eigen")["vars"]
     assert v["--name-size"] == "22px"                    # an der Ansicht eingestellt
-    assert v["--sub-size"] == f"{soll['subSize']}px"
-    v = app.resolve_profile("default")["vars"]           # ohne Set bleibt es bei den Vorgaben
+    assert v["--sub-size"] == "15px"                     # Vorgabe
+    v = app.resolve_profile("default")["vars"]
     assert (v["--ico-size"], v["--name-size"], v["--sub-size"]) == ("38px", "18px", "15px")
+
+
+def test_ohne_vorgaben_gelten_die_groessen_des_sets():
+    app = _App({"app": {"ui": {"tileSet": "loxapp"}}})
+    app.theme = {"ui": {}, "states": {}}
+    soll = KACHEL_SETS["loxapp"]["groessen"]
+    v = app.resolve_profile("app")["vars"]
+    for var, key in (("--ico-size", "iconSize"), ("--name-size", "nameSize"), ("--sub-size", "subSize")):
+        if key in soll:
+            assert v[var] == f"{soll[key]}px"
