@@ -89,6 +89,32 @@ im Browser – ganz ohne Programmierung und ohne die Loxone-App.
   aus bzw. in eine gewählte Stimmung (langer Druck öffnet weiter das Menü), Tore
   fahren per Tipp auf/zu/stopp statt Detailseite, und auf Wunsch schaltet eine
   Kachel nur nach 1 s gedrückt halten (Schutz z. B. für „Abwesend“).
+  Einstellbar unter *Ansicht → Aussehen → Kacheln gestalten*, Kachel anklicken.
+- **Weitere Kachel-Optionen** (unter *Ansicht → Aussehen → Kacheln gestalten*,
+  Kachel anklicken): **Warnen** färbt eine Kachel rot, wenn etwas an bzw. aus
+  ist (z. B. Fenster offen), **Grenzwerte** tun das für Messwerte (z. B. pH am
+  Pool). Dazu **Kurzname**, **nur zeigen, wenn an** (z. B. Müll heute/morgen),
+  **Sammelkachel** (mehrere Ja/Nein-Bausteine in einer Kachel: „Anna, Ben da“,
+  „Alle da“; bei Abfall-Texten die nächste Abholung) und **Bewohner** an einem
+  Schalter wie „Abwesend“. Warnen und Grenzwerte gelten in allen Ansichten.
+- **Kachel-Set „Loxone-App (Zeilen)“ und Anzeige** (unter *Ansicht →
+  Aussehen*): flache Zeilen und Tab-Leiste wie in der Loxone-App, eigene
+  Akzentfarbe je Ansicht. In der Gruppe *Anzeige*: ohne Raumnamen, Uhr-Seite
+  schwarz (Sparmodus), Kopfzeile ohne Kästen und Schirm-Hinweis bei Regen.
+- **Kopfzeile:** eine schmale Zeile über den Kacheln mit Uhr, Wetter und frei
+  gewählten Werten, statt eines Widgets daneben. Einstellbar unter *Ansicht →
+  Inhalt → Widget, Kopfzeile, Werteleiste*, für eigene Seiten im Seiten-Editor.
+- **Nacht mit mehreren Auslösern:** unter *Vorgaben → Nacht → Auslöser*. Es ist
+  Nacht, sobald einer der gewählten Bausteine an ist, ohne Auslöser entscheidet
+  der Sonnenuntergang.
+- **Begleit-Tablet und BLE-Scanner** (Android-App): Beim Einrichten der App
+  „Nur im Hintergrund (Begleit-Tablet)“ wählen. Vorn bleibt eine andere App,
+  z. B. die Loxone-App, LoxPanel blendet das Wetter ein, schaltet das Display
+  über den Bewegungsmelder und meldet sich beim Plugin „BLE Presence“ als
+  Scanner. Den Zustand zeigt der Konfigurator unter *Geräte*. Braucht
+  zusätzliche Android-Rechte (Standort, Bluetooth, Bedienungshilfe). Weckdienst
+  und Begleit-Schnittstelle sind im Heimnetz ohne Anmeldung erreichbar, sobald
+  man sie nutzt.
 - **Ein Design für alle Geräte:** dieselbe Oberfläche skaliert auf Wandpanel,
   Tablet und Smartphone.
 - **Display nach Anwesenheit:** auf Android-Panels (LoxPanel-App, Fully Kiosk,
