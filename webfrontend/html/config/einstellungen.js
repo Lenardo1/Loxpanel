@@ -166,7 +166,6 @@ function einrichtungAnwenden(s){
   if(!EINR){ if(vorher) einrichtungFertig(s.nControls); return; }
   const titel=T('Erst den Miniserver verbinden');
   document.querySelectorAll('.rub').forEach(b=>{ if(b.dataset.rub!=='settings' && b.dataset.rub!=='overview'){ b.disabled=true; b.title=titel; } });
-  { const og=$('#ovGeraetEinrichten'); if(og) og.hidden=true; }   // ohne Struktur gibt es nichts einzurichten
   const ab=$('#addBtn'); if(ab){ ab.disabled=true; ab.title=titel; }
   const pl=$('#plist'); if(pl) pl.classList.add('gesperrt');
   $('#einrOk').hidden=true; $('#einr').hidden=false;

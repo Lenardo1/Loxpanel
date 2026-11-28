@@ -639,6 +639,8 @@
   /* ---- Gerät einrichten: grosser Start-Knopf (Übersicht) und Leiste der Schritte ---- */
   .as-start{display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:#161018;border:0;border-radius:9px;padding:12px 20px;font:inherit;font-size:15px;font-weight:700;cursor:pointer;}
   .as-start:hover{filter:brightness(1.06);}
+  .side-start{width:100%;justify-content:center;}
+  .side-start:disabled{opacity:.45;cursor:not-allowed;filter:none;}
   .wzo[disabled],.wzo.aus{opacity:.45;cursor:not-allowed;}
   /* ---- Gerät verbinden (Einrichtung neu, Schritt 5): drei Wege, je eine Zeile zum Kopieren ---- */
   .wzbox.gv{max-width:860px;}
@@ -695,7 +697,7 @@
   /* ---------- Anleitung (hilfe/inhalt.html): Reiter "Anleitung" im Konfigurator und Seite /hilfe ----------
      Links Suche und Gliederung, rechts der Text. Die Geraete-Grafiken darin nutzen die .ovw-Regeln oben. */
   #overviewHost{max-width:1240px;}
-  .hl{display:grid;grid-template-columns:250px minmax(0,1fr);gap:30px;align-items:start;margin-top:18px;}
+  .hl{display:grid;grid-template-columns:250px minmax(0,1fr);gap:30px;align-items:start;}
   .hl-side{position:sticky;top:0;max-height:calc(100vh - 150px);overflow-y:auto;display:flex;flex-direction:column;gap:10px;
     padding-right:4px;}
   .hl-suche{position:relative;}

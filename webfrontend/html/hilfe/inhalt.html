@@ -107,7 +107,7 @@ $BIN/loxpanel-ctl.sh port 8098  # Port einstellen (startet LoxPanel damit neu)
 $BIN/loxpanel-ctl.sh zustand    # Port, läuft, gestoppt seit, wer den Port belegt</code></pre>
 
       <h3 id="install-android">Android-App</h3>
-      <p>Die <code>LoxPanel-Server.apk</code> vom <a href="https://github.com/Lenardo1/Loxpanel/releases/latest" target="_blank" rel="noopener">neuesten Release</a> laden und auf dem Tablet installieren. Sie läuft auch auf 32-bit-Geräten. Beim ersten Start fragt die App, wo der Server läuft:</p>
+      <p>Die <code>LoxPanel-Server.apk</code> von der <a href="https://github.com/Lenardo1/Loxpanel/releases/latest" target="_blank" rel="noopener">GitHub-Release-Seite</a> laden (neueste Version) und auf dem Tablet installieren. Sie läuft auch auf 32-bit-Geräten. Beim ersten Start fragt die App, wo der Server läuft:</p>
       <dl>
         <dt>Auf diesem Gerät</dt><dd>Die App startet den eingebauten Server. Der Konfigurator ist im Heimnetz unter <code>http://&lt;IP des Tablets&gt;:8099/config</code> erreichbar, die App zeigt die Adresse an. Autostart nach dem Booten, Vollbild und eigener Bildschirmschoner sind dabei.</dd>
         <dt>Im Netz</dt><dd>Die App zeigt die Visu eines anderen LoxPanel-Servers (LoxBerry, Docker, anderes Tablet). Ins Feld kommt <code>host</code> oder <code>host:port</code>; die Zeile aus <a href="#geraet-verbinden">Gerät verbinden</a> darf samt <code>http://</code> eingefügt werden. Die App prüft den Server und meldet sich dann im Konfigurator wie ein neues Gerät.</dd>
@@ -134,7 +134,7 @@ $BIN/loxpanel-ctl.sh zustand    # Port, läuft, gestoppt seit, wer den Port bele
       <div class="tipp warn"><p><b>Offene Schnittstellen:</b> Der Weckdienst der App (Port 2971) und <code>/api/begleiter</code> am Server haben keine Anmeldung. Beide sind nur aktiv, wenn man sie nutzt, und gehören in ein vertrautes Heimnetz.</p></div>
 
       <h3 id="install-docker">Docker</h3>
-      <p>Gleiches Image wie beim Plugin, für amd64, arm64 und armv7:</p>
+      <p>Gleiches Image wie beim Plugin, für amd64, arm64 und armv7. Neue Versionen und Änderungen stehen auf der <a href="https://github.com/Lenardo1/Loxpanel/releases/latest" target="_blank" rel="noopener">GitHub-Release-Seite</a>.</p>
 <pre><code>services:
   loxpanel:
     image: ghcr.io/lenardo1/loxpanel:latest
@@ -205,8 +205,8 @@ volumes:
       <p>Sobald ein Gerät die Visu öffnet, meldet der Konfigurator oben „Neues Gerät gefunden“.</p>
 
       <h3 id="geraet-einrichten">Gerät einrichten</h3>
-      <p class="ort">Konfigurator → <b>Übersicht</b> oder <b>Geräte</b> → <b>＋ Gerät einrichten</b></p>
-      <p>Der Assistent fragt nur, was das Gerät zeigen soll: einen Raum, das ganze Haus oder dasselbe wie ein anderes Gerät. Rechts steht eine Vorschau in der Größe des Geräts. „Fertig“ legt die Ansicht an und schickt sie sofort aufs Gerät. Raster, Farben, Schrift, Uhr-Seite und Display-Abschaltung kommen aus den <a href="#vorgaben">Vorgaben</a> und lassen sich danach unter <a href="#ansichten">Ansichten</a> ändern. „Leer anlegen“ legt eine Ansicht ohne Vorschlag an.</p>
+      <p class="ort">Konfigurator → Seitenleiste oder <b>Geräte</b> → <b>＋ Gerät einrichten</b></p>
+      <p>Der Assistent fragt nur, was das Gerät zeigen soll: einen Raum, das ganze Haus oder dasselbe wie ein anderes Gerät. Rechts steht eine Vorschau in der Größe des Geräts. „Fertig“ legt die Ansicht an und schickt sie sofort aufs Gerät. Raster, Farben, Schrift, Uhr-Seite und Display-Abschaltung kommen aus den <a href="#vorgaben">Vorgaben</a> und lassen sich danach unter <a href="#ansichten">Ansichten</a> ändern. „Leer anlegen“ legt eine Ansicht ohne Vorschlag an. Eine neue Ansicht entsteht immer über „Gerät einrichten“.</p>
     </section>
 
     <!-- ================================================================ -->

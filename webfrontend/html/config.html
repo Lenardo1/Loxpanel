@@ -14,7 +14,8 @@
     <div class="brand">LoxPanel<small>Konfiguration</small></div>
     <div class="sectlbl">Ansichten</div>
     <div class="plist" id="plist"></div>
-    <button class="addbtn" id="addBtn">＋ Neue Ansicht</button>
+    <!-- Geraet einrichten legt die Ansicht gleich mit an; ersetzt "+ Neue Ansicht" (beide oeffneten denselben Editor) -->
+    <button class="as-start side-start" id="addBtn" data-i18n>＋ Gerät einrichten</button>
     <div class="navacts">
       <a class="navbtn" href="/" target="_blank" id="openVisu">
         <span class="nbico">↗</span>
@@ -50,8 +51,6 @@
       <div class="neu-banner" id="neuGeraet" hidden></div>
       <!-- Anleitung (frueher Uebersicht): Geraet einrichten, darunter die Anleitung -->
       <div id="overviewHost" class="ovw">
-        <button class="as-start" id="ovGeraetEinrichten" data-i18n>＋ Gerät einrichten</button>
-        <p class="lead" style="margin-top:6px" data-i18n>Ein Gerät, das die Visu öffnet, meldet sich oben von selbst. „Gerät einrichten“ fragt nur, was es zeigen soll – einen Raum, das ganze Haus oder dasselbe wie ein anderes Gerät – und zeigt es sofort.</p>
         <!-- Anleitung: links Suche und Gliederung, rechts der Text (hilfe/inhalt.html, geladen von hilfe/hilfe.js) -->
         <div class="hl">
           <div class="hl-side" id="hlSide">
