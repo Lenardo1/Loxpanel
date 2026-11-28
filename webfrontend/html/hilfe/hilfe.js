@@ -38,8 +38,9 @@
       a.textContent=(nr?nr.textContent+'. ':'')+[].slice.call(h2.childNodes)
         .filter(function(n){return n!==nr;}).map(function(n){return n.textContent;}).join('');
       toc.appendChild(a); eintraege.push({a:a, el:k});
-      [].slice.call(k.querySelectorAll(':scope > h3[id]')).forEach(function(h){
-        var b=document.createElement('a'); b.href='#'+h.id; b.className='t3'; b.dataset.ziel=h.id;
+      // Unterabschnitte (h3) und deren Unterpunkte (h4) mit Anker, in Lesereihenfolge
+      [].slice.call(k.querySelectorAll(':scope > h3[id], :scope > h4[id]')).forEach(function(h){
+        var b=document.createElement('a'); b.href='#'+h.id; b.className=h.tagName==='H4'?'t4':'t3'; b.dataset.ziel=h.id;
         b.textContent=h.textContent; toc.appendChild(b); eintraege.push({a:b, el:h});
       });
     });
