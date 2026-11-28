@@ -100,13 +100,16 @@ function renderList(){
 // ---- Rubriken / Reiter-Steuerung ----
 function setRubric(r){
   // Ersteinrichtung: ohne Struktur fuehrt jeder Weg zu Settings -> Miniserver
-  if(EINR){ r='settings'; if(!EINR_SUBS.includes(subSet)) subSet='miniserver'; }
+  // (die Anleitung bleibt offen, sie hilft gerade beim Einrichten)
+  if(EINR && r!=='overview'){ r='settings'; if(!EINR_SUBS.includes(subSet)) subSet='miniserver'; }
   rubric=r;
+  hilfeLink();
   if(r==='vorgaben'){ if(cur!=='__global__'){ letzteAnsicht=cur; cur='__global__'; tileSel=null; renderList(); } }
   else if(cur==='__global__'){ cur=(letzteAnsicht&&PANELS[letzteAnsicht])?letzteAnsicht:ersteAnsicht(); tileSel=null; renderList(); }
   document.querySelectorAll('.rub').forEach(b=>b.classList.toggle('active',b.dataset.rub===r));
   const ov=r==='overview', pc=r==='pconf', vg=r==='vorgaben', dv=r==='devices', dp=r==='displays';
   const oh=$('#overviewHost'); if(oh) oh.style.display = ov?'':'none';
+  if(ov) hilfeLaden();
   const dph=$('#displaysHost'); if(dph) dph.style.display = dp?'':'none';
   $('#pconfHost').style.display = (pc||vg)?'':'none';
   $('#setHost').style.display = (ov||pc||vg||dv||dp)?'none':'';
@@ -118,18 +121,50 @@ function setRubric(r){
   if(pc||vg){ renderEditor(); }
   else { renderSubtabs(); showSub(subSet); }
 }
-function ersteAnsicht(){ return PANELS.default ? 'default' : (Object.keys(PANELS).find(k=>k!=='__global__')||null); }
-document.querySelectorAll('.rub').forEach(b=>b.onclick=()=>setRubric(b.dataset.rub));
-document.querySelectorAll('.ovbox').forEach(b=>b.onclick=()=>{
-  const g=(b.dataset.goto||'').split(':'), r=g[0], sub=g[1];
+// Reiter "Anleitung" (frueher Uebersicht): hilfe/hilfe.js laedt hilfe/inhalt.html beim ersten Oeffnen.
+// Knopf "Hilfe" in der Seitenleiste: merkt sich den Abschnitt zum Bereich, in dem man gerade
+// ist, und springt beim Klick dorthin. Die Anker heissen wie die Reiter-Schluessel.
+const HILFE_RUBRIK={pconf:'ansicht-', vorgaben:'vorgaben-', settings:'einstellungen-'};
+function hilfeLink(sub){
+  const a=$('#openHilfe'); if(!a || rubric==='overview') return;
+  let z='konfigurator';
+  if(rubric==='displays') z='geraete';
+  else if(HILFE_RUBRIK[rubric]){
+    const k=sub || subAktiv();
+    if(k) z=HILFE_RUBRIK[rubric]+k;
+  }
+  a.href='/hilfe#'+z; a.dataset.ziel=z;
+}
+function hilfeLaden(){
+  if(!window.LoxHilfe) return;
+  const side=$('#hlSide'), menu=$('#hlMenu');
+  const zu=()=>{ if(side) side.classList.remove('offen'); if(menu) menu.setAttribute('aria-expanded','false'); };
+  if(menu && !menu.onclick) menu.onclick=()=>{ const o=side.classList.toggle('offen'); menu.setAttribute('aria-expanded', o?'true':'false'); };
+  LoxHilfe.laden({inhalt:$('#hlText'), toc:$('#hlToc'), suche:$('#hlSuche'), leeren:$('#hlLeeren'),
+    treffer:$('#hlTreffer'), scroller:$('#scroll'), geheZu:geheZu, nachSprung:zu});
+}
+function hilfeZeigen(z){ setRubric('overview'); if(window.LoxHilfe) LoxHilfe.springe(z||''); }
+{ const a=$('#openHilfe'); if(a) a.onclick=e=>{
+    if(e.ctrlKey||e.metaKey||e.shiftKey||e.button===1) return;   // neuer Tab: /hilfe#...
+    e.preventDefault(); hilfeZeigen(a.dataset.ziel||'konfigurator'); }; }
+// Verweise wie "Erprobte Hardware: in der Anleitung" (data-hilfe="<anker>")
+document.addEventListener('click', e=>{
+  const a=e.target.closest('[data-hilfe]'); if(!a) return;
+  e.preventDefault(); hilfeZeigen(a.dataset.hilfe);
+});
+// Kaesten der Anleitung (Kapitel Konfigurator): oeffnen den Bereich
+function geheZu(goto){
+  const g=(goto||'').split(':'), r=g[0], sub=g[1];
   if(r==='wizard'){ geOpen(); return; }
   if(r==='verbinden'){ gvOpen(); return; }
   if(r==='pconf'||r==='vorgaben'||r==='settings'){ subMerken(r,sub);
     setRubric(r); renderSubtabs(); showSub(sub); }
-  else { setRubric(r);   // overview/displays: keine Subtabs
+  else { setRubric(r);   // displays: keine Subtabs
     const d=sub && document.getElementById(sub);   // displays:<Abschnitt> klappt ihn auf
     if(d){ if(d.tagName==='DETAILS') d.open=true; d.scrollIntoView({block:'start'}); } }
-});
+}
+function ersteAnsicht(){ return PANELS.default ? 'default' : (Object.keys(PANELS).find(k=>k!=='__global__')||null); }
+document.querySelectorAll('.rub').forEach(b=>b.onclick=()=>setRubric(b.dataset.rub));
 
 function subTabs(){
   if(rubric==='settings') return SET_TABS;
@@ -151,6 +186,7 @@ function renderSubtabs(){
   if(window.I18N) I18N.autoChrome('.stab');
 }
 function showSub(k){
+  hilfeLink(k);
   const host = (rubric==='settings')?$('#setHost'):$('#pconfHost');
   if(!host) return;
   if(einrichtungGesperrt(k)) k='miniserver';
