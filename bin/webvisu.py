@@ -63,7 +63,8 @@ from ansicht import Ansicht  # noqa: E402  # Profil, Theme, Export
 from seiten import Seiten  # noqa: E402  # Seiten, Kacheln, Detailseiten
 # Routen-Handler je Thema (routen/); main() traegt sie unten in die Routentabelle ein.
 from routen.oberflaeche import (  # noqa: E402
-    config_css, config_index, config_js, i18n_js, index, panel_teil, raster_js, schrift, settings_index)
+    config_css, config_index, config_js, i18n_js, index, panel_teil, raster_js, schrift, settings_index,
+    hilfe_index)
 from routen.visu import ws_handler  # noqa: E402
 from routen.konfigurator import (  # noqa: E402
     api_entwurf, api_kachelset, api_meta, api_save_panels, api_save_theme, api_types)
@@ -431,6 +432,7 @@ def main() -> None:
     a.router.add_get("/", index)
     a.router.add_get("/config", config_index)
     a.router.add_get("/settings", settings_index)
+    a.router.add_get("/hilfe", hilfe_index)
     a.router.add_get("/i18n.js", i18n_js)
     a.router.add_get("/raster.js", raster_js)
     a.router.add_get("/config.css", config_css)

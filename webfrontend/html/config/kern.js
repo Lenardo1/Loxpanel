@@ -102,6 +102,7 @@ function setRubric(r){
   // Ersteinrichtung: ohne Struktur fuehrt jeder Weg zu Settings -> Miniserver
   if(EINR){ r='settings'; if(!EINR_SUBS.includes(subSet)) subSet='miniserver'; }
   rubric=r;
+  hilfeLink();
   if(r==='vorgaben'){ if(cur!=='__global__'){ letzteAnsicht=cur; cur='__global__'; tileSel=null; renderList(); } }
   else if(cur==='__global__'){ cur=(letzteAnsicht&&PANELS[letzteAnsicht])?letzteAnsicht:ersteAnsicht(); tileSel=null; renderList(); }
   document.querySelectorAll('.rub').forEach(b=>b.classList.toggle('active',b.dataset.rub===r));
@@ -117,6 +118,19 @@ function setRubric(r){
   if(ov||dv||dp) return;
   if(pc||vg){ renderEditor(); }
   else { renderSubtabs(); showSub(subSet); }
+}
+// Knopf "Anleitung" in der Seitenleiste: springt in /hilfe zum Abschnitt des Bereichs,
+// in dem man gerade ist. Die Anker in hilfe.html heissen wie die Reiter-Schluessel.
+const HILFE_RUBRIK={pconf:'ansicht-', vorgaben:'vorgaben-', settings:'einstellungen-'};
+function hilfeLink(sub){
+  const a=$('#openHilfe'); if(!a) return;
+  let z='konfigurator';
+  if(rubric==='displays') z='geraete';
+  else if(HILFE_RUBRIK[rubric]){
+    const k=sub || subAktiv();
+    if(k) z=HILFE_RUBRIK[rubric]+k;
+  }
+  a.href='/hilfe#'+z;
 }
 function ersteAnsicht(){ return PANELS.default ? 'default' : (Object.keys(PANELS).find(k=>k!=='__global__')||null); }
 document.querySelectorAll('.rub').forEach(b=>b.onclick=()=>setRubric(b.dataset.rub));
@@ -151,6 +165,7 @@ function renderSubtabs(){
   if(window.I18N) I18N.autoChrome('.stab');
 }
 function showSub(k){
+  hilfeLink(k);
   const host = (rubric==='settings')?$('#setHost'):$('#pconfHost');
   if(!host) return;
   if(einrichtungGesperrt(k)) k='miniserver';

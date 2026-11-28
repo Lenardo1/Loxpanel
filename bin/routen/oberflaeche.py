@@ -1,6 +1,6 @@
 """Die Dateien der Oberflaeche: die Visu (/, /panel/{name}), der Konfigurator
 (/config, /config.css, /config/{name}), /settings (leitet nur weiter),
-i18n.js und raster.js. Alle ohne Zwischenspeichern, damit ein Update sofort
+die Anleitung (/hilfe), i18n.js und raster.js. Alle ohne Zwischenspeichern, damit ein Update sofort
 ankommt; Namen der Teile nur nach festem Muster, sonst 404.
 
 Die Handler holen die App aus request.app["app"]; main() in webvisu.py traegt
@@ -22,6 +22,7 @@ _WEB = Path(__file__).resolve().parents[2] / "webfrontend" / "html"   # bin/rout
 HTML = _WEB / "panel.html"
 CONFIG_HTML = _WEB / "config.html"
 SETTINGS_HTML = _WEB / "settings.html"
+HILFE_HTML = _WEB / "hilfe.html"   # Anleitung, der Konfigurator verlinkt per Anker hinein
 I18N_JS = _WEB / "i18n.js"
 RASTER_JS = _WEB / "raster.js"   # Rasterrechnung fuer Visu und Konfigurator (Punkt 9)
 CONFIG_CSS = _WEB / "config.css"  # Stylesheet des Konfigurators
@@ -118,3 +119,7 @@ async def settings_index(request: web.Request) -> web.Response:
     return _web_file(SETTINGS_HTML, "text/html")
 
 
+async def hilfe_index(request: web.Request) -> web.Response:
+    """Die Anleitung (webfrontend/html/hilfe.html). Kommt vom Server selbst,
+    passt also immer zur installierten Version und braucht kein Internet."""
+    return _web_file(HILFE_HTML, "text/html")

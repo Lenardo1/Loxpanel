@@ -243,7 +243,8 @@ my ($hh, $hu, $hp) = (h($mhost), h($muser), h($mport));
 my $lbport = h($port // '');
 my $links = defined $port
     ? "<a class=\"lpbtn lpgreen\" href=\"http://$lbhost:$lbport/config\" target=\"_blank\">Panels &amp; Kacheln &ouml;ffnen</a>\n"
-    . "      <a class=\"lpbtn lpgreen\" href=\"http://$lbhost:$lbport/settings\" target=\"_blank\">Settings &ouml;ffnen</a>"
+    . "      <a class=\"lpbtn lpgreen\" href=\"http://$lbhost:$lbport/settings\" target=\"_blank\">Settings &ouml;ffnen</a>\n"
+    . "      <a class=\"lpbtn lpgrey\" href=\"http://$lbhost:$lbport/hilfe\" target=\"_blank\">Anleitung</a>"
     : "<p style='color:#a94442;margin:0'>Port am LoxBerry unbekannt &ndash; $ctl antwortet nicht.</p>";
 my $passph = $haspass ? "unver&auml;ndert lassen" : "Passwort eingeben";
 
@@ -321,7 +322,9 @@ my $backups_html = $blist
     : "<p style='color:#777;margin:6px 0 0'>Noch keine Sicherung vorhanden.</p>";
 
 # ---- Ausgabe im LoxBerry-Rahmen ----
-LoxBerry::Web::lbheader("LoxPanel V$version", "https://github.com/Lenardo1/Loxpanel", "");
+# Hilfe-Link im LoxBerry-Kopf: die Anleitung des laufenden LoxPanel, sonst das Repo
+my $hilfe = defined $port ? "http://$lbhost:$lbport/hilfe" : "https://github.com/Lenardo1/Loxpanel";
+LoxBerry::Web::lbheader("LoxPanel V$version", $hilfe, "");
 
 print <<"HTML";
 <style>

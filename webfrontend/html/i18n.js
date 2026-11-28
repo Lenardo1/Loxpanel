@@ -572,6 +572,8 @@
       'Panels · Miniserver · Intercom': 'Panels · Miniserver · Intercom',
       'Visu öffnen': 'Open visu',
       'Visu im Browser anzeigen': 'Show the visu in the browser',
+      'Anleitung': 'Guide',
+      'Hilfe zu diesem Bereich': 'Help for this section (German)',
       // Miniserver
       'Zugang zum Loxone Miniserver. Nach dem Speichern verbindet der Server sofort neu.':
         'Access to the Loxone Miniserver. Reconnects immediately after saving.',
