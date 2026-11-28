@@ -479,4 +479,4 @@ async function geFertig(){
   btn.disabled=false;
 }
 $('#addBtn').onclick=()=>geOpen();
-['#geraetEinrichtenBtn','#ovGeraetEinrichten'].forEach(sel=>{ const k=$(sel); if(k) k.onclick=()=>geOpen(); });
+['#geraetEinrichtenBtn'].forEach(sel=>{ const k=$(sel); if(k) k.onclick=()=>geOpen(); });

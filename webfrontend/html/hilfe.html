@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LoxPanel-Anleitung</title>
+<!-- Die Anleitung als eigene Seite (/hilfe), fuer das LoxBerry-Widget und die App.
+     Gleiches Layout wie der Konfigurator: links Suche und Gliederung, rechts der Text.
+     Der Text steht in hilfe/inhalt.html, Suche und Gliederung baut hilfe/hilfe.js;
+     derselbe Inhalt erscheint im Konfigurator unter "Anleitung". -->
+<link rel="stylesheet" href="/config.css">
+<script src="/hilfe/hilfe.js"></script>
+</head>
+<body>
+<div class="wrap hl-seite">
+  <aside class="side" id="side">
+    <div class="brand">LoxPanel<small>Anleitung</small></div>
+    <div class="hl-suche">
+      <input type="text" id="hlSuche" placeholder="Suchen, z. B. Klingelton" autocomplete="off" enterkeyhint="search" aria-label="Anleitung durchsuchen">
+      <button type="button" id="hlLeeren" title="Suche leeren" aria-label="Suche leeren" hidden>×</button>
+    </div>
+    <div class="hl-treffer" id="hlTreffer" hidden></div>
+    <button type="button" class="hl-menu" id="hlMenu" aria-expanded="false">☰ Inhalt</button>
+    <nav class="hl-toc" id="hlToc" aria-label="Inhalt"></nav>
+    <div class="navacts">
+      <a class="navbtn" href="/config">
+        <span class="nbico">⚙</span>
+        <span class="nbtx"><span class="nbt">Konfigurator</span><span class="nbs">Ansichten und Geräte einstellen</span></span>
+        <span class="nbarrow">›</span></a>
+      <a class="navbtn" href="/">
+        <span class="nbico">↗</span>
+        <span class="nbtx"><span class="nbt">Visu öffnen</span><span class="nbs">Visu im Browser anzeigen</span></span>
+        <span class="nbarrow">›</span></a>
+    </div>
+    <div class="ver" id="lpver"></div>
+  </aside>
+  <main class="main">
+    <div class="scroll" id="scroll">
+      <div class="hl-text" id="hlText"><p class="hl-treffer">lädt …</p></div>
+    </div>
+  </main>
+</div>
+<script>
+(function(){
+  var side=document.getElementById('side'), menu=document.getElementById('hlMenu');
+  function zu(){ side.classList.remove('offen'); menu.setAttribute('aria-expanded','false'); }
+  menu.addEventListener('click', function(){ var o=side.classList.toggle('offen'); menu.setAttribute('aria-expanded', o?'true':'false'); });
+  // Breit scrollt #scroll, schmal (Konfigurator-Layout unter 760 px) die ganze Seite
+  var schmal=window.matchMedia('(max-width:760px)').matches;
+  LoxHilfe.laden({
+    inhalt:document.getElementById('hlText'), toc:document.getElementById('hlToc'),
+    suche:document.getElementById('hlSuche'), leeren:document.getElementById('hlLeeren'),
+    treffer:document.getElementById('hlTreffer'),
+    scroller: schmal ? window : document.getElementById('scroll'),
+    nachSprung: zu
+  });
+  function anker(){ var id=decodeURIComponent((location.hash||'').slice(1)); if(id) LoxHilfe.springe(id); }
+  window.addEventListener('hashchange', anker);
+  anker();
+  fetch('/api/settings').then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
+    var v=j && j.version; if(!v) return;
+    var s=(typeof v==='string') ? v : [v.version, (v.commit||'').slice(0,7)].filter(Boolean).join(' · ');
+    if(s) document.getElementById('lpver').textContent='LoxPanel '+s;
+  }).catch(function(){});
+})();
+</script>
+</body>
+</html>
