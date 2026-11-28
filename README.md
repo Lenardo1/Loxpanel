@@ -15,9 +15,10 @@ im Browser – ganz ohne Programmierung und ohne die Loxone-App.
 > Status: **lauffähig & produktiv einsetzbar.** Verbindet sich per WebSocket mit
 > dem Miniserver (Token-Auth), liest die Struktur automatisch ein und steuert live.
 
-> **Anleitung:** Die ausführliche Anleitung mit Suche liefert jeder LoxPanel-Server
-> selbst aus, unter `http://<server>:8099/hilfe`. Im Konfigurator führt der Knopf
-> **„Anleitung“** direkt zum Abschnitt des Bereichs, in dem man gerade ist.
+> **Anleitung:** Die ausführliche Anleitung mit Suche steht im Konfigurator unter
+> **„Anleitung“**; „Hilfe“ in der Seitenleiste springt zum Abschnitt des Bereichs, in
+> dem man gerade ist. Als eigene Seite liefert sie jeder Server unter
+> `http://<server>:8099/hilfe` aus.
 
 ## Inhalt
 

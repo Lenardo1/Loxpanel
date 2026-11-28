@@ -322,9 +322,9 @@ my $backups_html = $blist
     : "<p style='color:#777;margin:6px 0 0'>Noch keine Sicherung vorhanden.</p>";
 
 # ---- Ausgabe im LoxBerry-Rahmen ----
-# Hilfe-Link im LoxBerry-Kopf: die Anleitung des laufenden LoxPanel, sonst das Repo
-my $hilfe = defined $port ? "http://$lbhost:$lbport/hilfe" : "https://github.com/Lenardo1/Loxpanel";
-LoxBerry::Web::lbheader("LoxPanel V$version", $hilfe, "");
+# Hilfe-Link im LoxBerry-Kopf: der Eintrag im LoxBerry-Plugin-Verzeichnis (wie bei
+# anderen Plugins). Die Anleitung mit Suche oeffnet der Knopf "Anleitung" unten.
+LoxBerry::Web::lbheader("LoxPanel V$version", "https://wiki.loxberry.de/plugins/loxpanel/start", "");
 
 print <<"HTML";
 <style>

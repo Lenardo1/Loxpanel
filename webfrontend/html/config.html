@@ -20,10 +20,10 @@
         <span class="nbico">↗</span>
         <span class="nbtx"><span class="nbt">Visu öffnen</span><span class="nbs">Visu im Browser anzeigen</span></span>
         <span class="nbarrow">›</span></a>
-      <!-- Anleitung: der Anker folgt dem Bereich, in dem man gerade ist (hilfeLink() in kern.js) -->
+      <!-- Hilfe: springt in der Anleitung zum Bereich, in dem man gerade ist (hilfeLink() in kern.js) -->
       <a class="navbtn" href="/hilfe" target="_blank" id="openHilfe">
         <span class="nbico">?</span>
-        <span class="nbtx"><span class="nbt" data-i18n>Anleitung</span><span class="nbs" data-i18n>Hilfe zu diesem Bereich</span></span>
+        <span class="nbtx"><span class="nbt" data-i18n>Hilfe</span><span class="nbs" data-i18n>Anleitung zu diesem Bereich</span></span>
         <span class="nbarrow">›</span></a>
     </div>
     <div class="hint">Auf jedem Wandpanel die Visu mit <code>?panel=&lt;id&gt;</code> öffnen.</div>
@@ -36,7 +36,7 @@
   <main class="main">
     <div class="topbar">
       <div class="rubrics">
-        <button class="rub active" data-rub="overview">Übersicht</button>
+        <button class="rub active" data-rub="overview">Anleitung</button>
         <button class="rub" data-rub="pconf">Ansichten</button>
         <button class="rub" data-rub="vorgaben">Vorgaben</button>
         <button class="rub" data-rub="displays">Geräte</button>
@@ -48,70 +48,22 @@
     <div class="scroll" id="scroll">
       <!-- Neues Geraet gefunden (Einrichtung Schritt 1): in jeder Rubrik, neuBannerZeichnen() -->
       <div class="neu-banner" id="neuGeraet" hidden></div>
-      <!-- Übersicht / Beschreibung -->
+      <!-- Anleitung (frueher Uebersicht): Geraet einrichten, darunter die Anleitung -->
       <div id="overviewHost" class="ovw">
         <button class="as-start" id="ovGeraetEinrichten" data-i18n>＋ Gerät einrichten</button>
         <p class="lead" style="margin-top:6px" data-i18n>Ein Gerät, das die Visu öffnet, meldet sich oben von selbst. „Gerät einrichten“ fragt nur, was es zeigen soll – einen Raum, das ganze Haus oder dasselbe wie ein anderes Gerät – und zeigt es sofort.</p>
-        <p class="lead">LoxPanel baut auf einem quadratischen <b>480×480-Pane</b> auf – der Größe eines 4″-Wandpanels. Das 4″-Wandpanel zeigt eines, das Tablet zwei – quer nebeneinander (Visu links, Widget rechts), hochkant übereinander (Visu oben, Widget unten). Hier ein Überblick, darunter die einstellbaren Bereiche.</p>
-
-        <h3><span class="n">A</span>Geräteklassen</h3>
-        <div class="dev">
-          <figure><div class="panes"><div class="pane"><div class="visu"><i></i><i></i><i></i><i></i></div></div></div>
-            <figcaption><b>4″-Wandpanel</b>1 Pane – nur Visu</figcaption></figure>
-          <figure><div class="panes"><div class="pane"><div class="visu"><i></i><i></i><i></i><i></i></div></div>
-            <div class="pane"><div class="p2"><div class="p2h">Wetter</div><div class="wxr"><svg viewBox="0 0 24 24" fill="none" stroke="#5aa9e6" stroke-width="1.7" stroke-linecap="round"><path d="M17.5 19a4.5 4.5 0 0 0 0-9 6 6 0 0 0-11.6 1.5A4 4 0 0 0 6.5 19z"/></svg><b>13°</b></div><div class="fore"><span></span><span></span><span></span><span></span></div></div></div></div>
-            <figcaption><b>Tablet quer</b>2 Panes, gleiche Größe</figcaption></figure>
-          <figure class="hoch"><div class="panes hoch"><div class="pane"><div class="visu"><i></i><i></i><i></i><i></i></div></div>
-            <div class="pane"><div class="p2"><div class="p2h">Wetter</div><div class="wxr"><svg viewBox="0 0 24 24" fill="none" stroke="#5aa9e6" stroke-width="1.7" stroke-linecap="round"><path d="M17.5 19a4.5 4.5 0 0 0 0-9 6 6 0 0 0-11.6 1.5A4 4 0 0 0 6.5 19z"/></svg><b>13°</b></div></div></div></div>
-            <figcaption><b>Tablet hochkant</b>2 Panes übereinander</figcaption></figure>
-        </div>
-
-        <h3><span class="n">B</span>Aufteilung im Pane</h3>
-        <div class="row">
-          <figure><div class="pane"><div class="visu" style="--c:2;--r:2"><i></i><i></i><i></i><i></i></div></div><figcaption><b>2×2</b>4 Kacheln</figcaption></figure>
-          <figure><div class="pane"><div class="visu d3" style="--c:3;--r:2"><i></i><i></i><i></i><i></i><i></i><i></i></div></div><figcaption><b>3×2</b>6 Kacheln</figcaption></figure>
-          <figure><div class="pane"><div class="visu d3" style="--c:2;--r:3"><i></i><i></i><i></i><i></i><i></i><i></i></div></div><figcaption><b>2×3</b>6 Kacheln</figcaption></figure>
-          <figure><div class="pane"><div class="visu d3" style="--c:3;--r:3"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><figcaption><b>3×3</b>9 Kacheln</figcaption></figure>
-          <figure><div class="pane"><div class="plist"><u></u><u></u><u></u><u></u></div></div><figcaption><b>Liste</b>4 × 120</figcaption></figure>
-          <figure><div class="pane"><div class="pfull"><b>21,4<small>°C</small></b></div></div><figcaption><b>Vollbild</b>Status</figcaption></figure>
-        </div>
-
-        <h3><span class="n">C</span>Widget (Pane 2, Screensaver oder eigener Tab)</h3>
-        <p class="lead" style="font-size:13.5px">Ein <b>Widget</b> ist eine fertige Inhaltsfläche — kein Kachelraster aus <b>Bausteinen</b>, sondern eine eigene Ansicht: <b>Wetter</b>, <b>Kalender</b>, <b>Energiefluss</b>, <b>Kamera</b> (Türstation), <b>Verlauf</b> (Aufzeichnung eines Bausteins), <b>Werte</b> (frei gewählte Bausteine als Liste) oder <b>Audio</b> (Now Playing der Musikzone).</p>
-        <p class="lead" style="font-size:13.5px;margin-top:6px">Dasselbe Widget lässt sich an <b>drei Stellen</b> einsetzen: im <b>Pane 2</b> eines 2-Pane-Geräts (quer rechts neben der Visu, hochkant darunter, je Tab), in der <b>zweiten Spalte des Screensavers</b> (Uhr-Seite quer rechts, hochkant unten) und — <b>bald</b> — als <b>eigener Vollbild-Tab</b> in der unteren Leiste (auch am 1-Pane-Gerät). Welche Widgets erscheinen, hängt von der Anlage ab: <b>Werte</b> braucht ausgewählte Bausteine, <b>Audio/Energiefluss/Kamera/Verlauf</b> je einen passenden Baustein.</p>
-        <div class="row">
-          <figure><div class="pane"><div class="p2"><div class="p2h">Audio · Zone</div><div class="cover"></div><div class="ppb"><span></span><span class="m"></span><span></span></div></div></div><figcaption><b>Audio</b>Musikzone je Tab</figcaption></figure>
-          <figure><div class="pane"><div class="p2"><div class="p2h">Wetter</div><div class="wxr"><svg viewBox="0 0 24 24" fill="none" stroke="#5aa9e6" stroke-width="1.7" stroke-linecap="round"><path d="M17.5 19a4.5 4.5 0 0 0 0-9 6 6 0 0 0-11.6 1.5A4 4 0 0 0 6.5 19z"/></svg><b>13°</b></div><div class="fore"><span></span><span></span><span></span><span></span></div></div></div><figcaption><b>Wetter</b>Kurve &amp; Vorschau</figcaption></figure>
-          <figure><div class="pane"><div class="p2"><div class="p2h">Kalender</div><div class="mcal"><b></b><b></b><b class="rd"></b><b></b><b></b><b></b><b class="rd"></b><b></b><b class="hi"></b><b></b><b></b><b></b><b></b><b class="rd"></b></div></div></div><figcaption><b>Kalender</b>Monat + Termine</figcaption></figure>
-          <figure><div class="pane"><div class="p2"><div class="p2h">Energie</div><div class="eflow"><svg viewBox="0 0 62 46" fill="none" stroke-width="2" stroke-linecap="round"><line x1="31" y1="23" x2="31" y2="9" stroke="#52b881"/><line x1="31" y1="23" x2="50" y2="23" stroke="#e0a24d"/><line x1="31" y1="23" x2="17" y2="38" stroke="#e0a24d"/><line x1="31" y1="23" x2="12" y2="23" stroke="#52b881"/><circle cx="31" cy="15" r="1.5" fill="#52b881" stroke="none"/><circle cx="41" cy="23" r="1.5" fill="#e0a24d" stroke="none"/><circle cx="31" cy="9" r="4.3" stroke="#52b881" fill="#101319"/><circle cx="50" cy="23" r="4.3" stroke="#e0a24d" fill="#101319"/><circle cx="17" cy="38" r="4.3" stroke="#e0a24d" fill="#101319"/><circle cx="12" cy="23" r="4.3" stroke="#52b881" fill="#101319"/><circle cx="31" cy="23" r="6" stroke="#8b929c" fill="#1e232c"/></svg></div></div></div><figcaption><b>Energiefluss</b>Radial, live</figcaption></figure>
-          <figure><div class="pane"><div class="p2"><div class="p2h">Kamera</div><div style="flex:1;min-height:0;display:grid;place-items:center"><svg viewBox="0 0 62 46" style="width:80%;max-height:100%" fill="none" stroke="#5aa9e6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="12" width="34" height="26" rx="3"/><path d="M40 20l12-6v18l-12-6z"/><circle cx="18" cy="25" r="5"/></svg></div></div></div><figcaption><b>Kamera</b>Türstation live</figcaption></figure>
-          <figure><div class="pane"><div class="p2"><div class="p2h">Verlauf</div><div style="flex:1;min-height:0;display:grid;place-items:center"><svg viewBox="0 0 62 40" style="width:84%;max-height:100%" fill="none" stroke="#e0a24d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="34" x2="58" y2="34" stroke="#8b929c" stroke-width="1"/><polyline points="4,30 15,20 25,24 35,10 45,16 58,5"/></svg></div></div></div><figcaption><b>Verlauf</b>Aufzeichnung eines Bausteins</figcaption></figure>
-          <figure><div class="pane"><div class="p2"><div class="p2h">Werte</div><div style="flex:1;min-height:0;display:grid;place-items:center"><svg viewBox="0 0 62 40" style="width:82%;max-height:100%" fill="none" stroke-linecap="round" stroke-width="2.6"><line x1="6" y1="9" x2="34" y2="9" stroke="#8b929c"/><line x1="47" y1="9" x2="56" y2="9" stroke="#e0a24d"/><line x1="6" y1="20" x2="29" y2="20" stroke="#8b929c"/><line x1="45" y1="20" x2="56" y2="20" stroke="#52b881"/><line x1="6" y1="31" x2="37" y2="31" stroke="#8b929c"/><line x1="49" y1="31" x2="56" y2="31" stroke="#e2695f"/></svg></div></div></div><figcaption><b>Werte</b>Frei gewählte Bausteine</figcaption></figure>
-          <figure><div class="pane"><div class="soonic"><svg viewBox="0 0 48 48" fill="none" stroke="#5aa9e6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 31c3-3 6-3 9 0s6 3 9 0 6-3 9 0 6 3 9 0"/><path d="M6 39c3-3 6-3 9 0s6 3 9 0 6-3 9 0 6 3 9 0"/><path d="M14 23V13a4 4 0 0 1 8 0"/></svg></div></div><figcaption><b>Pool</b><span class="badge">Bald</span></figcaption></figure>
-          <figure><div class="pane"><div class="soonic"><svg viewBox="0 0 48 48" fill="none" stroke="#e08a4a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="11" y="8" width="26" height="32" rx="3"/><rect x="16" y="20" width="16" height="14" rx="2"/><path d="M16 13h.01M21 13h.01"/></svg></div></div><figcaption><b>Ofensteuerung</b><span class="badge">Bald</span></figcaption></figure>
-        </div>
-        <p class="lead" style="margin-top:16px;font-size:13.5px">Ohne Widget: <b>„Screen füllen"</b> verdoppelt die Kacheln bei gleicher Kachelgröße – quer nach rechts (aus 2×2 wird 2×2 | 2×2 = 4×2), hochkant nach unten (aus 2×2 wird 2×4; das Hochformat-Raster 2×3 bleibt). <b>„Bildschirm füllen"</b> zoomt zusätzlich auf die echte Tablet-Auflösung.</p>
-
-        <div class="ovcols">
-          <div class="ovcol"><h4>Ansichten</h4>
-            <button class="ovbox" data-goto="pconf:allgemein"><b>Allgemein</b><span>Titel, Sprache und Kennung der Ansicht; duplizieren oder löschen.</span></button>
-            <button class="ovbox" data-goto="pconf:inhalt"><b>Inhalt</b><span>Untere Leiste (Raum-Ansicht, klassisch oder eigene Auswahl), Räume, Kategorien und Widget, Kopfzeile oder Werteleiste je Standard-Seite.</span></button>
-            <button class="ovbox" data-goto="pconf:seiten"><b>Seiten</b><span>Freie Seiten im Seiten-Editor: Name, Icon, Bausteine anordnen, Größen, Widget und Kopfzeile der Seite.</span></button>
-            <button class="ovbox" data-goto="pconf:raster"><b>Raster</b><span>Kachel-Layout und Zielkachel, Bildschirm füllen, Skalierung, Split-Screen, Widget-Breite, Feinjustierung.</span></button>
-            <button class="ovbox" data-goto="pconf:aussehen"><b>Aussehen</b><span>Kachel-Set, Grundfarbe und Kachel-Aufbau, Schrift und Größen, einzelne Kacheln gestalten oder ausblenden, Aktiv-Overlay.</span></button>
-            <button class="ovbox" data-goto="pconf:verhalten"><b>Verhalten</b><span>Screensaver (Uhr-Seite), Display aus, nachts abdunkeln, Auto-Neustart, PIN merken.</span></button>
+        <!-- Anleitung: links Suche und Gliederung, rechts der Text (hilfe/inhalt.html, geladen von hilfe/hilfe.js) -->
+        <div class="hl">
+          <div class="hl-side" id="hlSide">
+            <div class="hl-suche">
+              <input type="text" id="hlSuche" placeholder="Anleitung durchsuchen" autocomplete="off" enterkeyhint="search" aria-label="Anleitung durchsuchen" data-i18n-ph>
+              <button type="button" id="hlLeeren" title="Suche leeren" aria-label="Suche leeren" hidden>×</button>
+            </div>
+            <div class="hl-treffer" id="hlTreffer" hidden></div>
+            <button type="button" class="hl-menu" id="hlMenu" aria-expanded="false">☰ Inhalt</button>
+            <nav class="hl-toc" id="hlToc" aria-label="Inhalt"></nav>
           </div>
-          <div class="ovcol"><h4>Vorgaben, Geräte &amp; Einstellungen</h4>
-            <button class="ovbox" data-goto="vorgaben:appearance"><b>Vorgaben</b><span>Grundfarbe, Schrift und Größen, Skalierung und Kategorie-Farben für alle Ansichten, die sie nicht selbst setzen.</span></button>
-            <button class="ovbox" data-goto="vorgaben:verhalten"><b>Verhalten</b><span>Wann die Geräte nachts abdunkeln (Auslöser oder Sonnenuntergang) und wie stark, Display aus und Auto-Neustart für alle Ansichten.</span></button>
-            <button class="ovbox" data-goto="settings:miniserver"><b>Miniserver</b><span>Zugang zum Loxone Miniserver (Host, Benutzer, Passwort). HTTPS/443.</span></button>
-            <button class="ovbox" data-goto="settings:calendar"><b>Kalender &amp; Wetter</b><span>iCal-Abo + Feiertags-iCal, Wetter (Loxone-Wetterserver, sonst Open-Meteo mit dem Standort des Miniservers).</span></button>
-            <button class="ovbox" data-goto="settings:audio"><b>Audio</b><span>Audioserver-Live-Daten (Cover/Titel/Favoriten), Direktkanal-Option.</span></button>
-            <button class="ovbox" data-goto="settings:intercom"><b>Kamera / Türstation</b><span>Kamerabilder und Klingel-Popup je Intercom-Baustein.</span></button>
-            <button class="ovbox" data-goto="displays"><b>Geräte</b><span>Welche Ansicht welches Gerät zeigt: Online-Status, Ansicht wechseln, Betriebsmodus-Automatik.</span></button>
-            <button class="ovbox" data-goto="wizard"><b>Gerät einrichten</b><span>Einem Gerät sagen, was es zeigt: ein Raum, das ganze Haus oder wie ein anderes Gerät – mit Vorschau in seiner Größe.</span></button>
-            <button class="ovbox" data-goto="verbinden"><b>Gerät verbinden</b><span>Drei Wege, je eine Zeile zum Kopieren: LoxPanel-App, Kiosk-Browser oder Linux-Agent. Das Gerät meldet sich dann von selbst.</span></button>
-          </div>
+          <div class="hl-text" id="hlText"><p class="hl-treffer">lädt …</p></div>
         </div>
       </div>
 
@@ -150,99 +102,7 @@
             <p class="note" data-i18n>Präsenzmelder je Gerät: Solange der gewählte Baustein jemanden meldet (z.B. der Präsenzmelder des Raums), bleibt das Display hell und die Leerlaufzeit ist ausgesetzt; wird der Raum leer, geht es aus. Wirkt mit der LoxPanel-App, mit Fully Kiosk (JavaScript-Schnittstelle oder Remote Admin) und WallPanel, nicht bei Linux-Geräten mit Agent.</p>
           </div>
         </details>
-        <details class="card discl" id="erprobteHardware">
-          <summary><b data-i18n>Erprobte Hardware</b><span class="note" style="display:block;margin-top:2px" data-i18n>Wandpanels und Tablets, auf denen LoxPanel läuft.</span></summary>
-          <div class="discl-body">
-        <p class="lead">LoxPanel läuft auf <b>Android-Wandpanels</b> (Fully Kiosk per <code>adb</code>) im Zielformat <b>480×480</b>. Diese Geräte sind erprobt – 4″-Wandpanels 1:1, höher aufgelöste oder größere per Zoom, breite Geräte als zwei Panes.</p>
-        <h3>Wandpanels · ein Pane</h3>
-        <div class="devcat">
-
-          <figure>
-            <div class="pane"><div class="visu"><i></i><i></i><i></i><i></i></div></div>
-            <div class="nm">4″-Standardpanel <span class="badge ref">Referenz</span></div>
-            <div class="spec">480×480 · Android 11 / Debian 11 · WLAN oder LAN/PoE</div>
-            <div class="desc">YC-SM41P / YC-SM41xx (Portworld) &amp; baugleiche – die <b>xx</b>-Varianten auch mit <b>LAN/PoE</b> (Strom + Netzwerk über ein Kabel). 1 Pane, fix – native Auflösung. Debian + Chromium-Kiosk = primäres Ziel.</div>
-          </figure>
-
-          <figure>
-            <div class="pane"><div class="visu"><i></i><i></i><i></i><i></i></div></div>
-            <div class="nm">Sonoff NSPanel Pro 86 <span class="badge">1 Pane · Fix</span></div>
-            <div class="spec">3,95″ · 480×480 · Android</div>
-            <div class="desc">Natives Format, 1:1. Android gesperrt → Fully Kiosk per adb. 2 Relais onboard.</div>
-          </figure>
-
-          <figure>
-            <div class="pane"><div class="visu"><i></i><i></i><i></i><i></i></div></div>
-            <div class="nm">Shelly Wall Display X1i <span class="badge">1 Pane · Zoom</span></div>
-            <div class="spec">4″ · 720×720 · Android 11</div>
-            <div class="desc">Quadratisch, höher aufgelöst – das 480×480-Pane wird sauber auf 720² gezoomt.</div>
-          </figure>
-
-          <figure class="wide">
-            <div class="faceplate fp120">
-              <div class="miniscr"><div class="visu"><i></i><i></i><i></i><i></i></div></div>
-              <span class="fpmm">76 × 120 mm</span>
-            </div>
-            <div class="nm">Sonoff NSPanel Pro 120 <span class="badge">1 Pane · Zoom</span></div>
-            <div class="spec">4,7″ · Hochformat 76×120 mm</div>
-            <div class="desc">Anderer Formfaktor als die quadratischen 4″-Wandpanels: höher als breit. Ein Pane, gezoomt.</div>
-          </figure>
-
-        </div>
-
-        <h3>Breite Wandpanels · zwei Panes</h3>
-        <div class="devcat">
-
-          <figure class="wide">
-            <div class="faceplate fpx2">
-              <div class="miniscr"><div class="visu"><i></i><i></i><i></i><i></i></div></div>
-              <div class="miniscr"><div class="visu"><i></i><i></i><i></i><i></i></div></div>
-            </div>
-            <div class="nm">Shelly Wall Display X2 / X2i <span class="badge">2 Panes</span></div>
-            <div class="spec">6,95″ · 87×176 mm · Android 11</div>
-            <div class="desc">Breites Gerät (~2:1): ein Gerät mit zwei 480×480-Panes nebeneinander. Wie zwei 4″-Displays in einem Rahmen.</div>
-          </figure>
-
-          <figure class="wide zwei">
-            <div class="fprow">
-              <div class="faceplate fpx2">
-                <div class="miniscr"><div class="visu"><i></i><i></i><i></i><i></i></div></div>
-                <div class="miniscr"><div class="visu"><i></i><i></i><i></i><i></i></div></div>
-              </div>
-              <div class="faceplate fpx2 hoch">
-                <div class="miniscr"><div class="visu"><i></i><i></i><i></i><i></i></div></div>
-                <div class="miniscr"><div class="visu"><i></i><i></i><i></i><i></i></div></div>
-              </div>
-            </div>
-            <div class="nm">YC-SM55P (Portworld) <span class="badge">2 Panes · LAN/PoE</span></div>
-            <div class="spec">5,5″ · 720×1280 · Android 11 (RK3566) · PoE</div>
-            <div class="desc">5,5″-Gerät in der Klasse des Shelly X2 – zwei 480×480-Panes nebeneinander, zusätzlich mit <b>LAN/PoE</b> (Strom + Netzwerk über ein Kabel). Hoch- und Querformat möglich; hochkant liegen die beiden Panes übereinander.</div>
-          </figure>
-
-        </div>
-
-        <h3>Tablets · zwei Panes</h3>
-        <div class="devcat">
-
-          <figure class="wide zwei">
-            <div class="fprow">
-              <div class="faceplate fptab">
-                <div class="miniscr"><div class="visu"><i></i><i></i><i></i><i></i></div></div>
-                <div class="miniscr"><div class="p2"><div class="p2h">Wetter</div><div class="wxr"><svg viewBox="0 0 24 24" fill="none" stroke="#5aa9e6" stroke-width="1.7" stroke-linecap="round"><path d="M17.5 19a4.5 4.5 0 0 0 0-9 6 6 0 0 0-11.6 1.5A4 4 0 0 0 6.5 19z"/></svg><b>13°</b></div><div class="fore"><span></span><span></span><span></span><span></span></div></div></div>
-              </div>
-              <div class="faceplate fptab hoch">
-                <div class="miniscr"><div class="visu"><i></i><i></i><i></i><i></i></div></div>
-                <div class="miniscr"><div class="p2"><div class="wxr"><svg viewBox="0 0 24 24" fill="none" stroke="#5aa9e6" stroke-width="1.7" stroke-linecap="round"><path d="M17.5 19a4.5 4.5 0 0 0 0-9 6 6 0 0 0-11.6 1.5A4 4 0 0 0 6.5 19z"/></svg></div></div></div>
-              </div>
-            </div>
-            <div class="nm">7–8″-Tablet <span class="badge">2 Panes / Zoom</span></div>
-            <div class="spec">~1024×600 / 1280×800 · Android · quer oder hochkant</div>
-            <div class="desc">Zwei Panes (Visu + Widget) – quer nebeneinander, hochkant übereinander – oder Zoom auf den ganzen Schirm.</div>
-          </figure>
-
-        </div>
-                </div>
-        </details>
+        <p class="note" style="margin-top:14px"><span data-i18n>Erprobte Wandpanels und Tablets:</span> <a href="#" data-hilfe="hardware" data-i18n>in der Anleitung</a></p>
             </div>
 
       <!-- Panel Configuration -->
@@ -406,6 +266,7 @@
     </div>
   </main>
 </div>
+<script src="/hilfe/hilfe.js"></script>
 <script src="/config/kern.js"></script>
 <script src="/config/ansicht-aussehen.js"></script>
 <script src="/config/ansicht-editor.js"></script>

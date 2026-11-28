@@ -1,0 +1,737 @@
+<!-- Inhalt der LoxPanel-Anleitung. Wird geladen von hilfe/hilfe.js, im Konfigurator
+     (Reiter "Anleitung") und auf der Seite /hilfe. Gestaltung: config.css (.hl-text, .ovw).
+     Anker: #ansicht-<reiter>, #vorgaben-<reiter>, #einstellungen-<reiter>, #geraete. -->
+    <h1>LoxPanel-Anleitung</h1>
+    <p class="lead">LoxPanel macht aus einem Wandpanel, Tablet oder Handy eine Bedienoberfläche für den Loxone Miniserver. Hier steht, wie man es installiert, einrichtet und bedient. Links suchen oder in der Gliederung springen. Im Konfigurator steht dieselbe Anleitung unter „Anleitung“, und „Hilfe“ in der Seitenleiste springt zum Abschnitt des Bereichs, in dem man gerade ist.</p>
+    <p class="hl-leer" hidden>Nichts gefunden. Andere Wörter probieren, z. B. den Namen eines Reiters im Konfigurator.</p>
+
+    <!-- ================================================================ -->
+    <section class="kap" id="start">
+      <h2><span class="nr">1</span>Überblick</h2>
+
+      <h3 id="was-ist">Was LoxPanel ist</h3>
+      <p>LoxPanel verbindet sich per WebSocket mit dem Miniserver, liest Räume, Kategorien und Bausteine selbst ein und zeigt sie als Kacheln. Man legt keine Bedienelemente von Hand an. Im Konfigurator bestimmt man nur, welches Gerät was zeigt und wie es aussieht. Alles läuft im eigenen Netz, ohne Cloud und ohne Konto.</p>
+      <p>Es gibt drei Wege, LoxPanel zu betreiben. Die Visu ist überall dieselbe:</p>
+      <ul>
+        <li><b>LoxBerry-Plugin (Docker):</b> ein zentraler Server für beliebig viele Displays. → <a href="#install-loxberry">Installation</a></li>
+        <li><b>Android-App:</b> der Server läuft in der App auf dem Tablet, ohne LoxBerry. Die App kann auch nur die Visu eines Servers im Netz zeigen. → <a href="#install-android">Installation</a></li>
+        <li><b>Docker</b> auf einem anderen Rechner (Portainer, compose). → <a href="#install-docker">Installation</a></li>
+      </ul>
+      <p>Ein Linux-Wandpanel bekommt zusätzlich den kleinen <a href="#install-agent">Panel-Agent</a>, der Chromium im Kiosk startet und das Display schaltet.</p>
+
+      <h3 id="begriffe">Begriffe</h3>
+      <dl class="begriffe">
+        <dt>Baustein</dt><dd>Ein Element aus Loxone Config, z. B. Lichtsteuerung, Jalousie, Raumregelung. LoxPanel liest sie aus dem Miniserver.</dd>
+        <dt>Kachel</dt><dd>So zeigt die Visu einen Baustein: Symbol, Name, Zustand. Ein Tipp schaltet oder öffnet die Detailseite.</dd>
+        <dt>Ansicht</dt><dd>Ein Profil mit eigener Auswahl an Räumen, Kategorien, Seiten und eigenem Aussehen, z. B. „Wohnzimmer“ oder „Handy“. Ein Gerät öffnet sie mit <code>?panel=&lt;kennung&gt;</code>.</dd>
+        <dt>Gerät</dt><dd>Ein Display, das die Visu zeigt: Wandpanel, Tablet, Handy, Browser. Es meldet sich im Konfigurator unter <a href="#geraete">Geräte</a>.</dd>
+        <dt>Pane</dt><dd>Eine quadratische Fläche von 480 × 480 Punkten, so groß wie ein 4″-Wandpanel. Ein 4″-Panel zeigt eine, ein Tablet zwei.</dd>
+        <dt>Widget</dt><dd>Eine fertige Fläche statt Kacheln: Wetter, Kalender, Energiefluss, Kamera, Verlauf, Werte oder Audio. Es steht als Pane 2 neben den Kacheln, auf der Uhr-Seite oder als ganze Seite.</dd>
+        <dt>Vorgaben</dt><dd>Einstellungen für alle Ansichten. Eine Ansicht übernimmt sie, solange sie ein Feld leer lässt.</dd>
+        <dt>Uhr-Seite</dt><dd>Der Bildschirmschoner der Visu mit Uhr, Wetter und Terminen. Er erscheint nach der eingestellten Leerlaufzeit.</dd>
+      </dl>
+
+      <h3 id="aufteilung">Geräteklassen und Aufteilung</h3>
+      <p>Alles baut auf dem quadratischen 480 × 480-Pane auf, der Größe eines 4″-Wandpanels. Das 4″-Wandpanel zeigt eines, das Tablet zwei: quer nebeneinander (Kacheln links, Widget rechts), hochkant übereinander. Breite Wandpanels wie das Shelly Wall Display X2 zeigen ebenfalls zwei Panes. Mit dem Kachel-Layout „Automatisch“ rechnet das Gerät Spalten und Zeilen selbst aus seiner Bildschirmgröße aus, siehe <a href="#ansicht-raster">Raster</a>.</p>
+      <div class="ovw hl-bild">
+        <h3><span class="n">A</span>Geräteklassen</h3>
+        <div class="dev">
+          <figure><div class="panes"><div class="pane"><div class="visu"><i></i><i></i><i></i><i></i></div></div></div>
+            <figcaption><b>4″-Wandpanel</b>1 Pane – nur Visu</figcaption></figure>
+          <figure><div class="panes"><div class="pane"><div class="visu"><i></i><i></i><i></i><i></i></div></div>
+            <div class="pane"><div class="p2"><div class="p2h">Wetter</div><div class="wxr"><svg viewBox="0 0 24 24" fill="none" stroke="#5aa9e6" stroke-width="1.7" stroke-linecap="round"><path d="M17.5 19a4.5 4.5 0 0 0 0-9 6 6 0 0 0-11.6 1.5A4 4 0 0 0 6.5 19z"/></svg><b>13°</b></div><div class="fore"><span></span><span></span><span></span><span></span></div></div></div></div>
+            <figcaption><b>Tablet quer</b>2 Panes, gleiche Größe</figcaption></figure>
+          <figure class="hoch"><div class="panes hoch"><div class="pane"><div class="visu"><i></i><i></i><i></i><i></i></div></div>
+            <div class="pane"><div class="p2"><div class="p2h">Wetter</div><div class="wxr"><svg viewBox="0 0 24 24" fill="none" stroke="#5aa9e6" stroke-width="1.7" stroke-linecap="round"><path d="M17.5 19a4.5 4.5 0 0 0 0-9 6 6 0 0 0-11.6 1.5A4 4 0 0 0 6.5 19z"/></svg><b>13°</b></div></div></div></div>
+            <figcaption><b>Tablet hochkant</b>2 Panes übereinander</figcaption></figure>
+        </div>
+
+        <h3><span class="n">B</span>Aufteilung im Pane</h3>
+        <div class="row">
+          <figure><div class="pane"><div class="visu" style="--c:2;--r:2"><i></i><i></i><i></i><i></i></div></div><figcaption><b>2×2</b>4 Kacheln</figcaption></figure>
+          <figure><div class="pane"><div class="visu d3" style="--c:3;--r:2"><i></i><i></i><i></i><i></i><i></i><i></i></div></div><figcaption><b>3×2</b>6 Kacheln</figcaption></figure>
+          <figure><div class="pane"><div class="visu d3" style="--c:2;--r:3"><i></i><i></i><i></i><i></i><i></i><i></i></div></div><figcaption><b>2×3</b>6 Kacheln</figcaption></figure>
+          <figure><div class="pane"><div class="visu d3" style="--c:3;--r:3"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><figcaption><b>3×3</b>9 Kacheln</figcaption></figure>
+          <figure><div class="pane"><div class="plist"><u></u><u></u><u></u><u></u></div></div><figcaption><b>Liste</b>4 × 120</figcaption></figure>
+          <figure><div class="pane"><div class="pfull"><b>21,4<small>°C</small></b></div></div><figcaption><b>Vollbild</b>Status</figcaption></figure>
+        </div>
+
+        <h3><span class="n">C</span>Widget (Pane 2, Screensaver oder eigener Tab)</h3>
+        <p class="lead" style="font-size:13.5px">Ein <b>Widget</b> ist eine fertige Inhaltsfläche — kein Kachelraster aus <b>Bausteinen</b>, sondern eine eigene Ansicht: <b>Wetter</b>, <b>Kalender</b>, <b>Energiefluss</b>, <b>Kamera</b> (Türstation), <b>Verlauf</b> (Aufzeichnung eines Bausteins), <b>Werte</b> (frei gewählte Bausteine als Liste) oder <b>Audio</b> (Now Playing der Musikzone).</p>
+        <p class="lead" style="font-size:13.5px;margin-top:6px">Dasselbe Widget lässt sich an <b>drei Stellen</b> einsetzen: im <b>Pane 2</b> eines 2-Pane-Geräts (quer rechts neben der Visu, hochkant darunter, je Tab), in der <b>zweiten Spalte des Screensavers</b> (Uhr-Seite quer rechts, hochkant unten) und — <b>bald</b> — als <b>eigener Vollbild-Tab</b> in der unteren Leiste (auch am 1-Pane-Gerät). Welche Widgets erscheinen, hängt von der Anlage ab: <b>Werte</b> braucht ausgewählte Bausteine, <b>Audio/Energiefluss/Kamera/Verlauf</b> je einen passenden Baustein.</p>
+        <div class="row">
+          <figure><div class="pane"><div class="p2"><div class="p2h">Audio · Zone</div><div class="cover"></div><div class="ppb"><span></span><span class="m"></span><span></span></div></div></div><figcaption><b>Audio</b>Musikzone je Tab</figcaption></figure>
+          <figure><div class="pane"><div class="p2"><div class="p2h">Wetter</div><div class="wxr"><svg viewBox="0 0 24 24" fill="none" stroke="#5aa9e6" stroke-width="1.7" stroke-linecap="round"><path d="M17.5 19a4.5 4.5 0 0 0 0-9 6 6 0 0 0-11.6 1.5A4 4 0 0 0 6.5 19z"/></svg><b>13°</b></div><div class="fore"><span></span><span></span><span></span><span></span></div></div></div><figcaption><b>Wetter</b>Kurve &amp; Vorschau</figcaption></figure>
+          <figure><div class="pane"><div class="p2"><div class="p2h">Kalender</div><div class="mcal"><b></b><b></b><b class="rd"></b><b></b><b></b><b></b><b class="rd"></b><b></b><b class="hi"></b><b></b><b></b><b></b><b></b><b class="rd"></b></div></div></div><figcaption><b>Kalender</b>Monat + Termine</figcaption></figure>
+          <figure><div class="pane"><div class="p2"><div class="p2h">Energie</div><div class="eflow"><svg viewBox="0 0 62 46" fill="none" stroke-width="2" stroke-linecap="round"><line x1="31" y1="23" x2="31" y2="9" stroke="#52b881"/><line x1="31" y1="23" x2="50" y2="23" stroke="#e0a24d"/><line x1="31" y1="23" x2="17" y2="38" stroke="#e0a24d"/><line x1="31" y1="23" x2="12" y2="23" stroke="#52b881"/><circle cx="31" cy="15" r="1.5" fill="#52b881" stroke="none"/><circle cx="41" cy="23" r="1.5" fill="#e0a24d" stroke="none"/><circle cx="31" cy="9" r="4.3" stroke="#52b881" fill="#101319"/><circle cx="50" cy="23" r="4.3" stroke="#e0a24d" fill="#101319"/><circle cx="17" cy="38" r="4.3" stroke="#e0a24d" fill="#101319"/><circle cx="12" cy="23" r="4.3" stroke="#52b881" fill="#101319"/><circle cx="31" cy="23" r="6" stroke="#8b929c" fill="#1e232c"/></svg></div></div></div><figcaption><b>Energiefluss</b>Radial, live</figcaption></figure>
+          <figure><div class="pane"><div class="p2"><div class="p2h">Kamera</div><div style="flex:1;min-height:0;display:grid;place-items:center"><svg viewBox="0 0 62 46" style="width:80%;max-height:100%" fill="none" stroke="#5aa9e6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="12" width="34" height="26" rx="3"/><path d="M40 20l12-6v18l-12-6z"/><circle cx="18" cy="25" r="5"/></svg></div></div></div><figcaption><b>Kamera</b>Türstation live</figcaption></figure>
+          <figure><div class="pane"><div class="p2"><div class="p2h">Verlauf</div><div style="flex:1;min-height:0;display:grid;place-items:center"><svg viewBox="0 0 62 40" style="width:84%;max-height:100%" fill="none" stroke="#e0a24d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="34" x2="58" y2="34" stroke="#8b929c" stroke-width="1"/><polyline points="4,30 15,20 25,24 35,10 45,16 58,5"/></svg></div></div></div><figcaption><b>Verlauf</b>Aufzeichnung eines Bausteins</figcaption></figure>
+          <figure><div class="pane"><div class="p2"><div class="p2h">Werte</div><div style="flex:1;min-height:0;display:grid;place-items:center"><svg viewBox="0 0 62 40" style="width:82%;max-height:100%" fill="none" stroke-linecap="round" stroke-width="2.6"><line x1="6" y1="9" x2="34" y2="9" stroke="#8b929c"/><line x1="47" y1="9" x2="56" y2="9" stroke="#e0a24d"/><line x1="6" y1="20" x2="29" y2="20" stroke="#8b929c"/><line x1="45" y1="20" x2="56" y2="20" stroke="#52b881"/><line x1="6" y1="31" x2="37" y2="31" stroke="#8b929c"/><line x1="49" y1="31" x2="56" y2="31" stroke="#e2695f"/></svg></div></div></div><figcaption><b>Werte</b>Frei gewählte Bausteine</figcaption></figure>
+          <figure><div class="pane"><div class="soonic"><svg viewBox="0 0 48 48" fill="none" stroke="#5aa9e6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 31c3-3 6-3 9 0s6 3 9 0 6-3 9 0 6 3 9 0"/><path d="M6 39c3-3 6-3 9 0s6 3 9 0 6-3 9 0 6 3 9 0"/><path d="M14 23V13a4 4 0 0 1 8 0"/></svg></div></div><figcaption><b>Pool</b><span class="badge">Bald</span></figcaption></figure>
+          <figure><div class="pane"><div class="soonic"><svg viewBox="0 0 48 48" fill="none" stroke="#e08a4a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="11" y="8" width="26" height="32" rx="3"/><rect x="16" y="20" width="16" height="14" rx="2"/><path d="M16 13h.01M21 13h.01"/></svg></div></div><figcaption><b>Ofensteuerung</b><span class="badge">Bald</span></figcaption></figure>
+        </div>
+        <p class="lead" style="margin-top:16px;font-size:13.5px">Ohne Widget: <b>„Screen füllen"</b> verdoppelt die Kacheln bei gleicher Kachelgröße – quer nach rechts (aus 2×2 wird 2×2 | 2×2 = 4×2), hochkant nach unten (aus 2×2 wird 2×4; das Hochformat-Raster 2×3 bleibt). <b>„Bildschirm füllen"</b> zoomt zusätzlich auf die echte Tablet-Auflösung.</p>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <section class="kap" id="installation">
+      <h2><span class="nr">2</span>Installation</h2>
+
+      <h3 id="install-loxberry">LoxBerry-Plugin</h3>
+      <p>Voraussetzungen: LoxBerry 3.0 oder neuer auf aarch64, x86_64 oder armhf (Raspberry Pi 3/4/5, x86) und ein erreichbarer Miniserver (Gen1 oder Gen2). Docker installiert das Plugin bei Bedarf selbst.</p>
+      <ol>
+        <li>Das Plugin steht im <a href="https://wiki.loxberry.de/plugins/loxpanel/start" target="_blank" rel="noopener">LoxBerry-Plugin-Verzeichnis</a>. Dort die Download-Adresse der aktuellen Version kopieren.</li>
+        <li>LoxBerry → <b>Plugin-Verwaltung</b> → Plugin per ZIP-URL installieren.</li>
+        <li>Das Plugin installiert Docker, falls nötig, und startet den LoxPanel-Container. Nur wenn Docker frisch installiert wurde, fordert LoxBerry einen Neustart an.</li>
+        <li>Im Plugin-Widget den <a href="#einrichtung-miniserver">Miniserver eintragen</a> oder <b>„Aus LoxBerry übernehmen“</b> drücken.</li>
+      </ol>
+      <p><b>Zweite Quelle:</b> Jede Version liegt auch auf <a href="https://github.com/Lenardo1/Loxpanel/releases/latest" target="_blank" rel="noopener">GitHub</a>. Die ZIP-URL der neuesten ist immer<br><code>https://github.com/Lenardo1/Loxpanel/releases/latest/download/loxpanel-plugin.zip</code></p>
+      <h4 id="loxberry-widget">Das Plugin-Widget</h4>
+      <dl>
+        <dt>Status</dt><dd>Ob der Container läuft und mit dem Miniserver verbunden ist. Läuft er nicht, steht hier der Grund.</dd>
+        <dt>Miniserver-Zugang</dt><dd>Host, Benutzer, Passwort, Port. Port 443 bedeutet HTTPS (Gen2), Port 80 HTTP (Gen1). „Zertifikat prüfen“ nur bei gültigem Zertifikat einschalten. „Aus LoxBerry übernehmen“ nimmt den ersten Miniserver aus der LoxBerry-Konfiguration, bei „HTTPS bevorzugen“ dessen HTTPS-Port.</dd>
+        <dt>Panels &amp; Kacheln öffnen</dt><dd>Öffnet den <a href="#konfigurator">Konfigurator</a>.</dd>
+        <dt>Jetzt updaten / Neu starten</dt><dd>Holt das aktuelle Image und startet neu. Der Fortschritt steht im Log-Fenster. Panels und Einstellungen bleiben erhalten.</dd>
+        <dt>Starten / Stoppen</dt><dd>„Stoppen“ hält LoxPanel an, bis „Starten“ oder bis zum nächsten Neustart des LoxBerry. So lange startet die 5-Minuten-Prüfung es nicht.</dd>
+        <dt>Port am LoxBerry</dt><dd>Standard 8099. Belegt ein anderes Plugin den Port, hier einen freien eintragen. LoxPanel startet damit neu; Panels und App brauchen danach die neue Adresse. Ist der Port belegt, zeigt das Widget, wer ihn belegt.</dd>
+        <dt>Panels sichern &amp; wiederherstellen</dt><dd>Siehe <a href="#sicherung">Sicherung</a>.</dd>
+      </dl>
+      <div class="tipp"><p><b>Zeitzone:</b> LoxPanel übernimmt die Zeitzone des LoxBerry. Nach einer Änderung dort LoxPanel neu starten („Jetzt updaten / Neu starten“) oder den LoxBerry neu starten.</p></div>
+      <h4 id="loxberry-ssh">Steuerung per SSH</h4>
+<pre><code>BIN=/opt/loxberry/bin/plugins/loxpanel
+$BIN/loxpanel-ctl.sh start      # starten (mit Image-Pull)
+$BIN/loxpanel-ctl.sh stop       # stoppen (bis „start“ oder Neustart des LoxBerry)
+$BIN/loxpanel-ctl.sh restart    # neu starten / updaten
+$BIN/loxpanel-ctl.sh port 8098  # Port einstellen (startet LoxPanel damit neu)
+$BIN/loxpanel-ctl.sh zustand    # Port, läuft, gestoppt seit, wer den Port belegt</code></pre>
+
+      <h3 id="install-android">Android-App</h3>
+      <p>Die <code>LoxPanel-Server.apk</code> vom <a href="https://github.com/Lenardo1/Loxpanel/releases/latest" target="_blank" rel="noopener">neuesten Release</a> laden und auf dem Tablet installieren. Sie läuft auch auf 32-bit-Geräten. Beim ersten Start fragt die App, wo der Server läuft:</p>
+      <dl>
+        <dt>Auf diesem Gerät</dt><dd>Die App startet den eingebauten Server. Der Konfigurator ist im Heimnetz unter <code>http://&lt;IP des Tablets&gt;:8099/config</code> erreichbar, die App zeigt die Adresse an. Autostart nach dem Booten, Vollbild und eigener Bildschirmschoner sind dabei.</dd>
+        <dt>Im Netz</dt><dd>Die App zeigt die Visu eines anderen LoxPanel-Servers (LoxBerry, Docker, anderes Tablet). Ins Feld kommt <code>host</code> oder <code>host:port</code>; die Zeile aus <a href="#geraet-verbinden">Gerät verbinden</a> darf samt <code>http://</code> eingefügt werden. Die App prüft den Server und meldet sich dann im Konfigurator wie ein neues Gerät.</dd>
+        <dt>Nur im Hintergrund (Begleit-Tablet)</dt><dd>Vorn bleibt eine andere App, z. B. die Loxone-App. Siehe <a href="#begleit-tablet">Begleit-Tablet</a>.</dd>
+      </dl>
+      <p><b>Später ändern:</b> auf der Uhr-Seite den Finger drei Sekunden liegen lassen, dann „Server ändern“. Antwortet der Server nicht, steht der Knopf auf der Fehlerseite der App.</p>
+      <h4 id="android-stabil">Was die App am Laufen hält</h4>
+      <ul>
+        <li>Mit eigenem Server fragt ein Wächter alle 30 s nach dem Server. Antwortet er dreimal nicht, startet Android die App neu, höchstens dreimal je Stunde. Fehlt nur die Verbindung zum Miniserver, verbindet der Server von selbst neu.</li>
+        <li>Stürzt die Anzeige ab, baut die App sie neu auf und lädt die Visu nach 2 s.</li>
+        <li>Ohne Eintrag bei „Auto-Neustart“ lädt sich die Visu jede Nacht um 3 Uhr neu, aber nur während die Uhr-Seite steht.</li>
+        <li>Die App hält WLAN und CPU wach, solange der Server läuft.</li>
+      </ul>
+      <div class="tipp"><p><b>Update:</b> Neue Versionen lassen sich über die vorhandene App installieren. Eine App mit anderem Schlüssel (z. B. ein selbst gebauter Test-Build) muss man vorher deinstallieren, und das löscht ihre Einstellungen. Vorher unter <a href="#einstellungen-backup">Sicherung</a> die Einstellungen herunterladen.</p></div>
+
+      <h3 id="begleit-tablet">Begleit-Tablet und BLE-Scanner</h3>
+      <p>Beim Einrichten der App „Nur im Hintergrund (Begleit-Tablet)“ wählen und die Adresse des LoxPanel-Servers eintragen. Vorn bleibt eine andere App. LoxPanel</p>
+      <ul>
+        <li>blendet das Wetter über der Loxone-App ein, solange dort kein Menü und keine Detailansicht offen ist,</li>
+        <li>schaltet das Display über einen Bewegungsmelder,</li>
+        <li>meldet sich beim LoxBerry-Plugin „BLE Presence“ als Scanner.</li>
+      </ul>
+      <p>Dafür am Tablet freigeben: Standort und Bluetooth (Scanner), „Über anderen Apps einblenden“ und die Bedienungshilfe (Wetter), „Systemeinstellungen ändern“ (Helligkeit). Eingestellt wird das Tablet im Konfigurator unter <a href="#begleit-tablets">Geräte → Begleit-Tablets</a>; Änderungen holt es sich innerhalb einer Minute.</p>
+      <div class="tipp warn"><p><b>Offene Schnittstellen:</b> Der Weckdienst der App (Port 2971) und <code>/api/begleiter</code> am Server haben keine Anmeldung. Beide sind nur aktiv, wenn man sie nutzt, und gehören in ein vertrautes Heimnetz.</p></div>
+
+      <h3 id="install-docker">Docker</h3>
+      <p>Gleiches Image wie beim Plugin, für amd64, arm64 und armv7:</p>
+<pre><code>services:
+  loxpanel:
+    image: ghcr.io/lenardo1/loxpanel:latest
+    container_name: loxpanel
+    restart: unless-stopped
+    ports:
+      - "8099:8099"
+    environment:
+      LOXPANEL_MS_HOST: "192.168.1.50"     # Miniserver-IP
+      LOXPANEL_MS_USER: "LoxoneUser"
+      LOXPANEL_MS_PASS: "dein-passwort"
+      LOXPANEL_MS_PORT: "443"
+      LOXPANEL_MS_VERIFY_TLS: "false"       # Gen2 selbstsigniert -> false
+    volumes:
+      - loxpanel_config:/app/config
+volumes:
+  loxpanel_config:</code></pre>
+      <p>Danach: Visu <code>http://&lt;host&gt;:8099</code>, Konfigurator <code>…/config</code>, diese Anleitung <code>…/hilfe</code>. Die Umgebungsvariablen dürfen leer bleiben; ein im Konfigurator gespeicherter Zugang hat Vorrang. <code>LOXPANEL_MS_VERIFY_TLS: "true"</code> klappt nur, wenn der Host ein Name ist, den das Zertifikat nennt, nicht die IP.</p>
+
+      <h3 id="install-agent">Linux-Wandpanel mit Agent</h3>
+      <p>Für ein fest verbautes Linux-Panel (z. B. 4″-PX30-Panel mit Chromium) gibt es den optionalen Panel-Agent. Er läuft auf dem Panel, nicht im LoxBerry. Tablets, Handys und Browser brauchen ihn nicht.</p>
+      <p>Installieren: einmal per SSH auf dem Panel als dessen Login-Benutzer ausführen. Die fertige Zeile mit der richtigen Adresse steht unter <a href="#geraet-verbinden">Gerät verbinden</a>:</p>
+<pre><code>curl -fsSL http://&lt;server&gt;:8099/install-agent.sh | SERVER=&lt;server&gt;:8099 bash</code></pre>
+      <p>Der Agent</p>
+      <ul>
+        <li>startet Chromium beim Booten im Vollbild mit der richtigen Ansicht,</li>
+        <li>meldet das Panel im Konfigurator unter <a href="#geraete">Geräte</a>; dort lässt sich der Kiosk starten, neu laden und stoppen,</li>
+        <li>schaltet nach Inaktivität die Hintergrundbeleuchtung wirklich ab, Antippen weckt sofort,</li>
+        <li>startet Chromium nach einem Absturz neu und räumt den „Wiederherstellen?“-Dialog nach einem Stromausfall weg,</li>
+        <li>merkt sich die gewählte Ansicht über einen Neustart hinweg.</li>
+      </ul>
+      <p>Einstellungen in <code>/etc/loxpanel/kiosk.conf</code>:</p>
+      <div class="tab"><table>
+        <thead><tr><th>Schlüssel</th><th>Bedeutung</th></tr></thead>
+        <tbody>
+          <tr><td><code>SERVER</code></td><td>IP:Port des LoxPanel-Servers</td></tr>
+          <tr><td><code>PANEL</code></td><td>Startansicht (leer = Standard)</td></tr>
+          <tr><td><code>DPMS_OFF</code></td><td>Sekunden bis zur Display-Abschaltung (0 = nie)</td></tr>
+          <tr><td><code>BL_ON</code></td><td>Helligkeit im Ein-Zustand (leer = voll)</td></tr>
+          <tr><td><code>PAUSE_ON_BLANK</code></td><td>Chromium bei dunklem Display einfrieren (1 spart CPU und Wärme, verzögert das Aufwachen um etwa 30 s)</td></tr>
+          <tr><td><code>AUTOSTART</code></td><td>Kiosk beim Booten starten (1) oder auf Fernstart warten (0)</td></tr>
+          <tr><td><code>KIOSK_RESTART_SECS</code></td><td>Pause vor dem Neustart nach einem Absturz (Standard 5 s, 0 = kein Neustart)</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <!-- ================================================================ -->
+    <section class="kap" id="einrichtung">
+      <h2><span class="nr">3</span>Erste Einrichtung</h2>
+
+      <h3 id="einrichtung-miniserver">Miniserver verbinden</h3>
+      <p>Solange LoxPanel nicht mit dem Miniserver verbunden ist, zeigt jedes Panel die Adresse des Konfigurators. Der Konfigurator öffnet dann direkt <a href="#einstellungen-miniserver">Einstellungen → Miniserver</a>; die übrigen Bereiche sind gesperrt, bis die Verbindung steht.</p>
+      <ol>
+        <li>Host oder IP, Benutzer und Passwort eintragen. Port 443 für Gen2 (HTTPS), 80 für Gen1 (HTTP). LoxPanel erkennt HTTP oder HTTPS am Port selbst.</li>
+        <li>„Verbinden &amp; Speichern“. LoxPanel lädt die Struktur, danach sind alle Bereiche offen.</li>
+        <li>„Gerät einrichten“ oder „Sicherung einspielen“, falls es schon eine gibt.</li>
+      </ol>
+      <div class="tipp"><p><b>Benutzer:</b> Am besten einen eigenen Loxone-Benutzer für LoxPanel anlegen. Er sieht und bedient genau das, was dieser Benutzer in Loxone darf.</p></div>
+
+      <h3 id="geraet-verbinden">Gerät verbinden</h3>
+      <p class="ort">Konfigurator → <b>Geräte</b> → <b>＋ Gerät verbinden</b></p>
+      <p>Drei Wege, je mit einer Zeile zum Kopieren, in der die Adresse des Servers schon steht:</p>
+      <dl>
+        <dt>LoxPanel-App</dt><dd>App öffnen, „Im Netz“ wählen, Adresse eintragen. Die App zeigt dann die Visu dieses Servers und meldet sich.</dd>
+        <dt>Fully Kiosk, WallPanel, Browser</dt><dd>Die Adresse als Start-URL eintragen, mehr nicht. Bei Fully die JavaScript-Schnittstelle und „Launch on Boot“ einschalten. Ein Gerät mit einer Adresse samt <code>?panel=</code> darf sie behalten.</dd>
+        <dt>Linux-Wandpanel</dt><dd>Den Befehl per SSH auf dem Panel ausführen, siehe <a href="#install-agent">Agent</a>. Das Panel heißt wie sein Hostname.</dd>
+      </dl>
+      <p>Sobald ein Gerät die Visu öffnet, meldet der Konfigurator oben „Neues Gerät gefunden“.</p>
+
+      <h3 id="geraet-einrichten">Gerät einrichten</h3>
+      <p class="ort">Konfigurator → <b>Übersicht</b> oder <b>Geräte</b> → <b>＋ Gerät einrichten</b></p>
+      <p>Der Assistent fragt nur, was das Gerät zeigen soll: einen Raum, das ganze Haus oder dasselbe wie ein anderes Gerät. Rechts steht eine Vorschau in der Größe des Geräts. „Fertig“ legt die Ansicht an und schickt sie sofort aufs Gerät. Raster, Farben, Schrift, Uhr-Seite und Display-Abschaltung kommen aus den <a href="#vorgaben">Vorgaben</a> und lassen sich danach unter <a href="#ansichten">Ansichten</a> ändern. „Leer anlegen“ legt eine Ansicht ohne Vorschlag an.</p>
+    </section>
+
+    <!-- ================================================================ -->
+    <section class="kap" id="visu">
+      <h2><span class="nr">4</span>Die Visu bedienen</h2>
+
+      <h3 id="visu-navigation">Navigation</h3>
+      <p>Unten steht eine Leiste mit bis zu vier Tabs, z. B. <b>Favoriten</b>, <b>Zentral</b>, <b>Räume</b>, <b>Kategorien</b>, einzelne Räume oder Kategorien oder eigene Seiten. Der erste Tab ist die Startseite. In der Raum-Ansicht zeigt die Leiste die Kategorien des Raums. Welche Tabs erscheinen, legt die Ansicht fest (<a href="#ansicht-inhalt">Inhalt</a>).</p>
+      <p>Die Hausübersicht zeigt Räume, was gerade an ist, Audio, Uhr, Wetter und Energie. Sie stellt sich aus der Anlage selbst zusammen.</p>
+
+      <h3 id="visu-kacheln">Kacheln</h3>
+      <ul>
+        <li><b>Tippen</b> schaltet einen Schalter oder öffnet die Detailseite des Bausteins.</li>
+        <li><b>Direkt schalten:</b> Auf Wunsch schaltet eine Lichtsteuerung per Tipp aus bzw. in eine gewählte Stimmung, ein Tor fährt per Tipp auf, zu oder stoppt. Lang drücken öffnet weiterhin das Menü.</li>
+        <li><b>1 s halten:</b> Eine Kachel kann so eingestellt sein, dass sie nur nach einer Sekunde Drücken schaltet, als Schutz z. B. für „Abwesend“.</li>
+        <li>Aktive Kacheln sind farbig hervorgehoben. Rot heißt Warnung, z. B. Fenster offen oder pH außerhalb der Grenzwerte.</li>
+      </ul>
+      <p>Eingestellt wird das je Kachel unter <a href="#kachel-optionen">Kacheln gestalten</a>.</p>
+
+      <h3 id="visu-widget-gross">Widget groß ziehen</h3>
+      <p>Ein Doppeltipp aufs Widget oder der Pfeil am Rand zieht es über die Kacheln. Ein Anlagenschema oder die Türsprechanlage zieht der Gegenpfeil über das Widget. Nach der eingestellten Zeit ohne Berührung (Standard 30 s, <a href="#ansicht-raster">Raster → Widget groß</a>) geht es von selbst zurück; der andere Pfeil holt es sofort zurück. Jede Kachelseite lässt sich so über das Widget groß ziehen.</p>
+
+      <h3 id="visu-uhr">Uhr-Seite (Bildschirmschoner)</h3>
+      <p>Nach der Leerlaufzeit erscheint die Uhr-Seite mit Uhr, Wetter und den nächsten Terminen. Auf dem Tablet ist daneben bzw. darunter Platz für eine zweite Fläche (<a href="#ansicht-verhalten">Verhalten → Screensaver</a>). Ein Tipp weckt die Visu. Danach schaltet das Display ab, wenn „Display aus nach“ gesetzt ist.</p>
+      <p>Nachts kann die Uhr-Seite nur die Uhrzeit zeigen, gedimmt auf Schwarz (Nacht-Uhr), und das Display abdunkeln. Siehe <a href="#vorgaben-verhalten">Vorgaben → Verhalten</a>.</p>
+
+      <h3 id="visu-gesten">Zwei-Finger-Gesten</h3>
+      <p>Wenn eingeschaltet, bedienen zwei Finger den Raum der Seite wie ein Loxone-Taster:</p>
+      <ul>
+        <li><b>Mitte:</b> Licht. Hoch und runter dimmt, ein Tipp schaltet ein bzw. zur nächsten Stimmung.</li>
+        <li><b>Links:</b> Beschattung. <b>Rechts:</b> Musik.</li>
+        <li><b>Doppeltipp:</b> Raum verlassen. <b>Dreifachtipp:</b> Haus aus.</li>
+      </ul>
+      <p>Ein Finger bedient die Visu wie gewohnt. In der LoxPanel-App wirken Gesten auch auf der Uhr-Seite und bei dunklem Display, ohne es zu wecken. Ein Hinweis-Symbol unter den Kacheln zeigt auf Wunsch, was zwei Finger dort tun. Einstellungen unter <a href="#vorgaben-verhalten">Vorgaben → Verhalten</a> und je Ansicht unter <a href="#ansicht-verhalten">Verhalten</a>.</p>
+
+      <h3 id="visu-pin">Gesicherte Bausteine (PIN)</h3>
+      <p>Bausteine mit Visu-Passwort fragen nach der PIN. Nach der richtigen PIN fragt die Visu so lange nicht erneut, wie „PIN merken“ es erlaubt, und nur auf derselben Seite. Uhr-Seite, Display aus und Seitenwechsel vergessen die PIN sofort.</p>
+
+      <h3 id="visu-klingel">Klingel, Kamera und Gegensprechen</h3>
+      <p>Klingelt es an einer Intercom, schaltet das Display ein und die Türsprechanlage wird groß. Auf Wunsch spielt das Display dazu zweimal Ding-Dong (<a href="#vorgaben-verhalten">Vorgaben → Verhalten → Klingelton</a>). Auf der Detailseite oder im Kamera-Widget gibt es Livebild, Tür öffnen und Außenlicht.</p>
+      <p><b>Gegensprechen</b> (SIP, Intercom Gen1) gibt es in der Android-App, mit eigenem Server oder mit einem Server im Netz. Mit einem Server im Netz meldet sich das Display beim ersten „Sprechen“ und muss unter <a href="#einstellungen-sip">Einstellungen → SIP → Displays im Netz</a> freigegeben werden. Den Ton tauschen Türstation und Display direkt aus.</p>
+
+      <h3 id="visu-musik">Musik</h3>
+      <p>Audiozonen zeigen eine Liste mit Mini-Player und einen Raum-Player mit Cover, Titel, Lautstärke und Radio-Favoriten. Cover und Titel vom Loxone-Audioserver (Gen2) kommen über <a href="#einstellungen-audio">Einstellungen → Audio</a>.</p>
+    </section>
+
+    <!-- ================================================================ -->
+    <section class="kap" id="konfigurator">
+      <h2><span class="nr">5</span>Der Konfigurator</h2>
+
+      <h3 id="konfig-aufbau">Aufbau</h3>
+      <p>Den Konfigurator öffnet man unter <code>http://&lt;server&gt;:8099/config</code>, auf dem LoxBerry über „Panels &amp; Kacheln öffnen“. Links stehen die Ansichten, oben die Bereiche Anleitung, Ansichten, Vorgaben, Geräte und Einstellungen.</p>
+      <p>Ein Klick auf einen Kasten öffnet den Bereich im Konfigurator.</p>
+        <div class="ovcols">
+          <div class="ovcol"><h4>Ansichten</h4>
+            <button class="ovbox" data-goto="pconf:allgemein"><b>Allgemein</b><span>Titel, Sprache und Kennung der Ansicht; duplizieren oder löschen.</span></button>
+            <button class="ovbox" data-goto="pconf:inhalt"><b>Inhalt</b><span>Untere Leiste (Raum-Ansicht, klassisch oder eigene Auswahl), Räume, Kategorien und Widget, Kopfzeile oder Werteleiste je Standard-Seite.</span></button>
+            <button class="ovbox" data-goto="pconf:seiten"><b>Seiten</b><span>Freie Seiten im Seiten-Editor: Name, Icon, Bausteine anordnen, Größen, Widget und Kopfzeile der Seite.</span></button>
+            <button class="ovbox" data-goto="pconf:raster"><b>Raster</b><span>Kachel-Layout und Zielkachel, Bildschirm füllen, Skalierung, Split-Screen, Widget-Breite, Feinjustierung.</span></button>
+            <button class="ovbox" data-goto="pconf:aussehen"><b>Aussehen</b><span>Kachel-Set, Grundfarbe und Kachel-Aufbau, Schrift und Größen, einzelne Kacheln gestalten oder ausblenden, Aktiv-Overlay.</span></button>
+            <button class="ovbox" data-goto="pconf:verhalten"><b>Verhalten</b><span>Screensaver (Uhr-Seite), Display aus, nachts abdunkeln, Auto-Neustart, PIN merken.</span></button>
+          </div>
+          <div class="ovcol"><h4>Vorgaben, Geräte &amp; Einstellungen</h4>
+            <button class="ovbox" data-goto="vorgaben:appearance"><b>Vorgaben</b><span>Grundfarbe, Schrift und Größen, Skalierung und Kategorie-Farben für alle Ansichten, die sie nicht selbst setzen.</span></button>
+            <button class="ovbox" data-goto="vorgaben:verhalten"><b>Verhalten</b><span>Wann die Geräte nachts abdunkeln (Auslöser oder Sonnenuntergang) und wie stark, Display aus und Auto-Neustart für alle Ansichten.</span></button>
+            <button class="ovbox" data-goto="settings:miniserver"><b>Miniserver</b><span>Zugang zum Loxone Miniserver (Host, Benutzer, Passwort). HTTPS/443.</span></button>
+            <button class="ovbox" data-goto="settings:calendar"><b>Kalender &amp; Wetter</b><span>iCal-Abo + Feiertags-iCal, Wetter (Loxone-Wetterserver, sonst Open-Meteo mit dem Standort des Miniservers).</span></button>
+            <button class="ovbox" data-goto="settings:audio"><b>Audio</b><span>Audioserver-Live-Daten (Cover/Titel/Favoriten), Direktkanal-Option.</span></button>
+            <button class="ovbox" data-goto="settings:intercom"><b>Kamera / Türstation</b><span>Kamerabilder und Klingel-Popup je Intercom-Baustein.</span></button>
+            <button class="ovbox" data-goto="displays"><b>Geräte</b><span>Welche Ansicht welches Gerät zeigt: Online-Status, Ansicht wechseln, Betriebsmodus-Automatik.</span></button>
+            <button class="ovbox" data-goto="wizard"><b>Gerät einrichten</b><span>Einem Gerät sagen, was es zeigt: ein Raum, das ganze Haus oder wie ein anderes Gerät – mit Vorschau in seiner Größe.</span></button>
+            <button class="ovbox" data-goto="verbinden"><b>Gerät verbinden</b><span>Drei Wege, je eine Zeile zum Kopieren: LoxPanel-App, Kiosk-Browser oder Linux-Agent. Das Gerät meldet sich dann von selbst.</span></button>
+          </div>
+        </div>
+
+      <h4 id="speichern">Speichern und Vorschau</h4>
+      <p>Änderungen sammelt die Leiste unten und speichert sie mit „Speichern“. „Vorschau“ zeigt die Ansicht mit allen Änderungen in der echten Visu, auch ungespeichert, und zieht Änderungen nach. Die Vorschau auf dem Gerät schickt die Ansicht auf das Gerät; ohne Änderungen kehrt es nach 15 Minuten zur vorigen Ansicht zurück.</p>
+      <div class="tipp"><p><b>Leer heißt Vorgabe:</b> In einer Ansicht übernimmt jedes leere Feld den Wert aus den Vorgaben. Grau im Feld steht, was dann gilt.</p></div>
+    </section>
+
+    <!-- ================================================================ -->
+    <section class="kap" id="ansichten">
+      <h2><span class="nr">6</span>Ansichten</h2>
+      <p>Eine Ansicht ist das, was ein Gerät zeigt. Beliebig viele sind möglich, z. B. „Wohnzimmer“, „Poolhaus“, „Handy“. Ohne Kennung in der Adresse zeigt ein Gerät die Ansicht <code>default</code>.</p>
+
+      <h3 id="ansicht-allgemein">Allgemein</h3>
+      <p class="ort">Ansichten → <b>Allgemein</b></p>
+      <ul>
+        <li><b>Titel</b> und Sprache der Ansicht.</li>
+        <li><b>Kennung:</b> Mit ihr öffnet ein Gerät die Ansicht, <code>/?panel=&lt;kennung&gt;</code>.</li>
+        <li><b>Duplizieren</b> legt eine Kopie an, auf Wunsch mit einem anderen Raum: Bausteine des Vorlage-Raums werden durch die gleichnamigen im Zielraum ersetzt.</li>
+        <li><b>Ansicht löschen</b> (nicht bei <code>default</code>).</li>
+      </ul>
+
+      <h3 id="ansicht-inhalt">Inhalt</h3>
+      <p class="ort">Ansichten → <b>Inhalt</b></p>
+      <h4>Untere Leiste</h4>
+      <dl>
+        <dt>Raum-Ansicht</dt><dd>Ein Raum ist die Startseite, das Gerät wacht direkt darin auf. Ideal für 4″-Wandpanels. Unten stehen bis zu vier Kategorien des Raums; ein Tipp scrollt zu ihren Bausteinen oder zeigt nur sie. „Automatisch“ folgt dem Rauminhalt.</dd>
+        <dt>Klassisch</dt><dd>Bis zu vier Tabs aus Standard-Tabs, eigener Auswahl, einzelnen Kategorien oder Räumen. Die Reihenfolge des Anklickens ist die Reihenfolge in der Leiste, der erste (★) ist die Startseite.</dd>
+        <dt>Eigene Auswahl</dt><dd>Freie Seiten mit selbst gewählten Bausteinen. Angeordnet werden sie im <a href="#ansicht-seiten">Seiten-Editor</a>.</dd>
+      </dl>
+      <h4>Räume und Kategorien</h4>
+      <p>Welche Räume und Kategorien die Ansicht zeigt. Nichts angehakt heißt alle. Mit Raum-Auswahl werden die Kategorien zusätzlich auf diese Räume gefiltert.</p>
+      <h4 id="widget-kopfzeile">Widget, Kopfzeile, Werteleiste</h4>
+      <p>Je Standard-Seite ein Widget, quer rechts neben den Kacheln, hochkant darunter:</p>
+      <ul>
+        <li><b>Audio</b> (Musikzone wählbar), <b>Kamera</b> (Intercom-Livebild, Kamera wählbar), <b>Wetter</b>, <b>Kalender</b>, <b>Energiefluss</b>, <b>Verlauf</b> (Baustein mit Aufzeichnung oder Grafana-Panel), <b>Werte</b> (frei gewählte Bausteine).</li>
+        <li><b>Kopfzeile:</b> statt eines Widgets eine schmale Zeile über den Kacheln mit Uhr, Wetter und gewählten Werten. Sie nimmt weniger Platz und lässt das Raster ungeteilt.</li>
+        <li><b>Screen füllen:</b> ohne Widget verdoppelt es die Kacheln bei gleicher Größe, quer nach rechts, hochkant nach unten.</li>
+      </ul>
+      <p>Freie Seiten bekommen ihr Widget im Seiten-Editor.</p>
+
+      <h3 id="ansicht-seiten">Seiten (Seiten-Editor)</h3>
+      <p class="ort">Ansichten → <b>Seiten</b>, oder Inhalt → Eigene Auswahl → großer Knopf</p>
+      <p>Ordnet die freien Seiten so an, wie das gewählte Gerät sie zeigt:</p>
+      <ul>
+        <li>Bausteine aus der Liste auf die Fläche ziehen, Kacheln verschieben. Die Liste zeigt bei jedem Baustein Symbol, Art und Raum und hat eine Suche.</li>
+        <li>Größe 1 × 1, 2 × 1 oder 2 × 2 wählen. Ohne Ziehen: Kachel antippen, mit den Pfeiltasten verschieben, Entf nimmt sie von der Seite.</li>
+        <li>Je Seite Name, Icon, Widget oder Kopfzeile. Eine Seite kann auch die Hausübersicht oder ein Widget über die ganze Fläche zeigen.</li>
+        <li>„Vorschau“ zeigt die Seite in der echten Visu, auch ungespeichert.</li>
+      </ul>
+      <p>Beim Kachel-Set „Loxone-App (Zeilen)“ ist jede Kachel eine Zeile, eine Größe gibt es dort nicht.</p>
+
+      <h3 id="ansicht-raster">Raster</h3>
+      <p class="ort">Ansichten → <b>Raster</b></p>
+      <dl>
+        <dt>Kachel-Layout</dt><dd>2 × 2 (4″-Wandpanel), 3 × 2 (Tablet), 2 × 3 (Tablet hochkant), 3 × 3 (großes Tablet) oder <b>Automatisch</b>: Das Gerät rechnet Spalten und Zeilen aus seiner Bildschirmgröße. Ein größerer Schirm zeigt mehr Kacheln, nicht größere.</dd>
+        <dt>Bildschirm füllen</dt><dd>Zoomt feste Raster auf die echte Auflösung des Geräts. Mit „Automatisch“ braucht es das nicht.</dd>
+        <dt>Split-Screen</dt><dd>An: zwei Panes (Tablet). Aus: nur die Kacheln, kein Widget (4″-Wandpanel).</dd>
+        <dt>Widget-Breite</dt><dd>Wie viele Kachelspalten das Widget belegt, hochkant Kachelzeilen. Nur mit „Automatisch“.</dd>
+        <dt>Widget groß (Sek.)</dt><dd>Nach wie vielen Sekunden ohne Berührung ein <a href="#visu-widget-gross">groß gezogenes Widget</a> zurückgeht. 0 = aus.</dd>
+        <dt>Feinjustierung</dt><dd>Verschiebt die Visu waagrecht um einige Pixel.</dd>
+      </dl>
+      <p>Zielkachel und Skalierung stellt man je Gerät ein: <a href="#geraete">Geräte</a>, Zeile Technik, mit Vorschlag aus der gemeldeten Größe.</p>
+
+      <h3 id="ansicht-aussehen">Aussehen</h3>
+      <p class="ort">Ansichten → <b>Aussehen</b></p>
+      <dl>
+        <dt>Kachel-Set</dt><dd>Fertige Optik: Loxone-App (dunkel), Loxone-App (Zeilen) mit flachen Zeilen wie in der Loxone-App, Touch (Farbton wählbar, hell oder dunkel), Kreide (hell). Ein Set bringt Grundfarbe, Aufbau und Schrift mit; eigene Farben gelten weiter.</dd>
+        <dt>Akzentfarbe</dt><dd>Farbe für alles, was „an“ ist: Licht an, Fenster offen, Bewohner da, aktive Seite unten.</dd>
+        <dt>Farbe und Aufbau</dt><dd>Eine Grundfarbe, aus der Hintergrund, Kacheln, Leiste, Schrift und Zustandsfarben berechnet werden. Kachel-Aufbau „Neu“ wie in der Loxone-App (Zustand groß, Name darunter) oder „Klassisch“.</dd>
+        <dt>Schrift</dt><dd>Schriftart, Größe, Farbe und Stärke.</dd>
+        <dt>Hausübersicht</dt><dd>„Status zuerst“, „Räume direkt“ (jede Raumkarte schaltet mit runden Tasten) oder „Spalte links“ für breite Schirme.</dd>
+        <dt>Anzeige</dt><dd>Ohne Raumnamen; Uhr-Seite schwarz (Sparmodus); Kopfzeile ohne Kästen; Schirm-Hinweis, wenn es regnet oder in 6 Stunden Regen angesagt ist.</dd>
+        <dt>Aktiv-Overlay</dt><dd>Wie eine aktive Kachel hervorgehoben wird: Rahmen, Füllung, Deckkraft. Dazu der Rahmen inaktiver Kacheln und der Panes, falls er auf hellen Displays kaum sichtbar ist.</dd>
+      </dl>
+
+      <h3 id="kachel-optionen">Kacheln gestalten</h3>
+      <p class="ort">Ansichten → Aussehen → <b>Kacheln gestalten</b>, Kachel anklicken</p>
+      <p>Je Kachel nur in dieser Ansicht: Farben, Schrift und Icon (eingebaut, Loxone, Google oder eigenes Bild). Das Auge blendet eine Kachel aus. Ein farbiger Punkt zeigt, dass sie angepasst ist. Dazu diese Optionen:</p>
+      <dl>
+        <dt>Schalten</dt><dd>Lichtsteuerung schaltet per Tipp aus bzw. in eine gewählte Stimmung, Tor fährt per Tipp. Lang drücken öffnet das Menü.</dd>
+        <dt>1 s halten</dt><dd>Schaltet erst nach einer Sekunde Drücken.</dd>
+        <dt>Warnen</dt><dd>Färbt die Kachel rot, wenn etwas an bzw. aus ist, z. B. Fenster offen.</dd>
+        <dt>Grenzwerte</dt><dd>Außerhalb von min … max wird die Kachel rot, z. B. pH oder Chlor am Pool.</dd>
+        <dt>Kurzname</dt><dd>Kürzerer Name auf der Kachel.</dd>
+        <dt>Nur zeigen, wenn an</dt><dd>Die Kachel erscheint nur, solange der Baustein an ist, z. B. Müll heute oder morgen.</dd>
+        <dt>Sammelkachel</dt><dd>Eine Kachel nennt, welche von mehreren Ja/Nein-Bausteinen an sind („Anna, Ben da“, „Alle da“). Der Name ist der Teil nach dem Doppelpunkt. Bei Abfall-Texten zeigt sie die nächste Abholung.</dd>
+        <dt>Bewohner</dt><dd>An einem Schalter wie „Abwesend“ die Bewohner zeigen.</dd>
+      </dl>
+      <p>Warnen und Grenzwerte gelten in allen Ansichten.</p>
+
+      <h3 id="ansicht-verhalten">Verhalten</h3>
+      <p class="ort">Ansichten → <b>Verhalten</b></p>
+      <dl>
+        <dt>Screensaver</dt><dd>Zweite Fläche der Uhr-Seite, quer rechts, hochkant unten. „Automatisch“ zeigt die nächsten Termine und, wenn keine anstehen, Wetter-Details. Fest wählbar: Termine, Wetter-Details, Audio, Energiefluss, Kamera, Verlauf, Werte. „Nichts“ gibt Uhr und Wetter die volle Breite.</dd>
+        <dt>Auto-Neustart alle (Std.)</dt><dd>Lädt die Visu regelmäßig neu, gegen Einfrieren. Leer: jede Nacht um 3 Uhr, während die Uhr-Seite steht.</dd>
+        <dt>PIN merken (Sek.)</dt><dd>Siehe <a href="#visu-pin">PIN</a>. 0 = jedes Mal fragen.</dd>
+        <dt>Gesten</dt><dd>Zwei-Finger-Gesten an oder aus, welcher Raum außerhalb von Raumseiten gilt, Hinweis-Symbol.</dd>
+      </dl>
+      <p>„Display aus nach“, Nachts abdunkeln und Aufhellen stehen in den <a href="#vorgaben-verhalten">Vorgaben</a> und auf der Karte jedes Geräts.</p>
+    </section>
+
+    <!-- ================================================================ -->
+    <section class="kap" id="vorgaben">
+      <h2><span class="nr">7</span>Vorgaben</h2>
+      <p>Vorgaben gelten für jede Ansicht, die das Feld leer lässt.</p>
+
+      <h3 id="vorgaben-appearance">Darstellung</h3>
+      <p class="ort">Vorgaben → <b>Darstellung</b></p>
+      <p>Grundfarbe, Kachel-Set, Schrift und Größen, Skalierung, Aktiv-Overlay. Dieselben Felder wie unter <a href="#ansicht-aussehen">Aussehen</a>, nur für alle Ansichten.</p>
+
+      <h3 id="vorgaben-catcolors">Kategorie-Farben</h3>
+      <p class="ort">Vorgaben → <b>Kategorie-Farben</b></p>
+      <p>Je Kategorie eine Zustands-Ampel (◐) mit Aktiv- und OK-Farbe, z. B. Sicherheit rot bei Alarm, grün wenn alles in Ordnung ist. Ohne Ampel eine einfache Farbe oder neutral. „Standard“ übernimmt die Farbe aus Loxone Config.</p>
+
+      <h3 id="vorgaben-verhalten">Verhalten</h3>
+      <p class="ort">Vorgaben → <b>Verhalten</b></p>
+      <dl>
+        <dt>Nacht · Auslöser</dt><dd>Es ist Nacht, sobald einer der gewählten Bausteine an ist. Ohne Auslöser entscheidet der Sonnenuntergang (Zeiten vom Miniserver, sonst vom Wetterdienst). Auch ein Loxone-Betriebsmodus geht, wenn er in Loxone Config auf einen Status-Baustein mit Raum und Kategorie gelegt ist.</dd>
+        <dt>Nachts abdunkeln (%)</dt><dd>Wie stark das Display nachts dunkler wird. In der LoxPanel-App senkt das die echte Helligkeit.</dd>
+        <dt>Aufhellen bei Berührung (Sek.)</dt><dd>Nachts hellt eine Berührung das Display so lange voll auf.</dd>
+        <dt>Nacht-Uhr</dt><dd>Nachts zeigt die Uhr-Seite nur die Uhrzeit, gedimmt, wie die Nachtanzeige der Loxone-Taster. Helligkeit einstellbar.</dd>
+        <dt>Display aus nach (Sek.)</dt><dd>Für jedes Gerät ohne eigenen Wert. 0 = Display bleibt an.</dd>
+        <dt>Auto-Neustart alle (Std.)</dt><dd>Für alle Ansichten, die selbst nichts eintragen.</dd>
+        <dt id="klingelton">Klingelton</dt><dd>Aus, nur in der LoxPanel-App oder auf allen Displays. Im Browser spielt er nur, wenn der Browser Audio ohne Antippen erlaubt; die App und Fully Kiosk tun das. Ein Testton prüft es.</dd>
+        <dt>Gesten für alle Ansichten</dt><dd>Zwei-Finger-Gesten und Hinweis-Symbol. Für „Raum verlassen“ (Doppeltipp) und „Haus aus“ (Dreifachtipp) je Raum einen Taster aus Loxone Config wählen, dann regelt die Loxone-Logik alles. Ohne Taster schaltet LoxPanel aus, was im Raum an ist; das Raumklima bleibt dann unberührt. Bausteine mit Visu-Passwort fehlen in der Auswahl, weil eine Geste keine PIN abfragen kann.</dd>
+      </dl>
+    </section>
+
+    <!-- ================================================================ -->
+    <section class="kap" id="geraete">
+      <h2><span class="nr">8</span>Geräte</h2>
+      <p class="ort">Konfigurator → <b>Geräte</b></p>
+      <p>Ein Gerät erscheint hier, sobald es die Visu öffnet oder sein Agent sich meldet. Neue Geräte meldet der Konfigurator oben mit „Neues Gerät gefunden“; „Benennen und einrichten“ vergibt den Namen. Erst mit Namen bleibt ein Gerät gelistet und lässt sich per Betriebsmodus umschalten.</p>
+
+      <h3 id="geraet-karte">Die Karte eines Geräts</h3>
+      <p>Eine Karte je Gerät mit fünf Zeilen. „Ändern“ klappt den Editor der Zeile auf, gespeichert wird mit der Leiste unten.</p>
+      <dl>
+        <dt>Zeigt</dt><dd>Welche Ansicht das Gerät zeigt. Ein Wechsel lädt die Visu auf dem Gerät sofort neu.</dd>
+        <dt>Display</dt><dd>„Display aus nach“, Nachts abdunkeln, Aufhellen, Präsenzmelder. Leer gilt der Wert aus den Vorgaben.</dd>
+        <dt>Betriebsmodi</dt><dd>Welche Ansicht bei welchem Loxone-Betriebsmodus erscheint.</dd>
+        <dt>Technik</dt><dd>Gemeldete Bildschirmgröße, Zielkachel und Skalierung (mit Vorschlag), Display-Steuerung für Fully Kiosk oder WallPanel. Je Gerät gibt es hier auch ein Diagnose-Paket.</dd>
+        <dt>Entfernen</dt><dd>Nimmt das Gerät aus der Liste.</dd>
+      </dl>
+
+      <h3 id="display-steuerung">Display ein- und ausschalten</h3>
+      <p>Die LoxPanel-App und der Linux-Agent schalten das Display selbst. Bei <b>Fully Kiosk</b> die Remote-Admin-Schnittstelle einschalten (Port 2323, Passwort), bei <b>WallPanel</b> den HTTP-Server (Port 2971), und das in der Zeile Technik unter Display-Steuerung eintragen. Dann schaltet der Server das Display bei Klingel, Wecker, Notify und Goto ein und nach der Abschaltzeit aus.</p>
+
+      <h3 id="praesenz">Display nach Anwesenheit</h3>
+      <p>Ist beim Gerät ein Präsenzmelder gewählt, bleibt das Display hell, solange er jemanden meldet, und geht aus, wenn der Raum leer wird. Das wirkt mit der LoxPanel-App, Fully Kiosk und WallPanel, nicht bei Linux-Geräten mit Agent.</p>
+
+      <h3 id="betriebsmodus">Betriebsmodus: Loxone schaltet die Ansicht um</h3>
+      <p>Loxone kann die Ansicht je Betriebsart umschalten, z. B. tagsüber das Haus, nachts nur das Schlafzimmer. Der <b>🧭 Betriebsmodus-Assistent</b> führt durch die Einrichtung:</p>
+      <ol>
+        <li>Modi festlegen und je Gerät die Ansicht wählen. „Unverändert lassen“ heißt, dieser Modus schaltet das Gerät nicht um.</li>
+        <li>In Loxone Config je Betriebsart einen virtuellen HTTP-Ausgang mit dieser Adresse anlegen, der Modusname am Ende zählt:</li>
+      </ol>
+<pre><code>GET http://&lt;server&gt;:8099/api/mode/&lt;modus&gt;</code></pre>
+
+      <h3 id="begleit-tablets">Begleit-Tablets</h3>
+      <p>Tablets, auf denen die App nur im Hintergrund läuft (<a href="#begleit-tablet">Begleit-Tablet</a>). Hier stellt man Wetter, Farbe, Bewegungsmelder und BLE-Scanner ein und sieht den Zustand des Scanners.</p>
+
+      <h3 id="hardware">Erprobte Hardware</h3>
+      <div class="ovw hl-bild">
+        <p class="lead">LoxPanel läuft auf <b>Android-Wandpanels</b> (Fully Kiosk per <code>adb</code>) im Zielformat <b>480×480</b>. Diese Geräte sind erprobt – 4″-Wandpanels 1:1, höher aufgelöste oder größere per Zoom, breite Geräte als zwei Panes.</p>
+        <h3>Wandpanels · ein Pane</h3>
+        <div class="devcat">
+
+          <figure>
+            <div class="pane"><div class="visu"><i></i><i></i><i></i><i></i></div></div>
+            <div class="nm">4″-Standardpanel <span class="badge ref">Referenz</span></div>
+            <div class="spec">480×480 · Android 11 / Debian 11 · WLAN oder LAN/PoE</div>
+            <div class="desc">YC-SM41P / YC-SM41xx (Portworld) &amp; baugleiche – die <b>xx</b>-Varianten auch mit <b>LAN/PoE</b> (Strom + Netzwerk über ein Kabel). 1 Pane, fix – native Auflösung. Debian + Chromium-Kiosk = primäres Ziel.</div>
+          </figure>
+
+          <figure>
+            <div class="pane"><div class="visu"><i></i><i></i><i></i><i></i></div></div>
+            <div class="nm">Sonoff NSPanel Pro 86 <span class="badge">1 Pane · Fix</span></div>
+            <div class="spec">3,95″ · 480×480 · Android</div>
+            <div class="desc">Natives Format, 1:1. Android gesperrt → Fully Kiosk per adb. 2 Relais onboard.</div>
+          </figure>
+
+          <figure>
+            <div class="pane"><div class="visu"><i></i><i></i><i></i><i></i></div></div>
+            <div class="nm">Shelly Wall Display X1i <span class="badge">1 Pane · Zoom</span></div>
+            <div class="spec">4″ · 720×720 · Android 11</div>
+            <div class="desc">Quadratisch, höher aufgelöst – das 480×480-Pane wird sauber auf 720² gezoomt.</div>
+          </figure>
+
+          <figure class="wide">
+            <div class="faceplate fp120">
+              <div class="miniscr"><div class="visu"><i></i><i></i><i></i><i></i></div></div>
+              <span class="fpmm">76 × 120 mm</span>
+            </div>
+            <div class="nm">Sonoff NSPanel Pro 120 <span class="badge">1 Pane · Zoom</span></div>
+            <div class="spec">4,7″ · Hochformat 76×120 mm</div>
+            <div class="desc">Anderer Formfaktor als die quadratischen 4″-Wandpanels: höher als breit. Ein Pane, gezoomt.</div>
+          </figure>
+
+        </div>
+
+        <h3>Breite Wandpanels · zwei Panes</h3>
+        <div class="devcat">
+
+          <figure class="wide">
+            <div class="faceplate fpx2">
+              <div class="miniscr"><div class="visu"><i></i><i></i><i></i><i></i></div></div>
+              <div class="miniscr"><div class="visu"><i></i><i></i><i></i><i></i></div></div>
+            </div>
+            <div class="nm">Shelly Wall Display X2 / X2i <span class="badge">2 Panes</span></div>
+            <div class="spec">6,95″ · 87×176 mm · Android 11</div>
+            <div class="desc">Breites Gerät (~2:1): ein Gerät mit zwei 480×480-Panes nebeneinander. Wie zwei 4″-Displays in einem Rahmen.</div>
+          </figure>
+
+          <figure class="wide zwei">
+            <div class="fprow">
+              <div class="faceplate fpx2">
+                <div class="miniscr"><div class="visu"><i></i><i></i><i></i><i></i></div></div>
+                <div class="miniscr"><div class="visu"><i></i><i></i><i></i><i></i></div></div>
+              </div>
+              <div class="faceplate fpx2 hoch">
+                <div class="miniscr"><div class="visu"><i></i><i></i><i></i><i></i></div></div>
+                <div class="miniscr"><div class="visu"><i></i><i></i><i></i><i></i></div></div>
+              </div>
+            </div>
+            <div class="nm">YC-SM55P (Portworld) <span class="badge">2 Panes · LAN/PoE</span></div>
+            <div class="spec">5,5″ · 720×1280 · Android 11 (RK3566) · PoE</div>
+            <div class="desc">5,5″-Gerät in der Klasse des Shelly X2 – zwei 480×480-Panes nebeneinander, zusätzlich mit <b>LAN/PoE</b> (Strom + Netzwerk über ein Kabel). Hoch- und Querformat möglich; hochkant liegen die beiden Panes übereinander.</div>
+          </figure>
+
+        </div>
+
+        <h3>Tablets · zwei Panes</h3>
+        <div class="devcat">
+
+          <figure class="wide zwei">
+            <div class="fprow">
+              <div class="faceplate fptab">
+                <div class="miniscr"><div class="visu"><i></i><i></i><i></i><i></i></div></div>
+                <div class="miniscr"><div class="p2"><div class="p2h">Wetter</div><div class="wxr"><svg viewBox="0 0 24 24" fill="none" stroke="#5aa9e6" stroke-width="1.7" stroke-linecap="round"><path d="M17.5 19a4.5 4.5 0 0 0 0-9 6 6 0 0 0-11.6 1.5A4 4 0 0 0 6.5 19z"/></svg><b>13°</b></div><div class="fore"><span></span><span></span><span></span><span></span></div></div></div>
+              </div>
+              <div class="faceplate fptab hoch">
+                <div class="miniscr"><div class="visu"><i></i><i></i><i></i><i></i></div></div>
+                <div class="miniscr"><div class="p2"><div class="wxr"><svg viewBox="0 0 24 24" fill="none" stroke="#5aa9e6" stroke-width="1.7" stroke-linecap="round"><path d="M17.5 19a4.5 4.5 0 0 0 0-9 6 6 0 0 0-11.6 1.5A4 4 0 0 0 6.5 19z"/></svg></div></div></div>
+              </div>
+            </div>
+            <div class="nm">7–8″-Tablet <span class="badge">2 Panes / Zoom</span></div>
+            <div class="spec">~1024×600 / 1280×800 · Android · quer oder hochkant</div>
+            <div class="desc">Zwei Panes (Visu + Widget) – quer nebeneinander, hochkant übereinander – oder Zoom auf den ganzen Schirm.</div>
+          </figure>
+
+        </div>
+                </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <section class="kap" id="einstellungen">
+      <h2><span class="nr">9</span>Einstellungen</h2>
+
+      <h3 id="einstellungen-miniserver">Miniserver</h3>
+      <p class="ort">Einstellungen → <b>Miniserver</b></p>
+      <p>Host oder IP, Benutzer, Passwort, Port. Nach dem Speichern verbindet der Server sofort neu. „Zertifikat prüfen“ bei Gen2 mit selbstsigniertem Zertifikat aus lassen. Der Link „Bausteintypen der Anlage anzeigen“ listet, welche Typen vorkommen und welche LoxPanel noch nicht unterstützt (siehe <a href="#bausteine">Bausteine</a>).</p>
+
+      <h3 id="einstellungen-intercom">Kamera / Türstation</h3>
+      <p class="ort">Einstellungen → <b>Kamera / Türstation</b></p>
+      <p>Video-URL (MJPEG) und Login je Türstation. Leer lassen, dann nimmt LoxPanel die Kamera, die der Miniserver nennt (in Loxone Config am Intercom-Baustein eingetragen). Ein Strom je Kamera versorgt alle Displays und verbindet von selbst neu.</p>
+
+      <h3 id="einstellungen-sip">SIP (Gegensprechen)</h3>
+      <p class="ort">Einstellungen → <b>SIP</b></p>
+      <p>Der SIP-Zugang der Türstation, wie ihn der Miniserver nennt. LoxPanel liest ihn verschlüsselt, das Passwort bleibt im Server. „Verbindung prüfen“ fragt die Türstation, ob sie antwortet und die Anmeldung annimmt, ohne anzurufen.</p>
+      <p><b>Displays im Netz:</b> Eine LoxPanel-App, die diesen Server im Netz zeigt, darf erst nach der Freigabe hier sprechen. Sie meldet sich beim ersten Druck auf „Sprechen“.</p>
+
+      <h3 id="einstellungen-audio">Audio</h3>
+      <p class="ort">Einstellungen → <b>Audio</b></p>
+      <ul>
+        <li><b>Test-Ton:</b> drei kurze Pieptöne an ein Gerät, das gerade die Visu zeigt.</li>
+        <li><b>Audioserver:</b> Loxone-Audioserver (Gen2) liefern Cover, Titel und Favoriten über einen eigenen Kanal (Port 7091), wie für die Loxone-App. LoxPanel erkennt die Adresse aus der Struktur und meldet sich mit dem Miniserver-Token an.</li>
+      </ul>
+
+      <h3 id="einstellungen-calendar">Kalender &amp; Wetter</h3>
+      <p class="ort">Einstellungen → <b>Kalender &amp; Wetter</b></p>
+      <dl>
+        <dt>iCal-Kalender</dt><dd>Abo-Links aus iCloud (Kalender → Teilen → Öffentlicher Kalender), Google oder anderen Diensten, <code>webcal://</code> oder <code>https://</code>. Mehrere möglich, sie landen auf einer Liste.</dd>
+        <dt>Feiertags-iCal</dt><dd>Optional. Feiertage werden im Monatsraster rot markiert.</dd>
+        <dt>Wetter</dt><dd>Hat die Anlage den Loxone-Wetterdienst, kommt das Wetter von dort. Sonst von Open-Meteo, kostenlos und ohne Konto; dafür Breiten- und Längengrad eintragen (z. B. 47.071 / 15.439).</dd>
+        <dt>Anzeige</dt><dd>Termine der nächsten Tage, Tage Wettervorschau, höchstens so viele Termine auf der Uhr-Seite, Kalenderfarben an oder aus.</dd>
+      </dl>
+
+      <h3 id="einstellungen-grafana">Grafana</h3>
+      <p class="ort">Einstellungen → <b>Grafana</b></p>
+      <p>Zeigt Panels aus einer Grafana, z. B. der von Stats4Lox, als Verlauf im Stil der Loxone-Statistik, mit 24 h, 7 Tagen und 30 Tagen.</p>
+      <ol>
+        <li>In Grafana unter Administration → Benutzer und Zugriff → Service-Accounts einen Account mit der Rolle „Viewer“ anlegen und ein Token erzeugen.</li>
+        <li>Hier Adresse (IP:Port) und Token eintragen, alternativ Benutzer und Passwort. Bei anonymem Zugriff bleibt beides leer.</li>
+        <li>„Verbindung prüfen“. Danach stehen die Panels überall zur Wahl, wo es „Verlauf“ gibt.</li>
+      </ol>
+
+      <h3 id="einstellungen-backup">Sicherung und Diagnose</h3>
+      <p class="ort">Einstellungen → <b>Sicherung</b></p>
+      <dl>
+        <dt>Einstellungen herunterladen</dt><dd>Eine ZIP-Datei mit Miniserver-Zugang, Kamera, Kalender, Ansichten, Geräten und Design. Kennwörter sind nicht enthalten, weil der Download keine Anmeldung braucht.</dd>
+        <dt>Sicherung einspielen</dt><dd>Eine solche ZIP-Datei, auch von einem anderen LoxPanel. Erst wird alles geprüft, dann geschrieben, ohne Neustart; der alte Stand bleibt als <code>.bak</code>. Eingetragene Kennwörter bleiben, solange ihr Ziel gleich ist. Fehlende nennt das Ergebnis.</dd>
+        <dt>Diagnose herunterladen</dt><dd>Für die Fehlersuche: Version, Verbindungen, Geräte, Einstellungen und die letzten Log-Zeilen mit einer lesbaren Zusammenfassung. Kennwörter, Tokens und der Standort sind entfernt.</dd>
+      </dl>
+      <h4 id="sicherung">Sicherung im LoxBerry-Plugin</h4>
+      <p>Im Plugin-Widget unter „Panels sichern &amp; wiederherstellen“ legt „Backup jetzt erstellen“ ein Archiv unter <code>data/plugins/loxpanel/backups/</code> an. Plugin-Updates nehmen die Archive mit, ältere räumt das Plugin selbst weg. Ein Klick stellt einen Stand wieder her; der aktuelle wird vorher gesichert. Ein beschädigtes oder fremdes Archiv lehnt es ab, ohne etwas zu ändern.</p>
+    </section>
+
+    <!-- ================================================================ -->
+    <section class="kap" id="schnittstellen">
+      <h2><span class="nr">10</span>Schnittstellen für Loxone</h2>
+      <p>Diese Adressen lassen sich aus Loxone Config als virtueller HTTP-Ausgang aufrufen. Ohne <code>panel=</code> oder <code>device=</code> gelten sie für alle offenen Geräte.</p>
+      <div class="tab"><table>
+        <thead><tr><th>Adresse</th><th>Wirkung</th></tr></thead>
+        <tbody>
+          <tr><td><code>/api/mode/&lt;modus&gt;</code></td><td>Betriebsmodus wechseln, siehe <a href="#betriebsmodus">Betriebsmodus</a></td></tr>
+          <tr><td><code>/api/goto?tab=…</code></td><td>Auf eine Seite schicken: <code>favoriten</code>, <code>zentral</code>, <code>raeume</code>, <code>kategorien</code>, <code>kalender</code>, <code>wetter</code>, <code>auswahl</code>, <code>room:…</code>, <code>cat:…</code></td></tr>
+          <tr><td><code>/api/goto?control=&lt;uuid&gt;</code></td><td>Detailseite eines Bausteins öffnen</td></tr>
+          <tr><td><code>/api/notify?text=…&amp;level=info|warn|crit&amp;secs=5</code></td><td>Kurze Nachricht einblenden</td></tr>
+          <tr><td><code>/api/display?on=1</code> / <code>on=0</code></td><td>Display ein- oder ausschalten</td></tr>
+          <tr><td><code>/api/reload</code></td><td>Visu neu laden</td></tr>
+          <tr><td><code>/api/health</code></td><td>Zustand des Servers, z. B. für eine Überwachung</td></tr>
+          <tr><td><code>/api/types?format=text</code></td><td>Bausteintypen der Anlage und wie sie unterstützt werden</td></tr>
+        </tbody>
+      </table></div>
+      <p>Beispiel: <code>http://192.168.1.10:8099/api/notify?text=Waschmaschine%20fertig&amp;panel=kueche</code></p>
+    </section>
+
+    <!-- ================================================================ -->
+    <section class="kap" id="bausteine">
+      <h2><span class="nr">11</span>Unterstützte Bausteine</h2>
+      <p>LoxPanel erkennt die Bausteine aus der Miniserver-Struktur. ✅ unterstützt · 🟡 teilweise · ⬜ geplant. Was in der eigenen Anlage vorkommt, zeigt <a href="/api/types?format=text">/api/types?format=text</a>.</p>
+      <h3 id="bausteine-liste">Liste der Bausteine</h3>
+      <div class="tab">
+<table>
+<thead><tr><th align="left">Loxone-Typ</th><th align="left">Baustein</th><th>Status</th><th align="left">Anmerkung</th></tr></thead>
+<tbody>
+<tr><th colspan="4" align="left">Audio / Multimedia</th></tr>
+<tr><td><code>CentralAudioZone</code></td><td>Zentral Audio</td><td align="center">✅</td><td></td></tr>
+<tr><td><code>Radio</code></td><td>Radio / Auswahlschalter</td><td align="center">✅</td><td></td></tr>
+<tr><td><code>AudioZone</code></td><td>Audiozone (Music Server)</td><td align="center">🟡</td><td>Play/Pause/Skip; Musikauswahl Platzhalter</td></tr>
+<tr><td><code>AudioZoneV2</code></td><td>Audiozone (Audioserver Gen 2)</td><td align="center">✅</td><td>Play/Pause/Skip, Lautstärke, Titel, Sender, Cover und Radio-Favoriten; beim gekoppelten Loxone-Audioserver meldet sich LoxPanel dafür wie die App an (RSA/AES mit dem Miniserver-Token)</td></tr>
+<tr><td><code>MediaClient</code></td><td>Media Client</td><td align="center">⬜</td><td></td></tr>
+<tr><th colspan="4" align="left">Bedienelemente</th></tr>
+<tr><td><code>Pushbutton</code></td><td>Virtueller Taster</td><td align="center">✅</td><td>Puls</td></tr>
+<tr><td><code>Slider</code></td><td>Schieberegler / Analogwert</td><td align="center">✅</td><td></td></tr>
+<tr><td><code>Switch</code></td><td>Schalter</td><td align="center">✅</td><td>Ein/Aus</td></tr>
+<tr><td><code>ColorPicker</code></td><td>Farbauswahl (alt)</td><td align="center">✅</td><td></td></tr>
+<tr><td><code>MoodSwitch</code></td><td>Stimmungsschalter</td><td align="center">⬜</td><td></td></tr>
+<tr><td><code>Remote</code></td><td>Fernbedienung</td><td align="center">⬜</td><td></td></tr>
+<tr><td><code>TextInput</code></td><td>Texteingabe</td><td align="center">🟡</td><td></td></tr>
+<tr><td><code>UpDownAnalog</code></td><td>Auf/Ab (analog)</td><td align="center">🟡</td><td></td></tr>
+<tr><td><code>UpDownDigital</code></td><td>Auf/Ab-Taster (digital)</td><td align="center">✅</td><td></td></tr>
+<tr><td><code>ValueSelector</code></td><td>Wertselektor</td><td align="center">✅</td><td></td></tr>
+<tr><th colspan="4" align="left">Beleuchtung</th></tr>
+<tr><td><code>CentralLightController</code></td><td>Zentral Beleuchtung</td><td align="center">✅</td><td>Sammelsteuerung</td></tr>
+<tr><td><code>LightController</code></td><td>Beleuchtung (Generation 1)</td><td align="center">✅</td><td></td></tr>
+<tr><td><code>LightControllerV2</code></td><td>Beleuchtung (Lichtsteuerung)</td><td align="center">✅</td><td>Szenen/Stimmungen als Liste</td></tr>
+<tr><td><code>ColorPickerV2</code></td><td>Farbauswahl RGB/Lumitech</td><td align="center">✅</td><td></td></tr>
+<tr><td><code>Dimmer</code></td><td>Dimmer</td><td align="center">✅</td><td></td></tr>
+<tr><td><code>EIBDimmer</code></td><td>KNX-Dimmer</td><td align="center">✅</td><td>wie Dimmer</td></tr>
+<tr><td><code>LightsceneRGB</code></td><td>RGB-Lichtszene</td><td align="center">⬜</td><td></td></tr>
+<tr><th colspan="4" align="left">Beschattung</th></tr>
+<tr><td><code>CentralJalousie</code></td><td>Zentral Beschattung</td><td align="center">✅</td><td></td></tr>
+<tr><td><code>Jalousie</code></td><td>Beschattung / Jalousie</td><td align="center">✅</td><td>Auf/Ab/Stop, Position</td></tr>
+<tr><td><code>WindowMonitor</code></td><td>Fenster-Monitor</td><td align="center">✅</td><td>offen/gekippt-Uebersicht</td></tr>
+<tr><td><code>CentralWindow</code></td><td>Zentral Fenster</td><td align="center">✅</td><td></td></tr>
+<tr><td><code>Window</code></td><td>Fenster (Motor)</td><td align="center">✅</td><td></td></tr>
+<tr><th colspan="4" align="left">Energie</th></tr>
+<tr><td><code>EFM</code></td><td>Energieflussmonitor</td><td align="center">✅</td><td>Erzeugung, Netz, Speicher, Knoten; nur Anzeige</td></tr>
+<tr><td><code>EnergyManager2</code></td><td>Energiemanager</td><td align="center">✅</td><td>Erzeugung, Netz, Speicher, Verbraucherliste; nur Anzeige</td></tr>
+<tr><td><code>PvProductionForecast</code></td><td>PV-Produktionsvorhersage</td><td align="center">✅</td><td>Heute / Morgen / Zeitraum</td></tr>
+<tr><td><code>Fronius</code></td><td>Fronius Wechselrichter</td><td align="center">✅</td><td></td></tr>
+<tr><td><code>LoadManager</code></td><td>Lastmanager</td><td align="center">⬜</td><td></td></tr>
+<tr><td><code>SolarPumpController</code></td><td>Solarpumpen-Steuerung</td><td align="center">⬜</td><td></td></tr>
+<tr><td><code>SpotPriceOptimizer</code></td><td>Strompreis-Optimierer</td><td align="center">⬜</td><td></td></tr>
+<tr><td><code>Wallbox</code></td><td>Wallbox / Ladestation</td><td align="center">⬜</td><td></td></tr>
+<tr><td><code>Wallbox2</code></td><td>Wallbox (Gen. 2)</td><td align="center">✅</td><td>Kachel und Detailseite</td></tr>
+<tr><th colspan="4" align="left">Klima / Heizung</th></tr>
+<tr><td><code>AcControl</code></td><td>Klimaanlage / AC</td><td align="center">✅</td><td>Modus/Fan/Soll</td></tr>
+<tr><td><code>ClimateControllerUS</code></td><td>Klimaregelung (US)</td><td align="center">✅</td><td></td></tr>
+<tr><td><code>IRoomControllerV2</code></td><td>Intelligente Raumregelung</td><td align="center">✅</td><td>Ist/Soll, Modi, Betriebsart</td></tr>
+<tr><td><code>ClimateController</code></td><td>Klimaregelung (EU)</td><td align="center">⬜</td><td></td></tr>
+<tr><td><code>Heatmixer</code></td><td>Heizungsmischer</td><td align="center">⬜</td><td></td></tr>
+<tr><td><code>IRoomController</code></td><td>Raumregelung (alt)</td><td align="center">✅</td><td>Ist/Soll, aktive Temperatur, Komfort ±, Eco/Komfort für 1 h, Automatik, Betriebsart</td></tr>
+<tr><td><code>Sauna</code></td><td>Sauna-Steuerung</td><td align="center">✅</td><td>Ist/Soll/Bank, Betriebsart, Feuchte, Lüftung, Trocknung, Tür, Timer; Ein/Aus, Solltemperatur & Programm setzen</td></tr>
+<tr><td><code>Ventilation</code></td><td>Lueftung</td><td align="center">🟡</td><td></td></tr>
+<tr><th colspan="4" align="left">Sensorik / Anzeige</th></tr>
+<tr><td><code>Hourcounter</code></td><td>Betriebsstundenzaehler</td><td align="center">✅</td><td>inkl. Wartung faellig</td></tr>
+<tr><td><code>InfoOnlyAnalog</code></td><td>Statusanzeige (analog)</td><td align="center">✅</td><td>Wert + Format</td></tr>
+<tr><td><code>InfoOnlyDigital</code></td><td>Statusanzeige (digital)</td><td align="center">✅</td><td>Ein/Aus-Text</td></tr>
+<tr><td><code>InfoOnlyText</code></td><td>Textanzeige</td><td align="center">✅</td><td></td></tr>
+<tr><td><code>Meter</code></td><td>Verbrauchszaehler</td><td align="center">✅</td><td></td></tr>
+<tr><td><code>SystemScheme</code></td><td>Anlagenschema</td><td align="center">✅</td><td>Schemabild + Live-Werte als Overlay, Zoom/Pan</td></tr>
+<tr><td><code>TextState</code></td><td>Zustandstext</td><td align="center">✅</td><td></td></tr>
+<tr><td><code>Tracker</code></td><td>Ereignis-Logger</td><td align="center">✅</td><td>Verlaufszeilen</td></tr>
+<tr><th colspan="4" align="left">Sicherheit</th></tr>
+<tr><td><code>Alarm</code></td><td>Alarmanlage</td><td align="center">✅</td><td>scharf/unscharf, quittieren</td></tr>
+<tr><td><code>CentralAlarm</code></td><td>Zentral Alarm</td><td align="center">✅</td><td></td></tr>
+<tr><td><code>PresenceDetector</code></td><td>Praesenzmelder</td><td align="center">✅</td><td></td></tr>
+<tr><td><code>SmokeAlarm</code></td><td>Brandmelder / Rauchmelder</td><td align="center">✅</td><td></td></tr>
+<tr><th colspan="4" align="left">Sonstiges</th></tr>
+<tr><td><code>PoolController</code></td><td>Pool-Steuerung</td><td align="center">⬜</td><td></td></tr>
+<tr><td><code>Sequential</code></td><td>Sequenzer</td><td align="center">⬜</td><td></td></tr>
+<tr><td><code>Webpage</code></td><td>Webseite (eingebettet)</td><td align="center">✅</td><td></td></tr>
+<tr><td><code>Irrigation</code></td><td>Bewässerung</td><td align="center">🟡</td><td>Zustand, Zonen, Niederschlag; Start/Stopp/Erzwingen, alle Zonen an/aus (Einzelzonen folgen)</td></tr>
+<tr><td><code>MailBox</code></td><td>Briefkasten</td><td align="center">✅</td><td>Post / Paket da</td></tr>
+<tr><td><code>SteakThermo</code></td><td>Grillthermometer (Touch &amp; Grill)</td><td align="center">✅</td><td>Fühler, Zielwerte, Akku; nur Anzeige</td></tr>
+<tr><th colspan="4" align="left">Tor / Zutritt</th></tr>
+<tr><td><code>CentralGate</code></td><td>Zentral Tor</td><td align="center">✅</td><td></td></tr>
+<tr><td><code>Gate</code></td><td>Tor / Garagentor</td><td align="center">✅</td><td>Position, Auf/Zu</td></tr>
+<tr><td><code>Intercom</code></td><td>Tuersprechanlage</td><td align="center">🟡</td><td>Kamera, Live-Klingelanzeige, Tür/Ausgänge öffnen; SIP folgt</td></tr>
+<tr><td><code>NfcCodeTouch</code></td><td>NFC Code Touch</td><td align="center">⬜</td><td></td></tr>
+<tr><th colspan="4" align="left">Zeit / Automatik</th></tr>
+<tr><td><code>TimedSwitch</code></td><td>Treppenhaus-/Zeitschalter</td><td align="center">✅</td><td>Restzeit, pulse/off</td></tr>
+<tr><td><code>AlarmClock</code></td><td>Wecker</td><td align="center">🟡</td><td>Anzeige + Weckton, Schlummer/Aus beim Klingeln; Weckzeiten bearbeiten folgt</td></tr>
+<tr><td><code>Daytimer</code></td><td>Wochenuhr / Zeitplan</td><td align="center">✅</td><td></td></tr>
+</tbody>
+</table>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <section class="kap" id="fehler">
+      <h2><span class="nr">12</span>Wenn etwas nicht geht</h2>
+
+      <h3 id="fehler-miniserver">Keine Verbindung zum Miniserver</h3>
+      <ul>
+        <li>Port prüfen: 443 für Gen2 (HTTPS), 80 für Gen1 (HTTP). Die Fehlermeldung <code>WRONG_VERSION_NUMBER</code> kam früher von einem falschen Schema; LoxPanel wählt es inzwischen am Port.</li>
+        <li>„Zertifikat prüfen“ bei selbstsigniertem Zertifikat ausschalten.</li>
+        <li>Benutzer und Passwort in der Loxone-App testen.</li>
+      </ul>
+
+      <h3 id="fehler-port">LoxBerry: LoxPanel startet nicht</h3>
+      <p>Das Widget nennt den Grund. Ist der Port belegt, zeigt es, wer ihn belegt; dann unter „Port am LoxBerry“ einen freien eintragen. Wurde „Stoppen“ gedrückt, startet LoxPanel erst mit „Starten“ oder einem Neustart des LoxBerry.</p>
+
+      <h3 id="fehler-geraet">Gerät erscheint nicht</h3>
+      <ul>
+        <li>Das Gerät muss die Visu einmal öffnen. Dann meldet es der Konfigurator oben als „Neues Gerät gefunden“.</li>
+        <li>Gerät und Server müssen im selben Netz sein. Die richtige Adresse steht unter <a href="#geraet-verbinden">Gerät verbinden</a>.</li>
+        <li>Die App prüft die Adresse und nennt den Grund, wenn dort kein LoxPanel antwortet.</li>
+      </ul>
+
+      <h3 id="fehler-ton">Kein Klingelton im Browser</h3>
+      <p>Browser spielen Ton meist erst nach einem Antippen. Die LoxPanel-App und Fully Kiosk erlauben ihn ohne. Testen unter <a href="#vorgaben-verhalten">Vorgaben → Verhalten</a> oder mit dem <a href="#einstellungen-audio">Test-Ton</a>.</p>
+
+      <h3 id="fehler-zeit">Falsche Uhrzeit</h3>
+      <p>LoxPanel übernimmt die Zeitzone des LoxBerry bzw. des Docker-Hosts. Nach einer Änderung LoxPanel neu starten.</p>
+
+      <h3 id="fehler-melden">Fehler melden</h3>
+      <p>Unter <a href="#einstellungen-backup">Einstellungen → Sicherung</a> „Diagnose herunterladen“ und die Datei an ein <a href="https://github.com/Lenardo1/Loxpanel/issues" target="_blank" rel="noopener">GitHub-Issue</a> hängen. Kennwörter und Standort sind daraus entfernt.</p>
+
+      <h3 id="datenschutz">Datenschutz und Lizenz</h3>
+      <p>LoxPanel läuft vollständig lokal. Die Verbindung besteht nur zwischen Server, Miniserver und Displays im eigenen Netz, ohne Cloud, Konto oder Telemetrie. Zugangsdaten liegen nur auf dem Server.</p>
+      <p>Lizenz: PolyForm Noncommercial 1.0.0. Nicht-kommerzielle Nutzung ist frei, kommerzielle nur nach Absprache über ein GitHub-Issue.</p>
+    </section>

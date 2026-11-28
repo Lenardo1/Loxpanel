@@ -573,7 +573,11 @@
       'Visu öffnen': 'Open visu',
       'Visu im Browser anzeigen': 'Show the visu in the browser',
       'Anleitung': 'Guide',
-      'Hilfe zu diesem Bereich': 'Help for this section (German)',
+      'Hilfe': 'Help',
+      'Anleitung zu diesem Bereich': 'Guide for this section (German)',
+      'Anleitung durchsuchen': 'Search the guide',
+      'Erprobte Wandpanels und Tablets:': 'Tested wall panels and tablets:',
+      'in der Anleitung': 'in the guide',
       // Miniserver
       'Zugang zum Loxone Miniserver. Nach dem Speichern verbindet der Server sofort neu.':
         'Access to the Loxone Miniserver. Reconnects immediately after saving.',

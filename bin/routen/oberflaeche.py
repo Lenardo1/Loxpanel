@@ -1,6 +1,6 @@
 """Die Dateien der Oberflaeche: die Visu (/, /panel/{name}), der Konfigurator
 (/config, /config.css, /config/{name}), /settings (leitet nur weiter),
-die Anleitung (/hilfe), i18n.js und raster.js. Alle ohne Zwischenspeichern, damit ein Update sofort
+die Anleitung (/hilfe, /hilfe/{name}), i18n.js und raster.js. Alle ohne Zwischenspeichern, damit ein Update sofort
 ankommt; Namen der Teile nur nach festem Muster, sonst 404.
 
 Die Handler holen die App aus request.app["app"]; main() in webvisu.py traegt
@@ -22,7 +22,8 @@ _WEB = Path(__file__).resolve().parents[2] / "webfrontend" / "html"   # bin/rout
 HTML = _WEB / "panel.html"
 CONFIG_HTML = _WEB / "config.html"
 SETTINGS_HTML = _WEB / "settings.html"
-HILFE_HTML = _WEB / "hilfe.html"   # Anleitung, der Konfigurator verlinkt per Anker hinein
+HILFE_HTML = _WEB / "hilfe.html"   # Anleitung als eigene Seite (LoxBerry-Widget, App)
+HILFE_TEILE = _WEB / "hilfe"        # Inhalt und Skript der Anleitung, auch fuer den Konfigurator
 I18N_JS = _WEB / "i18n.js"
 RASTER_JS = _WEB / "raster.js"   # Rasterrechnung fuer Visu und Konfigurator (Punkt 9)
 CONFIG_CSS = _WEB / "config.css"  # Stylesheet des Konfigurators
@@ -123,3 +124,20 @@ async def hilfe_index(request: web.Request) -> web.Response:
     """Die Anleitung (webfrontend/html/hilfe.html). Kommt vom Server selbst,
     passt also immer zur installierten Version und braucht kein Internet."""
     return _web_file(HILFE_HTML, "text/html")
+
+
+_HILFE_TEIL_NAME = re.compile(r"^[a-z][a-z0-9-]*\.(html|js)$")
+
+_HILFE_TYPEN = {"html": "text/html", "js": "application/javascript"}
+
+
+async def hilfe_teil(request: web.Request) -> web.Response:
+    """Inhalt (inhalt.html) oder Skript (hilfe.js) der Anleitung aus
+    webfrontend/html/hilfe/. Die Seite /hilfe und der Reiter "Anleitung" im
+    Konfigurator laden beide. Nur schlichte Namen, damit kein Pfad aus dem
+    Ordner herausfuehrt."""
+    name = request.match_info["name"]
+    m = _HILFE_TEIL_NAME.match(name)
+    if not m:
+        raise web.HTTPNotFound()
+    return _web_file(HILFE_TEILE / name, _HILFE_TYPEN[m.group(1)])
