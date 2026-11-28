@@ -224,8 +224,7 @@ function pickKurzHtml(p){
       pickAnchorsHtml(p);
   }
   return '<div class="pick-kurz">'+(ic?'<span class="pick-kurz-ic">'+ic+'</span>':'')+'<div>'+h+
-    '<button type="button" class="minibtn" id="pickZumEditor">'+T('Im Seiten-Editor bearbeiten')+'</button>'+
-    '<p class="hint">'+T('Name, Icon, Inhalt und Anordnung der Seite stellst du im Seiten-Editor ein.')+'</p></div></div>';
+    '</div></div>';
 }
 
 // Der Editor haengt daran, ob die Seite ueberhaupt benutzt wird: im
@@ -254,13 +253,20 @@ function renderBarMode(p){
     if(e.target.value) p.ui.catFilter=true; else delete p.ui.catFilter;
     markDirty(); const pa=$('#pickAnchors'); if(pa) pa.innerHTML=pickAnchorsInner(p); };
 }
+// Der Seiten-Editor ist DER Ort, an dem eine freie Seite entsteht - darum ein
+// grosser Knopf gleich unter der Ueberschrift, nicht klein unter der Kurzfassung.
+function pickEditorKnopf(){
+  return '<div class="se-cta"><button type="button" class="btn" id="pickZumEditor">'+
+    '<span class="se-cta-ic" aria-hidden="true">▦</span>'+T('Seiten-Editor öffnen')+' →</button>'+
+    '<p class="hint">'+T('Hier stellst du Name, Icon, Bausteine, Anordnung und Widget der Seite zusammen.')+'</p></div>';
+}
 function renderPick(p){
   renderBarMode(p);
   const box=$('#tabPick'); if(!box) return;
   if(pickFor!==cur){ pickFor=cur; curPickIdx=0; }
   if(!(p.tabs||[]).some(isPick)){ box.style.display='none'; box.innerHTML=''; return; }
   box.style.display='';
-  box.innerHTML='<div class="grph">'+T('Eigene Auswahl')+'</div>'+(tabMode(p)==='pick' ? pickTabBar(p) : '')+pickKurzHtml(p);
+  box.innerHTML='<div class="grph">'+T('Eigene Auswahl')+'</div>'+pickEditorKnopf()+(tabMode(p)==='pick' ? pickTabBar(p) : '')+pickKurzHtml(p);
   bindPick(p);
 }
 
