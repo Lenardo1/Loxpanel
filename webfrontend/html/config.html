@@ -75,7 +75,7 @@
           <div class="actions" style="margin-top:0"><button class="btn prim" id="geraetEinrichtenBtn" data-i18n>＋ Gerät einrichten</button>
             <button class="btn" id="geraetVerbindenBtn" data-i18n>＋ Gerät verbinden</button>
             <button class="btn" id="mzOpenBtn" data-i18n>🧭 Betriebsmodus-Assistent</button>
-            <span class="note" style="margin-left:10px" data-i18n>Geführt: Modi → Ansicht je Gerät, mit fertiger Loxone-Adresse.</span></div>
+            <span class="note" style="margin-left:10px"><span data-i18n>Geführt: Modi → Ansicht je Gerät, mit fertiger Loxone-Adresse.</span> <a href="#" data-hilfe="betriebsmodus" data-i18n>in der Anleitung</a></span></div>
           <div id="geraete"><div class="muted" data-i18n>Suche Geräte…</div></div>
           <div class="toast" id="ag_toast" style="margin-top:8px"></div>
           <div class="actions"><span class="toast" id="dev_toast"></span></div>
@@ -89,6 +89,7 @@
         <div class="card" id="begleiterKarte" hidden>
           <h3 data-i18n>Begleit-Tablets</h3>
           <p class="note" data-i18n>Tablets, auf denen die LoxPanel-App nur im Hintergrund läuft und vorn eine andere App zeigt (z. B. die Loxone-App): Wetter über der App, Display per Bewegungsmelder, BLE-Scanner. Änderungen holt sich das Tablet innerhalb einer Minute.</p>
+          <p class="note"><a href="#" data-hilfe="begleit-tablet" data-i18n>in der Anleitung</a></p>
           <div id="begleiter"></div>
         </div>
         <details class="card discl" id="modusHilfe">
@@ -99,6 +100,7 @@
             <p class="note" data-i18n>Geräte mit Agent (Linux) erscheinen automatisch. Ein Gerät ohne Agent (z.B. NSPanel Pro, Tablet) muss nur die Visu öffnen; der Konfigurator meldet es oben, „Benennen und einrichten“ vergibt den Namen – dann wird es hier gelistet und live umgeschaltet (Browser lädt sich mit neuer Ansicht neu, kein Agent nötig).</p>
             <p class="note" data-i18n>Display-Steuerung je Gerät: Bei Fully Kiosk die Remote-Admin-Schnittstelle einschalten (Port 2323, Passwort), bei WallPanel den HTTP-Server (Port 2971). Der Server schaltet das Display dann auch bei Klingel, Wecker, Notify und Goto ein und nach der Abschaltzeit aus, unabhängig von der Seite.</p>
             <p class="note" data-i18n>Präsenzmelder je Gerät: Solange der gewählte Baustein jemanden meldet (z.B. der Präsenzmelder des Raums), bleibt das Display hell und die Leerlaufzeit ist ausgesetzt; wird der Raum leer, geht es aus. Wirkt mit der LoxPanel-App, mit Fully Kiosk (JavaScript-Schnittstelle oder Remote Admin) und WallPanel, nicht bei Linux-Geräten mit Agent.</p>
+            <p class="note"><span data-i18n>Ausführlich:</span> <a href="#" data-hilfe="betriebsmodus" data-i18n>in der Anleitung</a></p>
           </div>
         </details>
         <p class="note" style="margin-top:14px"><span data-i18n>Erprobte Wandpanels und Tablets:</span> <a href="#" data-hilfe="hardware" data-i18n>in der Anleitung</a></p>
