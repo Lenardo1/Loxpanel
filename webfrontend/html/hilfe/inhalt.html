@@ -357,7 +357,7 @@ volumes:
 
       <h3 id="kachel-optionen">Kacheln gestalten</h3>
       <p class="ort">Ansichten → Aussehen → <b>Kacheln gestalten</b>, Kachel anklicken</p>
-      <p>Je Kachel nur in dieser Ansicht: Farben, Schrift und Icon (eingebaut, Loxone, Google oder eigenes Bild). Das Auge blendet eine Kachel aus. Ein farbiger Punkt zeigt, dass sie angepasst ist. Dazu diese Optionen:</p>
+      <p>Je Kachel nur in dieser Ansicht: Farben, Schrift und Icon (eingebaut, aus dem Miniserver oder aus der <a href="#kachel-icons">Loxone-Bibliothek</a>). Das Auge blendet eine Kachel aus. Ein farbiger Punkt zeigt, dass sie angepasst ist. Dazu diese Optionen:</p>
       <dl>
         <dt>Schalten</dt><dd>Lichtsteuerung schaltet per Tipp aus bzw. in eine gewählte Stimmung, Tor fährt per Tipp. Lang drücken öffnet das Menü.</dd>
         <dt>1 s halten</dt><dd>Schaltet erst nach einer Sekunde Drücken.</dd>
@@ -369,6 +369,15 @@ volumes:
         <dt>Bewohner</dt><dd>An einem Schalter wie „Abwesend“ die Bewohner zeigen.</dd>
       </dl>
       <p>Warnen und Grenzwerte gelten in allen Ansichten.</p>
+
+      <h4 id="kachel-icons">Icons</h4>
+      <p>Unter <b>Icon</b> gibt es drei Quellen:</p>
+      <dl>
+        <dt>Eingebaut</dt><dd>Die Symbole von LoxPanel.</dd>
+        <dt>Loxone</dt><dd>Die Icons, die dein Miniserver verwendet, also die aus Loxone Config.</dd>
+        <dt>Bibliothek</dt><dd>Alle rund 550 Loxone-Icons. Ist am LoxBerry das Plugin <b>LoxoneIcons</b> installiert, kommen sie von dort. Sonst lädt der LoxPanel-Server ein Icon beim ersten Ansehen bei Loxone und merkt es sich. Das geht auch in der Android-App und im Docker ohne LoxBerry. Ohne Internet erscheinen nur die schon geladenen.</dd>
+      </dl>
+      <p>Dieselbe Bibliothek steht bei den Icons freier Seiten im <a href="#ansicht-seiten">Seiten-Editor</a>. Wurde LoxoneIcons erst nach LoxPanel installiert, LoxPanel im Plugin-Widget einmal neu starten. Wer nichts bei Loxone laden will, startet den Server mit <code>LOXPANEL_LOXLIB_ONLINE=0</code>.</p>
 
       <h3 id="ansicht-verhalten">Verhalten</h3>
       <p class="ort">Ansichten → <b>Verhalten</b></p>

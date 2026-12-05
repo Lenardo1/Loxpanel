@@ -757,21 +757,9 @@ def _clean_svpane(v) -> str:
     return ""
 
 
-# Loxone-Icon-Bibliothek: SVGs des LoxBerry-Plugins "loxoneicons", read-only in
-# den Container gemountet (docker-compose). Fehlt der Mount/das Plugin, ist der
-# Ordner leer -> die Icon-Quelle erscheint gar nicht. Ueber Env ueberschreibbar.
-LOXLIB_DIR = os.environ.get("LOXPANEL_LOXLIB_DIR", "/app/loxone-icons/filled")
-
-_LOXLIB_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,79}\.svg$")
-
-
-def _loxlib_names() -> list:
-    """Dateinamen der Loxone-Bibliothek (flache .svg im gemounteten Ordner)."""
-    try:
-        return sorted(fn for fn in os.listdir(LOXLIB_DIR)
-                      if _LOXLIB_NAME.match(fn) and ".." not in fn)
-    except OSError:
-        return []
+# Loxone-Icon-Bibliothek: Quellen und Namen stehen in loxlib.py (Plugin-Ordner,
+# Zwischenspeicher, Loxone). Hier nur die Namen, die konfig selbst braucht.
+from loxlib import LOXLIB_DIR, NAME as _LOXLIB_NAME, namen as _loxlib_names  # noqa: E402,F401
 
 
 def _clean_icon(ic):

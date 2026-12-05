@@ -35,3 +35,6 @@ loxpanel-plugin-test.zip
 
 # Globale Theme-/Kategorie-Farben (zur Laufzeit ueber die Config-UI geschrieben)
 config/theme.json
+
+# Loxone-Icons, die der Server bei Loxone geholt hat (bin/loxlib.py)
+config/loxone-icons/

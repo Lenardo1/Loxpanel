@@ -382,6 +382,10 @@ nennt das Ergebnis.
 LoxPanel läuft **vollständig lokal**: Die Verbindung besteht nur zwischen LoxBerry
 und dem Miniserver in deinem Netz. Es gibt **keine Cloud**, kein Konto und keine
 Telemetrie. Zugangsdaten liegen ausschließlich lokal im Daten-Volume.
+Aus dem Internet holt LoxPanel nur öffentliche Daten: Wetter (Open-Meteo, wenn
+der Loxone-Wetterserver fehlt), Albumcover (iTunes-Suche) und Icons der
+Loxone-Bibliothek (`configurator.loxone.com`, nur ohne LoxoneIcons-Plugin;
+abschaltbar mit `LOXPANEL_LOXLIB_ONLINE=0`).
 
 ## Weitere Installationsarten (ohne LoxBerry)
 
