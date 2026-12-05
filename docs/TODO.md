@@ -56,14 +56,25 @@ Einstellfelder ohne Erklärung:
 
 ## Icons
 
-- [x] Loxone-Bibliothek auf jedem Server: ohne LoxoneIcons-Plugin kommen die
-      Icons vom Miniserver (`bin/loxlib.py`).
+- [x] Loxone-Bibliothek auf jedem Server: ohne eigenes LoxoneIcons holt ein
+      LoxPanel die Icons beim LoxPanel-Plugin auf dem LoxBerry, sonst vom
+      Miniserver (`bin/loxlib.py`).
 - [x] Hinweis im Kachel-Editor, wenn keine Bibliothek da ist.
 - [x] LoxBerry-Plugin bindet LoxoneIcons nur ein, wenn es installiert ist.
 - [ ] Reiter „Google · Upload“ im Kachel-Editor (seit Langem ausgegraut):
       umsetzen oder entfernen.
 - [ ] Raum- und Kategorie-Symbole im Konfigurator ebenfalls aus der Bibliothek
       wählbar machen.
+
+## LoxBerry-Plugins
+
+Rubrik unter Einstellungen mit LoxBerry-Adresse und „Plugins erkennen“
+(`bin/loxberry.py`). Heute nutzt sie nur die Icon-Bibliothek.
+
+- [ ] Grafana: Adresse aus dem LoxBerry vorbelegen, Rubrik „Grafana“ verlinken.
+- [ ] motionEye: Kameras als Quelle im Kamera-Widget.
+- [ ] AudioServer4Home: Adresse hierher statt unter Audio.
+- [ ] Weitere Plugins, die mehrere LoxPanel gemeinsam nutzen könnten.
 
 ## Sonos (Sonos4Loxone)
 

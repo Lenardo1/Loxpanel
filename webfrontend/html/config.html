@@ -232,6 +232,21 @@
           </div>
         </section>
 
+        <!-- LoxBerry-Plugins: Adresse des LoxBerry, Icons ueber das LoxPanel-Plugin (bin/loxberry.py, bin/loxlib.py) -->
+        <section class="spane" data-sub="loxberry">
+          <p class="lead" data-i18n>Plugins auf deinem LoxBerry, die LoxPanel mitnutzt. Ein LoxPanel ohne eigenes LoxoneIcons, etwa die App auf dem Tablet, holt die Loxone-Icon-Bibliothek beim LoxPanel-Plugin auf dem LoxBerry.</p>
+          <div class="card">
+            <div class="row2">
+              <div class="field"><label class="lbl" data-i18n>LoxBerry (IP oder Name)</label><input type="text" id="lb_host" placeholder="10.0.0.55" autocomplete="off"></div>
+              <div class="field"><label class="lbl" data-i18n>Port des LoxPanel-Plugins</label><input type="number" id="lb_port" min="1" max="65535" placeholder="8099"></div>
+            </div>
+            <p class="note" data-i18n>Leer lassen, wenn dieses LoxPanel selbst auf dem LoxBerry läuft oder es keinen gibt. Ohne LoxBerry kommen die Icons vom Miniserver.</p>
+            <div class="actions"><button class="btn ghost" id="lb_test" data-i18n>Plugins erkennen</button><span class="toast" id="lb_toast"></span></div>
+            <div class="note" id="lb_status" style="margin-top:10px"></div>
+            <table class="lbtab" id="lb_plugins" hidden></table>
+          </div>
+        </section>
+
         <!-- Neues Panel -->
         <section class="spane" data-sub="backup">
           <p class="lead" data-i18n>Alle Einstellungen dieses Servers als ZIP-Datei: Miniserver-Zugang, Kamera, Kalender, Ansichten, Geräte und Design.</p>

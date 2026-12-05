@@ -33,8 +33,10 @@ class Miniserver:
 
 @pytest.fixture
 def plugin(tmp_path, monkeypatch):
-    """Leerer Ordner des LoxoneIcons-Plugins."""
+    """Leerer Ordner des LoxoneIcons-Plugins, kein LoxBerry eingetragen."""
+    import loxberry
     monkeypatch.setattr(loxlib, "LOXLIB_DIR", str(tmp_path))
+    monkeypatch.setattr(loxberry, "loxpanel_url", lambda: "")
     return tmp_path
 
 
@@ -100,3 +102,94 @@ async def test_api_nennt_namen_und_quelle(plugin, aiohttp_client):
     c = await _visu(aiohttp_client, Miniserver({}))
     j = await (await c.get("/api/loxicons")).json()
     assert j["quelle"] == "miniserver" and "eco-lightbulb.svg" in j["icons"]
+
+
+# ---- LoxBerry (Einstellungen -> LoxBerry-Plugins) ----
+
+import loxberry  # noqa: E402
+
+
+@pytest.fixture
+def lb_aus(monkeypatch):
+    monkeypatch.setattr(loxlib, "_speicher", {})
+    monkeypatch.setattr(loxberry, "loxpanel_url", lambda: "")
+
+
+async def _loxberry(aiohttp_client, monkeypatch, icons: dict):
+    """Ersatz fuer das LoxPanel-Plugin auf dem LoxBerry; merkt sich die Anfragen."""
+    anfragen: list = []
+
+    async def lib(request):
+        anfragen.append((request.query.get("n"), request.headers.get(loxlib.WEITER_KOPF)))
+        body = icons.get(request.query.get("n", ""))
+        return web.Response(body=body, content_type="image/svg+xml") if body else web.Response(status=404)
+
+    a = web.Application()
+    a.router.add_get("/loxlib", lib)
+    c = await aiohttp_client(a)
+    url = str(c.make_url("")).rstrip("/")
+    monkeypatch.setattr(loxlib, "_speicher", {})
+    monkeypatch.setattr(loxberry, "loxpanel_url", lambda: url)
+    return anfragen
+
+
+async def test_icon_vom_loxberry_und_gemerkt(plugin, aiohttp_client, monkeypatch):
+    anfragen = await _loxberry(aiohttp_client, monkeypatch, {"eco-lightbulb.svg": SVG})
+    ms = Miniserver({})
+    c = await _visu(aiohttp_client, ms)
+    assert loxlib.quelle() == "loxberry"
+    for _ in range(2):
+        r = await c.get("/loxlib", params={"n": "eco-lightbulb.svg"})
+        assert r.status == 200 and await r.read() == SVG
+    assert anfragen == [("eco-lightbulb.svg", "1")]     # einmal, mit Weiterleitungs-Kopf
+    assert ms.abrufe == []
+    await loxlib.schliessen()
+
+
+async def test_loxberry_ohne_icon_dann_miniserver(plugin, aiohttp_client, monkeypatch):
+    await _loxberry(aiohttp_client, monkeypatch, {})
+    ms = Miniserver({"IconsFilled/8-ball.svg": SVG})
+    c = await _visu(aiohttp_client, ms)
+    assert (await c.get("/loxlib", params={"n": "8-ball.svg"})).status == 200
+    assert ms.abrufe == ["IconsFilled/8-ball.svg"]
+    await loxlib.schliessen()
+
+
+async def test_weitergeleitete_anfrage_wird_nicht_nochmal_weitergeleitet(plugin, aiohttp_client, monkeypatch):
+    anfragen = await _loxberry(aiohttp_client, monkeypatch, {"8-ball.svg": SVG})
+    ms = Miniserver({"IconsFilled/8-ball.svg": SVG})
+    c = await _visu(aiohttp_client, ms)
+    r = await c.get("/loxlib", params={"n": "8-ball.svg"}, headers={loxlib.WEITER_KOPF: "1"})
+    assert r.status == 200
+    assert anfragen == [] and ms.abrufe == ["IconsFilled/8-ball.svg"]
+
+
+def test_ohne_loxberry_miniserver(plugin, lb_aus):
+    assert loxlib.quelle() == "miniserver"
+
+
+@pytest.mark.parametrize("roh,host", [("10.0.0.55", "10.0.0.55"), ("http://10.0.0.55:8099/", "10.0.0.55"),
+                                      ("loxberry.local", "loxberry.local"), ("a b", ""), ("", ""),
+                                      ("http://u:p@x/", "")])
+def test_host_pruefen(roh, host):
+    assert loxberry.host_pruefen(roh) == host
+
+
+async def test_erkennen(aiohttp_client, monkeypatch):
+    async def ok(request):
+        return web.Response(text='{"version": "13.1.8"}' if request.path == "/grafana" else '{"icons": ["eco-lightbulb.svg", "8-ball.svg"]}')
+
+    a = web.Application()
+    a.router.add_get("/grafana", ok)
+    a.router.add_get("/loxpanel", ok)
+    c = await aiohttp_client(a)
+    port = c.port
+    monkeypatch.setattr(loxberry, "PLUGINS", (
+        ("loxpanel", "LoxPanel", "http://{h}:{p}/loxpanel", "Icons"),
+        ("grafana", "Grafana", "http://{h}:" + str(port) + "/grafana", "Verlauf"),
+        ("fehlt", "Fehlt", "http://{h}:{p}/gibtsnicht", "-"),
+    ))
+    erg = {e["key"]: e for e in await loxberry.erkennen("127.0.0.1", port)}
+    assert erg["loxpanel"]["ok"] and erg["loxpanel"]["detail"] == "2 Icons"
+    assert erg["grafana"]["ok"] and erg["grafana"]["detail"] == "Version 13.1.8"
+    assert not erg["fehlt"]["ok"] and erg["fehlt"]["detail"] == "HTTP 404"

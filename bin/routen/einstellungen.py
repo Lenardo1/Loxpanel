@@ -24,6 +24,8 @@ from konfig import (
     _audiometa_config, _calendar_config, _CFGDIR, _config, _load_cfg, _ms_zugang, _night_config,
     _write_cfg, night_controls)
 from grafana import gf_url
+import loxberry
+import loxlib
 from miniserver import _ms_unerreichbar
 from routen.gemeinsam import _NOCACHE
 from sicherung import _backup_zip, _sicherung_lesen, _sicherung_pruefen, _sicherung_schreiben
@@ -118,6 +120,7 @@ async def api_settings(request: web.Request) -> web.Response:
             "ms_lat": app.ms_lat, "ms_lon": app.ms_lon, "ms_location": app.ms_location,
         },
         "grafana": _grafana_settings(cfg),
+        "loxberry": loxberry.einstellung(cfg),
         "night": {"control": (app.night_cfg or {}).get("control") or "",
                   "options": app.night_control_options()},
         "connected": app.client is not None,
@@ -427,3 +430,46 @@ async def api_grafana_panels(request: web.Request) -> web.Response:
     """Grafana-Panels fuer die Verlaufs-Auswahl im Konfigurator (frisch geholt)."""
     app: App = request.app["app"]
     return web.json_response(await app.grafana_katalog(frisch=True), headers=_NOCACHE)
+
+
+async def _json_eingabe(request: web.Request):
+    try:
+        data = await request.json()
+    except (ValueError, aiohttp.ContentTypeError):
+        return None
+    return data if isinstance(data, dict) else None
+
+
+async def api_settings_loxberry(request: web.Request) -> web.Response:
+    """LoxBerry-Adresse und Port des LoxPanel-Plugins speichern (Einstellungen ->
+    LoxBerry-Plugins). Leere Adresse entfernt den Eintrag."""
+    data = await _json_eingabe(request)
+    if data is None:
+        return web.json_response({"ok": False, "error": "kein gültiges JSON"}, status=400)
+    cfg = _load_cfg()
+    if not str(data.get("host") or "").strip():
+        cfg.pop("loxberry", None)
+    else:
+        host = loxberry.host_pruefen(data.get("host"))
+        if not host:
+            return web.json_response({"ok": False, "error": "Adresse ungültig (z.B. 10.0.0.55)"}, status=400)
+        cfg["loxberry"] = {"host": host, "loxpanel_port": loxberry.port_pruefen(data.get("loxpanel_port"))}
+    try:
+        _write_cfg(cfg)
+    except OSError as err:
+        return web.json_response({"ok": False, "error": str(err)}, status=500)
+    loxlib.vergessen()
+    log.info("LoxBerry %s", "gespeichert" if cfg.get("loxberry") else "entfernt")
+    return web.json_response({"ok": True})
+
+
+async def api_loxberry_erkennen(request: web.Request) -> web.Response:
+    """Welche Plugins auf dem LoxBerry aus dem Formular antworten (ohne zu speichern)."""
+    data = await _json_eingabe(request)
+    if data is None:
+        return web.json_response({"ok": False, "error": "kein gültiges JSON"}, status=400)
+    host = loxberry.host_pruefen(data.get("host"))
+    if not host:
+        return web.json_response({"ok": False, "error": "Adresse ungültig (z.B. 10.0.0.55)"})
+    return web.json_response({"ok": True, "plugins": await loxberry.erkennen(
+        host, loxberry.port_pruefen(data.get("loxpanel_port")))})

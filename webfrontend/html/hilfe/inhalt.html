@@ -375,7 +375,7 @@ volumes:
       <dl>
         <dt>Eingebaut</dt><dd>Die Symbole von LoxPanel.</dd>
         <dt>Loxone</dt><dd>Die Icons, die dein Miniserver verwendet, also die aus Loxone Config.</dd>
-        <dt>Bibliothek</dt><dd>Alle rund 550 Loxone-Icons. Der Miniserver liefert sie selbst aus, auch die, die du in Loxone Config nirgends verwendest. Das geht mit jedem LoxPanel-Server, auch in der Android-App und im Docker ohne LoxBerry. Ist am LoxBerry das Plugin <b>LoxoneIcons</b> installiert, nimmt LoxPanel stattdessen dessen Icons.</dd>
+        <dt>Bibliothek</dt><dd>Alle rund 550 Loxone-Icons. Auf dem LoxBerry kommen sie vom Plugin <b>LoxoneIcons</b>. Ein LoxPanel ohne eigenes LoxoneIcons, etwa die App auf dem Tablet, holt sie beim LoxPanel-Plugin auf dem LoxBerry, wenn er unter <a href="#einstellungen-loxberry">Einstellungen → LoxBerry-Plugins</a> eingetragen ist. Ohne LoxBerry liefert sie der Miniserver selbst, auch die, die du in Loxone Config nirgends verwendest.</dd>
       </dl>
       <p>Dieselbe Bibliothek steht bei den Icons freier Seiten im <a href="#ansicht-seiten">Seiten-Editor</a>. Wurde LoxoneIcons erst nach LoxPanel installiert, LoxPanel im Plugin-Widget einmal neu starten.</p>
 
@@ -584,6 +584,12 @@ volumes:
         <li>Hier Adresse (IP:Port) und Token eintragen, alternativ Benutzer und Passwort. Bei anonymem Zugriff bleibt beides leer.</li>
         <li>„Verbindung prüfen“. Danach stehen die Panels überall zur Wahl, wo es „Verlauf“ gibt.</li>
       </ol>
+
+      <h3 id="einstellungen-loxberry">LoxBerry-Plugins</h3>
+      <p class="ort">Einstellungen → <b>LoxBerry-Plugins</b></p>
+      <p>Hier steht die Adresse deines LoxBerry und der Port, auf dem dort das LoxPanel-Plugin läuft (Standard 8099). Ein LoxPanel ohne eigenes LoxoneIcons, etwa die App auf dem Tablet, holt dann die <a href="#kachel-icons">Loxone-Icon-Bibliothek</a> beim LoxPanel-Plugin. Das Plugin LoxoneIcons gibt seine Icons nur hinter dem Admin-Login des LoxBerry heraus; das LoxPanel-Plugin liefert sie ohne Passwort.</p>
+      <p>„Plugins erkennen“ zeigt, welche bekannten Plugins auf dem LoxBerry antworten: LoxPanel, LoxoneIcons, Stats4Lox mit Grafana, Sonos4Loxone, AudioServer4Home und motionEye. Grafana wird weiter unter <a href="#einstellungen-grafana">Grafana</a> eingerichtet; Sonos, AudioServer4Home und motionEye sind geplant.</p>
+      <p>Läuft dieses LoxPanel selbst auf dem LoxBerry, bleibt das Feld leer.</p>
 
       <h3 id="einstellungen-backup">Sicherung und Diagnose</h3>
       <p class="ort">Einstellungen → <b>Sicherung</b></p>

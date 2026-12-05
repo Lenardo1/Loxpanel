@@ -39,14 +39,19 @@ async def loxicons_handler(request: web.Request) -> web.Response:
 
 async def loxlib_handler(request: web.Request) -> web.Response:
     """Ein SVG der Loxone-Bibliothek: aus dem LoxoneIcons-Plugin, sonst vom
-    Miniserver (IconsFilled/<name>, ueber fetch_icon wie /icon). Nur flache,
-    validierte Dateinamen - kein Pfad-Ausbruch."""
+    LoxPanel-Plugin auf dem LoxBerry, sonst vom Miniserver (IconsFilled/<name>,
+    ueber fetch_icon wie /icon). Eine Anfrage eines anderen LoxPanel
+    (loxlib.WEITER_KOPF) wird nicht weitergeleitet, nur der Miniserver gefragt.
+    Nur flache, validierte Dateinamen - kein Pfad-Ausbruch."""
     app: App = request.app["app"]
     n = request.query.get("n", "")
     if not loxlib.gueltig(n):
         return web.Response(status=400, text="bad")
     body = loxlib.aus_plugin(n)
-    if body is None and loxlib.quelle() == "miniserver":
+    q = loxlib.quelle()
+    if body is None and q == "loxberry" and not request.headers.get(loxlib.WEITER_KOPF):
+        body = await loxlib.vom_loxberry(n)
+    if not loxlib.ist_svg(body) and q in ("loxberry", "miniserver"):
         res = await app.fetch_icon(loxlib.MS_ORDNER + n)
         body = res[0] if res else None
     if not loxlib.ist_svg(body):

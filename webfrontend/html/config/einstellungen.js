@@ -122,6 +122,7 @@ async function loadSettings(){
     }
   }
   grafanaZeigen(SET.grafana||{});
+  loxberryZeigen(SET.loxberry||{});
   einrichtungAnwenden(SET);
 }
 
@@ -478,8 +479,32 @@ if($('#gf_test')) $('#gf_test').onclick=async()=>{
   finally{ b.disabled=false; }
 };
 
+// ---- LoxBerry-Plugins (bin/loxberry.py) ----
+function loxberryZeigen(l){
+  if(!$('#lb_host')) return;
+  if(!OFFEN.has('loxberry')){ $('#lb_host').value=l.host||''; $('#lb_port').value=l.host?(l.loxpanel_port||''):''; }
+  const st=$('#lb_status');
+  if(st) st.innerHTML=l.host
+    ? '<b class="ok">'+T('Die Icon-Bibliothek kommt vom LoxPanel-Plugin auf {h}.').replace('{h}',esc(l.host))+'</b>'
+    : '<span class="ccmut">'+T('Kein LoxBerry eingetragen.')+'</span>';
+}
+function loxberryFormular(){ return {host:$('#lb_host').value.trim(), loxpanel_port:parseInt($('#lb_port').value)||8099}; }
+function loxberrySpeichern(){ return postJson('/api/settings/loxberry', loxberryFormular()); }
+if($('#lb_test')) $('#lb_test').onclick=async()=>{
+  const b=$('#lb_test'), tab=$('#lb_plugins'); b.disabled=true;
+  try{
+    const j=await postJson('/api/loxberry/erkennen', loxberryFormular());
+    if(!j.ok){ flash($('#lb_toast'),T(j.error||'Fehler'),false); tab.hidden=true; return; }
+    tab.innerHTML='<tr><th>'+T('Plugin')+'</th><th>'+T('Gefunden')+'</th><th>'+T('Nutzen in LoxPanel')+'</th></tr>'+
+      j.plugins.map(p=>'<tr><td>'+esc(p.name)+'</td><td>'+(p.ok?'<b class="ok">✓</b> '+esc(p.detail||''):'<span class="ccmut">'+esc(T(p.detail||'nein'))+'</span>')+
+        '</td><td>'+esc(T(p.zweck))+'</td></tr>').join('');
+    tab.hidden=false;
+  }catch(e){ flash($('#lb_toast'),String(e),false); }
+  finally{ b.disabled=false; }
+};
+
 // Eingaben der Karten melden ihren Bereich bei der Speicherleiste
-[['#ic_list','intercom'],['#am_enabled','audio'],['section.spane[data-sub="grafana"]','grafana'],
+[['#ic_list','intercom'],['#am_enabled','audio'],['section.spane[data-sub="grafana"]','grafana'],['section.spane[data-sub="loxberry"]','loxberry'],
  ['section.spane[data-sub="calendar"]','kalender']].forEach(([sel,k])=>{
   const el=$(sel); if(!el) return;
   ['input','change'].forEach(ev=>el.addEventListener(ev, ()=>bereichOffen(k)));
