@@ -448,6 +448,89 @@ class EnergieHelfer:
         text = zero if (zero and v == 0) else (pos if v >= 0 else neg)
         return f"{text} {self._fmt_num(abs(v), fmt)}"
 
+    def _efm_speicher_soc(self, nd: dict, efm: dict) -> float | None:
+        """Ladestand (0..100 %) eines EFM-Speicherknotens, wie ihn die Loxone-App
+        im Knoten unter der Leistung zeigt. Quelle ist der Zaehler am Knoten
+        (ctrlUuid, Meter vom Typ storage, State storage): mit Prozent-Format
+        (storageFormat "%.0f%%") ist der Wert schon der Ladestand, sonst ist er
+        der Inhalt, und storageMax entspricht 100 %. Rueckfall: Ssoc des EFM,
+        falls die Firmware ihn liefert. None, solange nichts davon da ist."""
+        soc = None
+        m = self.controls.get(nd.get("ctrlUuid") or "") if isinstance(nd, dict) else None
+        if m and m.get("type") == "Meter":
+            mdet = m.get("details") or {}
+            v = self._endlich(m, "storage")
+            if v is not None:
+                sfmt = str(mdet.get("storageFormat") or "")
+                try:
+                    smax = float(mdet.get("storageMax") or 0)
+                except (TypeError, ValueError):
+                    smax = 0.0
+                if "%%" in sfmt:   # printf-Format: "%%" ist das Prozentzeichen
+                    soc = v
+                elif smax > 0 and math.isfinite(smax):
+                    soc = v / smax * 100.0
+        if soc is None:
+            soc = self._endlich(efm, "Ssoc")
+        return max(0.0, min(100.0, soc)) if soc is not None else None
+
+    def _efm_knoten_watt(self, nd: dict, efm_to_w: float, tiefe: int = 0) -> float | None:
+        """Leistung eines EFM-Unterknotens in W, mit dem Vorzeichen von Loxone.
+        Unterknoten haben keinen actualN-State am EFM; ihre Werte kommen (in
+        dieser Reihenfolge) aus actualEfmState (State-UUID, Einheit des EFM),
+        dem Zaehler am Knoten (ctrlUuid, State actual in dessen Format) oder
+        als Summe der eigenen Kinder (Gruppe ohne Zaehler). None, solange
+        nichts davon einen Wert hat - keine erfundene Null."""
+        if not isinstance(nd, dict) or tiefe > 6:
+            return None
+        su = nd.get("actualEfmState")
+        if su:
+            try:
+                w = float(self.states.get(su)) * efm_to_w
+                if math.isfinite(w):
+                    return w
+            except (TypeError, ValueError):
+                pass
+        m = self.controls.get(nd.get("ctrlUuid") or "")
+        if m:
+            v = self._endlich(m, "actual")
+            if v is not None:
+                mfmt = str((m.get("details") or {}).get("actualFormat") or "").lower()
+                to_w = 1000.0 if "kw" in mfmt else (1.0 if "w" in mfmt else efm_to_w)
+                return v * to_w
+        kids = [self._efm_knoten_watt(k, efm_to_w, tiefe + 1)
+                for k in (nd.get("nodes") or []) if isinstance(k, dict)]
+        kids = [k for k in kids if k is not None]
+        return sum(kids) if kids else None
+
+    def _efm_kinder(self, nd: dict, efm: dict, efm_to_w: float, classify, tiefe: int = 0) -> list[dict]:
+        """Kinder eines EFM-Knotens (Gruppe) fuer das Antippen im Radial - wie
+        in der Loxone-App, wo eine Gruppe ihre Verbraucher zeigt. Gleiche Form
+        wie die Knoten der obersten Ebene (name, iconUrl, w, flow, kind, soc),
+        dazu id und rekursiv kids. Hoechstens 9 je Ebene (so viele zeichnet das
+        Radial); Kinder ohne Wert entfallen wie oben."""
+        out = []
+        if not isinstance(nd, dict) or tiefe > 5:
+            return out
+        for label, kd in self._named_items(nd.get("nodes")):
+            v = self._efm_knoten_watt(kd, efm_to_w)
+            if v is None:
+                continue
+            nt = kd.get("nodeType")
+            flow, kind = classify(nt, v)
+            n = {"id": kd.get("uuid") or "", "name": label, "icon": "load",
+                 "iconUrl": self._node_icon_url(kd), "w": abs(v), "flow": flow, "kind": kind}
+            if (nt or "").lower() == "storage":
+                soc = self._efm_speicher_soc(kd, efm)
+                if soc is not None:
+                    n["soc"] = soc
+            sub = self._efm_kinder(kd, efm, efm_to_w, classify, tiefe + 1)
+            if sub:
+                n["kids"] = sub
+            out.append(n)
+        out.sort(key=lambda n: (n["flow"] is None, -n["w"]))   # aktiv zuerst, 0 W ans Ende
+        return out[:9]
+
     def energy_blocks(self, uuid: str, max_cons: int = 6):
         """Energiefluss-Daten (Radial, Loxone-Standard) einer EFM/EnergyManager2-
         Kachel fuers Panel. EFM: genau die in der Loxone-Config angelegten Knoten
@@ -562,9 +645,21 @@ class EnergieHelfer:
                         prod_fehlt = True
                     continue
                 flow, kind = classify(nt, v)
-                cons.append({"name": label or f"Knoten {i + 1}", "icon": "load",
-                             "iconUrl": self._node_icon_url(nd),
-                             "w": abs(v), "flow": flow, "kind": kind})
+                knoten = {"name": label or f"Knoten {i + 1}", "icon": "load",
+                          "iconUrl": self._node_icon_url(nd),
+                          "w": abs(v), "flow": flow, "kind": kind}
+                if isinstance(nd, dict):
+                    knoten["id"] = nd.get("uuid") or ""
+                    # Speicher: Ladestand wie in der Loxone-App unter der Leistung
+                    if (nt or "").lower() == "storage":
+                        soc_k = self._efm_speicher_soc(nd, c)
+                        if soc_k is not None:
+                            knoten["soc"] = soc_k
+                    # Gruppe: Kinder zum Antippen (Drill-down wie in der Loxone-App)
+                    kids = self._efm_kinder(nd, c, to_w, classify)
+                    if kids:
+                        knoten["kids"] = kids
+                cons.append(knoten)
                 ntl = (nt or "").lower()
                 if ntl == "production":
                     prod_knoten = True
