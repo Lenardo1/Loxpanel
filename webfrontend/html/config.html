@@ -142,6 +142,13 @@
         <section class="spane" data-sub="intercom">
           <p class="lead" data-i18n>Video-URL (MJPEG) und Login der Türstation(en) für das Kamerabild. Leer lassen, dann nimmt LoxPanel die Kamera, die der Miniserver nennt (in Loxone Config am Baustein der Intercom eingetragen). Die Liste kommt aus dem Miniserver.</p>
           <div class="card">
+            <h3 data-i18n>Erkannte Kameras</h3>
+            <p class="note" data-i18n>Kamerabausteine im Miniserver (Intercom, Webseiten-Bausteine mit Kamerabild) und Kameras im motionEye-Plugin auf dem LoxBerry.</p>
+            <div class="actions"><button class="btn ghost" id="ka_test" data-i18n>Kameras erkennen</button><span class="toast" id="ka_toast"></span></div>
+            <div class="note" id="ka_status" style="margin-top:10px"></div>
+            <table class="lbtab" id="ka_tab" hidden></table>
+          </div>
+          <div class="card">
             <div id="ic_list"><div class="muted">…</div></div>
           </div>
         </section>
@@ -163,23 +170,6 @@
         <!-- „Panels & Geräte" ist in den eigenen Reiter „Displays" umgezogen (#displaysHost). -->
 
         <!-- Audio -->
-        <section class="spane" data-sub="audio">
-          <p class="lead" data-i18n>Weckton-Test und Audioserver-Live-Daten (Cover/Titel/Favoriten).</p>
-          <div class="card">
-            <h3 data-i18n>Test-Ton</h3>
-            <p class="note" data-i18n>Sendet 3 kurze Pieptöne an das/die gewählte(n) Gerät(e). Es müssen dafür geöffnet sein (Kiosk läuft und zeigt die Visu).</p>
-            <div class="row2">
-              <div class="field" style="max-width:280px"><label class="lbl" data-i18n>Zielgerät</label><select id="at_panel"></select></div>
-            </div>
-            <div class="actions"><button class="btn" id="at_send" data-i18n>🔊 Test-Ton senden</button><span class="toast" id="at_toast"></span></div>
-          </div>
-          <div class="card">
-            <h3 data-i18n>Audioserver (Cover / Titel / Favoriten)</h3>
-            <p class="note" data-i18n>Loxone-Audioserver (Gen 2) liefern Cover/Titel/Interpret und Favoriten über einen eigenen Live-Kanal (Audioprotokoll, Port 7091) — genau wie die Loxone-App. LoxPanel abonniert diesen Kanal und legt die Infos über die passende Zone. Die Audioserver-Adresse wird <b>automatisch</b> aus der Loxone-Struktur erkannt — keine IP-Eingabe nötig. Funktioniert mit dem originalen Loxone-Audioserver ebenso wie mit Nachbauten (Sonn/Audioserver4Home). Musikserver-/MS4H-Zonen bleiben unberührt (die liefern es ohnehin).</p>
-            <label class="chk"><input type="checkbox" id="am_enabled"><span data-i18n>Audioserver-Live-Daten abonnieren (automatisch)</span></label>
-            <div class="note" id="am_servers" style="margin-top:8px"></div>
-          </div>
-        </section>
 
         <!-- Kalender & Wetter (Front / Screensaver) -->
         <section class="spane" data-sub="calendar">
@@ -216,8 +206,52 @@
           </div>
         </section>
 
-        <!-- Grafana: Panels als zweite Verlaufsquelle (bin/grafana.py) -->
-        <section class="spane" data-sub="grafana">
+
+        <!-- LoxBerry-Plugins: Adresse des LoxBerry, Icons ueber das LoxPanel-Plugin (bin/loxberry.py, bin/loxlib.py) -->
+        <section class="spane" data-sub="loxberry" id="sp_loxberry">
+          <h2 class="sectlbl" data-i18n>LoxBerry</h2>
+          <p class="lead" data-i18n>Plugins auf deinem LoxBerry, die LoxPanel mitnutzt. Ein LoxPanel ohne eigenes LoxoneIcons, etwa die App auf dem Tablet, holt die Loxone-Icon-Bibliothek beim LoxPanel-Plugin auf dem LoxBerry. Audio-Plugins (Sonos4Loxone, AudioServer4Home) erkennt der Punkt Audio, motionEye der Punkt Kameras / Türstation.</p>
+          <div class="card">
+            <div class="row2">
+              <div class="field"><label class="lbl" data-i18n>LoxBerry (IP oder Name)</label><input type="text" id="lb_host" placeholder="10.0.0.55" autocomplete="off"></div>
+              <div class="field"><label class="lbl" data-i18n>Port des LoxPanel-Plugins</label><input type="number" id="lb_port" min="1" max="65535" placeholder="8099"></div>
+            </div>
+            <p class="note" data-i18n>Leer lassen, wenn dieses LoxPanel selbst auf dem LoxBerry läuft oder es keinen gibt. Ohne LoxBerry kommen die Icons vom Miniserver.</p>
+            <div class="actions"><button class="btn ghost" id="lb_test" data-i18n>Plugins erkennen</button><span class="toast" id="lb_toast"></span></div>
+            <div class="note" id="lb_status" style="margin-top:10px"></div>
+            <table class="lbtab" id="lb_plugins" hidden></table>
+          </div>
+        </section>
+
+        <!-- Audio: eigener Punkt; erkennt Musik-/Audioserver im Miniserver und Audio-Plugins auf dem LoxBerry (bin/quellen.py) -->
+        <section class="spane" data-sub="audio" id="sp_audio">
+          <div class="card">
+            <h3 data-i18n>Erkannte Audioquellen</h3>
+            <p class="note" data-i18n>Audioserver und Musikserver mit ihren Zonen aus dem Miniserver, dazu die Audio-Plugins auf dem LoxBerry. Die Adresse des LoxBerry steht unter LoxBerry-Plugins.</p>
+            <div class="actions"><button class="btn ghost" id="au_test" data-i18n>Audioquellen erkennen</button><span class="toast" id="au_toast"></span></div>
+            <div class="note" id="au_status" style="margin-top:10px"></div>
+            <table class="lbtab" id="au_tab" hidden></table>
+          </div>
+          <div class="card">
+            <h3 data-i18n>Test-Ton</h3>
+            <p class="note" data-i18n>Sendet 3 kurze Pieptöne an das/die gewählte(n) Gerät(e). Es müssen dafür geöffnet sein (Kiosk läuft und zeigt die Visu).</p>
+            <div class="row2">
+              <div class="field" style="max-width:280px"><label class="lbl" data-i18n>Zielgerät</label><select id="at_panel"></select></div>
+            </div>
+            <div class="actions"><button class="btn" id="at_send" data-i18n>🔊 Test-Ton senden</button><span class="toast" id="at_toast"></span></div>
+          </div>
+          <div class="card">
+            <h3 data-i18n>Audioserver (Cover / Titel / Favoriten)</h3>
+            <p class="note" data-i18n>Loxone-Audioserver (Gen 2) liefern Cover/Titel/Interpret und Favoriten über einen eigenen Live-Kanal (Audioprotokoll, Port 7091) — genau wie die Loxone-App. LoxPanel abonniert diesen Kanal und legt die Infos über die passende Zone. Die Audioserver-Adresse wird <b>automatisch</b> aus der Loxone-Struktur erkannt — keine IP-Eingabe nötig. Funktioniert mit dem originalen Loxone-Audioserver ebenso wie mit Nachbauten (Sonn/Audioserver4Home). Musikserver-/MS4H-Zonen bleiben unberührt (die liefern es ohnehin).</p>
+            <label class="chk"><input type="checkbox" id="am_enabled"><span data-i18n>Audioserver-Live-Daten abonnieren (automatisch)</span></label>
+            <div class="note" id="am_servers" style="margin-top:8px"></div>
+          </div>
+        </section>
+
+        <!-- Grafana: Panels als zweite Verlaufsquelle (bin/grafana.py); Teil der Rubrik LoxBerry-Plugins,
+             showSub zeigt alle Abschnitte mit data-sub="loxberry" untereinander. -->
+        <section class="spane" data-sub="loxberry" id="sp_grafana">
+          <h2 class="sectlbl" data-i18n>Grafana (Stats4Lox)</h2>
           <p class="lead" data-i18n>Zeigt Panels aus deiner Grafana (z.B. der von Stats4Lox) als Verlauf in der Visu – im selben Stil wie die Loxone-Statistik. Danach stehen die Panels überall zur Wahl, wo es „Verlauf“ gibt.</p>
           <div class="card">
             <div class="field" style="max-width:none"><label class="lbl" data-i18n>Adresse (IP:Port)</label><input type="text" id="gf_url" placeholder="192.168.1.10:3000" autocomplete="off"></div>

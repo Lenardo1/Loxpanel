@@ -744,7 +744,7 @@ function renderTileEditor(){
       '<div class="frow"><label class="lbl">Icon</label><div class="itabs">'+
         '<span class="itab on" data-src="builtin">Eingebaut</span>'+
         '<span class="itab" data-src="loxone">Loxone ('+(((META.icons||{}).loxone)||[]).length+')</span>'+
-        (((META.icons||{}).loxlib)?'<span class="itab" data-src="loxlib">'+T('Bibliothek')+' ('+META.icons.loxlib+')</span>':'')+
+        '<span class="itab" data-src="loxlib">'+T('Bibliothek')+' ('+(((META.icons||{}).loxlib)||0)+')</span>'+
         '<span class="itab dis" title="folgt in Stufe 2/3">Google · Upload</span></div></div>'+
       '<div class="ipick" id="ipick"></div>'+
       '<div class="frow" style="margin-top:8px"><label class="lbl">Aktiv-Overlay</label>'+
@@ -933,10 +933,11 @@ function renderIconPick(src){
     loadLoxlib(()=>{ if(document.body.contains(box)) paintLoxlib(box); });
   }
 }
-let LOXLIB=null, loxlibFilter='';
+let LOXLIB=null, LOXLIB_QUELLE='', loxlibFilter='';
 function loadLoxlib(cb){
   if(LOXLIB!==null){ cb(); return; }
-  fetch('/api/loxicons').then(r=>r.json()).then(j=>{ LOXLIB=(j&&j.icons)||[]; cb(); }).catch(()=>{ LOXLIB=[]; cb(); });
+  fetch('/api/loxicons').then(r=>r.json()).then(j=>{ LOXLIB=(j&&j.icons)||[]; LOXLIB_QUELLE=(j&&j.quelle)||''; cb(); })
+    .catch(()=>{ LOXLIB=[]; LOXLIB_QUELLE=''; cb(); });
 }
 function paintLoxlib(box){
   box.querySelectorAll('.iopt:not(.clear),.lxnote').forEach(n=>n.remove());
@@ -951,7 +952,8 @@ function paintLoxlib(box){
   });
   const note=t=>{ const m=document.createElement('div'); m.className='lxnote';
     m.style.cssText='grid-column:1/-1;color:var(--muted);font-size:12px;padding:2px'; m.textContent=t; box.appendChild(m); };
-  if(!all.length) note(T('Keine Loxone-Bibliothek gefunden — LoxoneIcons-Plugin installiert und gemountet?'));
-  else if(list.length>300) note((list.length-300)+' '+T('weitere — Suche eingrenzen'));
-  else if(!list.length) note(T('Nichts gefunden.'));
+  if(!all.length) note(T('Keine Loxone-Bibliothek gefunden. Mehr dazu in der Anleitung unter „Icons“.'));
+  else if(LOXLIB_QUELLE==='miniserver' && !q) note(T('Die Icons kommen vom Miniserver. Ist er nicht verbunden, bleiben die Felder leer.'));
+  if(all.length && list.length>300) note((list.length-300)+' '+T('weitere — Suche eingrenzen'));
+  else if(all.length && !list.length) note(T('Nichts gefunden.'));
 }

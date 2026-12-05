@@ -36,6 +36,7 @@ from loxone_ws import LoxoneWS  # noqa: E402
 from audioserver import make_backend, AudioBackend  # noqa: E402
 from audioserver_events import AudioEventClient  # noqa: E402
 import front_info  # noqa: E402  # Kalender (iCal-Abos) + Wetter (Open-Meteo) fuer die Front
+import loxlib  # noqa: E402  # Loxone-Icon-Bibliothek (Plugin, LoxBerry, Miniserver)
 import loxone_secure  # noqa: E402  # verschluesselte Befehle (gesicherte Details der Intercom)
 import audioserver_auth  # noqa: E402  # Audioserver-Anmeldung; hier nur HAVE_CRYPTO (_fehlende_pakete_melden)
 from intercom_talk import IntercomTalk  # noqa: E402
@@ -70,7 +71,8 @@ from routen.konfigurator import (  # noqa: E402
     api_entwurf, api_kachelset, api_meta, api_save_panels, api_save_theme, api_types)
 from routen.einstellungen import (  # noqa: E402
     api_backup, api_grafana_panels, api_grafana_pruefen, api_restore, api_settings, api_settings_audiometa,
-    api_settings_calendar, api_settings_grafana, api_settings_ms, api_settings_night)
+    api_erkennen_audio, api_erkennen_kameras, api_loxberry_erkennen, api_settings_calendar, api_settings_grafana, api_settings_loxberry, api_settings_ms,
+    api_settings_night)
 from routen.intercom import (  # noqa: E402
     api_intercom_geraete, api_intercom_talk_start, api_intercom_talk_status, api_intercom_talk_stop,
     api_settings_intercom, api_sip,
@@ -373,6 +375,7 @@ async def on_cleanup(a: web.Application) -> None:
     sess = a["app"]._drv_session
     if sess is not None and not sess.closed:
         await sess.close()
+    await loxlib.schliessen()
     await a["app"].close()
 
 
@@ -467,6 +470,10 @@ def main() -> None:
     a.router.add_post("/api/settings/grafana", api_settings_grafana)
     a.router.add_post("/api/grafana/pruefen", api_grafana_pruefen)
     a.router.add_get("/api/grafana/panels", api_grafana_panels)
+    a.router.add_post("/api/settings/loxberry", api_settings_loxberry)
+    a.router.add_post("/api/loxberry/erkennen", api_loxberry_erkennen)
+    a.router.add_get("/api/erkennen/audio", api_erkennen_audio)
+    a.router.add_get("/api/erkennen/kameras", api_erkennen_kameras)
     a.router.add_post("/api/agent/announce", api_agent_announce)
     a.router.add_get("/api/agents", api_agents)
     a.router.add_post("/api/agent/command", api_agent_command)
