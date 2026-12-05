@@ -504,7 +504,7 @@ if($('#lb_test')) $('#lb_test').onclick=async()=>{
 };
 
 // Eingaben der Karten melden ihren Bereich bei der Speicherleiste
-[['#ic_list','intercom'],['#am_enabled','audio'],['section.spane[data-sub="grafana"]','grafana'],['section.spane[data-sub="loxberry"]','loxberry'],
+[['#ic_list','intercom'],['#am_enabled','audio'],['#sp_grafana','grafana'],['#sp_loxberry','loxberry'],
  ['section.spane[data-sub="calendar"]','kalender']].forEach(([sel,k])=>{
   const el=$(sel); if(!el) return;
   ['input','change'].forEach(ev=>el.addEventListener(ev, ()=>bereichOffen(k)));

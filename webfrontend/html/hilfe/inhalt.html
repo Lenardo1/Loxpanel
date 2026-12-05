@@ -250,7 +250,7 @@ volumes:
       <p><b>Gegensprechen</b> (SIP, Intercom Gen1) gibt es in der Android-App, mit eigenem Server oder mit einem Server im Netz. Mit einem Server im Netz meldet sich das Display beim ersten „Sprechen“ und muss unter <a href="#einstellungen-sip">Einstellungen → SIP → Displays im Netz</a> freigegeben werden. Den Ton tauschen Türstation und Display direkt aus.</p>
 
       <h3 id="visu-musik">Musik</h3>
-      <p>Audiozonen zeigen eine Liste mit Mini-Player und einen Raum-Player mit Cover, Titel, Lautstärke und Radio-Favoriten. Cover und Titel vom Loxone-Audioserver (Gen2) kommen über <a href="#einstellungen-audio">Einstellungen → Audio</a>.</p>
+      <p>Audiozonen zeigen eine Liste mit Mini-Player und einen Raum-Player mit Cover, Titel, Lautstärke und Radio-Favoriten. Cover und Titel vom Loxone-Audioserver (Gen2) kommen über <a href="#einstellungen-audio">Einstellungen → LoxBerry-Plugins &amp; Audio</a>.</p>
     </section>
 
     <!-- ================================================================ -->
@@ -375,7 +375,7 @@ volumes:
       <dl>
         <dt>Eingebaut</dt><dd>Die Symbole von LoxPanel.</dd>
         <dt>Loxone</dt><dd>Die Icons, die dein Miniserver verwendet, also die aus Loxone Config.</dd>
-        <dt>Bibliothek</dt><dd>Alle rund 550 Loxone-Icons. Auf dem LoxBerry kommen sie vom Plugin <b>LoxoneIcons</b>. Ein LoxPanel ohne eigenes LoxoneIcons, etwa die App auf dem Tablet, holt sie beim LoxPanel-Plugin auf dem LoxBerry, wenn er unter <a href="#einstellungen-loxberry">Einstellungen → LoxBerry-Plugins</a> eingetragen ist. Ohne LoxBerry liefert sie der Miniserver selbst, auch die, die du in Loxone Config nirgends verwendest.</dd>
+        <dt>Bibliothek</dt><dd>Alle rund 550 Loxone-Icons. Auf dem LoxBerry kommen sie vom Plugin <b>LoxoneIcons</b>. Ein LoxPanel ohne eigenes LoxoneIcons, etwa die App auf dem Tablet, holt sie beim LoxPanel-Plugin auf dem LoxBerry, wenn er unter <a href="#einstellungen-loxberry">Einstellungen → LoxBerry-Plugins &amp; Audio</a> eingetragen ist. Ohne LoxBerry liefert sie der Miniserver selbst, auch die, die du in Loxone Config nirgends verwendest.</dd>
       </dl>
       <p>Dieselbe Bibliothek steht bei den Icons freier Seiten im <a href="#ansicht-seiten">Seiten-Editor</a>. Wurde LoxoneIcons erst nach LoxPanel installiert, LoxPanel im Plugin-Widget einmal neu starten.</p>
 
@@ -561,7 +561,7 @@ volumes:
       <p><b>Displays im Netz:</b> Eine LoxPanel-App, die diesen Server im Netz zeigt, darf erst nach der Freigabe hier sprechen. Sie meldet sich beim ersten Druck auf „Sprechen“.</p>
 
       <h3 id="einstellungen-audio">Audio</h3>
-      <p class="ort">Einstellungen → <b>Audio</b></p>
+      <p class="ort">Einstellungen → <b>LoxBerry-Plugins &amp; Audio</b> → Audio</p>
       <ul>
         <li><b>Test-Ton:</b> drei kurze Pieptöne an ein Gerät, das gerade die Visu zeigt.</li>
         <li><b>Audioserver:</b> Loxone-Audioserver (Gen2) liefern Cover, Titel und Favoriten über einen eigenen Kanal (Port 7091), wie für die Loxone-App. LoxPanel erkennt die Adresse aus der Struktur und meldet sich mit dem Miniserver-Token an.</li>
@@ -577,7 +577,7 @@ volumes:
       </dl>
 
       <h3 id="einstellungen-grafana">Grafana</h3>
-      <p class="ort">Einstellungen → <b>Grafana</b></p>
+      <p class="ort">Einstellungen → <b>LoxBerry-Plugins &amp; Audio</b> → Grafana</p>
       <p>Zeigt Panels aus einer Grafana, z. B. der von Stats4Lox, als Verlauf im Stil der Loxone-Statistik, mit 24 h, 7 Tagen und 30 Tagen.</p>
       <ol>
         <li>In Grafana unter Administration → Benutzer und Zugriff → Service-Accounts einen Account mit der Rolle „Viewer“ anlegen und ein Token erzeugen.</li>
@@ -585,10 +585,11 @@ volumes:
         <li>„Verbindung prüfen“. Danach stehen die Panels überall zur Wahl, wo es „Verlauf“ gibt.</li>
       </ol>
 
-      <h3 id="einstellungen-loxberry">LoxBerry-Plugins</h3>
-      <p class="ort">Einstellungen → <b>LoxBerry-Plugins</b></p>
+      <h3 id="einstellungen-loxberry">LoxBerry-Plugins &amp; Audio</h3>
+      <p class="ort">Einstellungen → <b>LoxBerry-Plugins &amp; Audio</b></p>
+      <p>Die Rubrik fasst zusammen, was LoxPanel von außen mitnutzt: den LoxBerry mit seinen Plugins, den Audioserver (siehe <a href="#einstellungen-audio">Audio</a>) und Grafana (siehe <a href="#einstellungen-grafana">Grafana</a>). Bestehende Einstellungen bleiben dabei, wie sie sind.</p>
       <p>Hier steht die Adresse deines LoxBerry und der Port, auf dem dort das LoxPanel-Plugin läuft (Standard 8099). Ein LoxPanel ohne eigenes LoxoneIcons, etwa die App auf dem Tablet, holt dann die <a href="#kachel-icons">Loxone-Icon-Bibliothek</a> beim LoxPanel-Plugin. Das Plugin LoxoneIcons gibt seine Icons nur hinter dem Admin-Login des LoxBerry heraus; das LoxPanel-Plugin liefert sie ohne Passwort.</p>
-      <p>„Plugins erkennen“ zeigt, welche bekannten Plugins auf dem LoxBerry antworten: LoxPanel, LoxoneIcons, Stats4Lox mit Grafana, Sonos4Loxone, AudioServer4Home und motionEye. Grafana wird weiter unter <a href="#einstellungen-grafana">Grafana</a> eingerichtet; Sonos, AudioServer4Home und motionEye sind geplant.</p>
+      <p>„Plugins erkennen“ zeigt, welche bekannten Plugins auf dem LoxBerry antworten: LoxPanel, LoxoneIcons, Stats4Lox mit Grafana, Sonos4Loxone, AudioServer4Home und motionEye. Grafana wird darunter im Abschnitt Grafana eingerichtet; Sonos, AudioServer4Home und motionEye sind geplant.</p>
       <p>Läuft dieses LoxPanel selbst auf dem LoxBerry, bleibt das Feld leer.</p>
 
       <h3 id="einstellungen-backup">Sicherung und Diagnose</h3>

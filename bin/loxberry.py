@@ -34,7 +34,7 @@ PLUGINS = (
     ("loxpanel", "LoxPanel", "http://{h}:{p}/api/loxicons", "Quelle der Loxone-Icon-Bibliothek"),
     ("loxoneicons", "LoxoneIcons", "http://{h}/plugins/loxoneicons/", "Icons, geliefert über das LoxPanel-Plugin"),
     ("stats4lox", "Stats4Lox", "http://{h}/plugins/stats4lox/", "Verläufe über Grafana"),
-    ("grafana", "Grafana", "http://{h}:3000/api/health", "Einstellungen → Grafana"),
+    ("grafana", "Grafana", "http://{h}:3000/api/health", "Abschnitt Grafana weiter unten"),
     ("sonos4lox", "Sonos4Loxone", "http://{h}/plugins/sonos4lox/", "Sonos im Audio-Baustein (geplant)"),
     ("audioserver4home", "AudioServer4Home", "http://{h}/plugins/audioserver4home/", "Musik wie mit dem Loxone-Audioserver (geplant)"),
     ("motioneye", "motionEye", "http://{h}:8765/", "Kameras im Kamera-Widget (geplant)"),

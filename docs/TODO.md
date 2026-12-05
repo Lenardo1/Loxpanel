@@ -40,11 +40,11 @@ Fehlende oder nur erwähnte Funktionen:
 
 Einstellfelder ohne Erklärung:
 
-- [ ] Einstellungen → Audio: Audioserver (Cover / Titel / Favoriten), Host/IP.
+- [ ] Einstellungen → LoxBerry-Plugins & Audio: Audioserver (Cover / Titel / Favoriten), Host/IP.
 - [ ] Einstellungen → Kalender & Wetter: Breitengrad, Feiertags-iCal,
       Wetter-Vorschau (Tage), Termine der nächsten … Tage, Termine auf der
       Uhr-Seite (max.).
-- [ ] Einstellungen → Grafana: Service-Account-Token anlegen.
+- [ ] Grafana: Service-Account-Token anlegen.
 - [ ] Vorgaben: Kategorie-Farben (Ampel), Überschrift in der Visu, Geräte ohne
       Namen, Zielgerät.
 - [ ] Ansicht → Aussehen: Rahmenbreite, Schriftstärke, Strichstärke, Bogen,
@@ -71,7 +71,8 @@ Einstellfelder ohne Erklärung:
 Rubrik unter Einstellungen mit LoxBerry-Adresse und „Plugins erkennen“
 (`bin/loxberry.py`). Heute nutzt sie nur die Icon-Bibliothek.
 
-- [ ] Grafana: Adresse aus dem LoxBerry vorbelegen, Rubrik „Grafana“ verlinken.
+- [x] Audio und Grafana in die Rubrik „LoxBerry-Plugins & Audio“ verschoben.
+- [ ] Grafana: Adresse aus dem LoxBerry vorbelegen.
 - [ ] motionEye: Kameras als Quelle im Kamera-Widget.
 - [ ] AudioServer4Home: Adresse hierher statt unter Audio.
 - [ ] Weitere Plugins, die mehrere LoxPanel gemeinsam nutzen könnten.
@@ -79,7 +80,7 @@ Rubrik unter Einstellungen mit LoxBerry-Adresse und „Plugins erkennen“
 ## Sonos (Sonos4Loxone)
 
 Idee: Sonos-Zonen aus dem LoxBerry-Plugin Sonos4Loxone als zusätzliche Zonen im
-Audio-Baustein, eingerichtet unter Einstellungen → Audio. Die Loxone-Zonen und
+Audio-Baustein, eingerichtet unter Einstellungen → LoxBerry-Plugins & Audio. Die Loxone-Zonen und
 der Audioserver bleiben unverändert.
 
 - [ ] Einstellungen: LoxBerry-Adresse, Zonen laden, eigener Block `sonos` in

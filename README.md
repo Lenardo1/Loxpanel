@@ -141,7 +141,7 @@ im Browser – ganz ohne Programmierung und ohne die Loxone-App.
   LoxPanel-App oder auf allen Displays.
 - **Verläufe aus Grafana:** neben der Loxone-Statistik auch Panels aus einer
   Grafana-Installation (z. B. der von Stats4Lox) als Verlauf zeigen – im selben
-  Stil, mit 24 h / 7 Tage / 30 Tage. Zugang unter *Einstellungen → Grafana*
+  Stil, mit 24 h / 7 Tage / 30 Tage. Zugang unter *Einstellungen → LoxBerry-Plugins & Audio*
   (IP:Port und Service-Account-Token mit Rolle „Viewer“), danach stehen die
   Panels überall zur Wahl, wo es „Verlauf“ gibt. LoxPanel lässt Grafana die
   Abfragen des Panels ausführen (`/api/ds/query`), funktioniert also mit jeder
