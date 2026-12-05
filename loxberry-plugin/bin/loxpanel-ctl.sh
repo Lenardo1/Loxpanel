@@ -312,7 +312,7 @@ EOF
 # aber nur, wenn das LoxoneIcons-Plugin seinen Ordner mit SVGs angelegt hat.
 # Sonst die Datei entfernen: Docker legte einen fehlenden Ordner leer als root
 # an, und das Plugin scheiterte danach an seiner eigenen Installation. Ohne
-# Plugin holt LoxPanel die Icons selbst bei Loxone (bin/loxlib.py).
+# Plugin holt LoxPanel die Icons vom Miniserver (bin/loxlib.py).
 _loxoneicons() {
 	if compgen -G "$LOXONEICONS/*.svg" >/dev/null; then
 		cat > "$ICONDATEI" <<EOF && return 0
@@ -322,7 +322,7 @@ services:
     volumes:
       - "$LOXONEICONS:/app/loxone-icons/filled:ro"
 EOF
-		echo "Warnung: $ICONDATEI ließ sich nicht schreiben – die Icons kommen dann direkt von Loxone."
+		echo "Warnung: $ICONDATEI ließ sich nicht schreiben – die Icons kommen dann vom Miniserver."
 	fi
 	rm -f "$ICONDATEI"
 	return 0

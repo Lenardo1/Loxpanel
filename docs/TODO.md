@@ -56,8 +56,8 @@ Einstellfelder ohne Erklärung:
 
 ## Icons
 
-- [x] Loxone-Bibliothek auf jedem Server: ohne LoxoneIcons-Plugin lädt der
-      Server die Icons bei Loxone und merkt sie sich (`bin/loxlib.py`).
+- [x] Loxone-Bibliothek auf jedem Server: ohne LoxoneIcons-Plugin kommen die
+      Icons vom Miniserver (`bin/loxlib.py`).
 - [x] Hinweis im Kachel-Editor, wenn keine Bibliothek da ist.
 - [x] LoxBerry-Plugin bindet LoxoneIcons nur ein, wenn es installiert ist.
 - [ ] Reiter „Google · Upload“ im Kachel-Editor (seit Langem ausgegraut):

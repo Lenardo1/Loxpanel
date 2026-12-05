@@ -36,7 +36,6 @@ from loxone_ws import LoxoneWS  # noqa: E402
 from audioserver import make_backend, AudioBackend  # noqa: E402
 from audioserver_events import AudioEventClient  # noqa: E402
 import front_info  # noqa: E402  # Kalender (iCal-Abos) + Wetter (Open-Meteo) fuer die Front
-import loxlib  # noqa: E402  # Loxone-Icon-Bibliothek (Plugin, Zwischenspeicher, Loxone)
 import loxone_secure  # noqa: E402  # verschluesselte Befehle (gesicherte Details der Intercom)
 import audioserver_auth  # noqa: E402  # Audioserver-Anmeldung; hier nur HAVE_CRYPTO (_fehlende_pakete_melden)
 from intercom_talk import IntercomTalk  # noqa: E402
@@ -374,7 +373,6 @@ async def on_cleanup(a: web.Application) -> None:
     sess = a["app"]._drv_session
     if sess is not None and not sess.closed:
         await sess.close()
-    await loxlib.schliessen()
     await a["app"].close()
 
 

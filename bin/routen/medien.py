@@ -38,14 +38,18 @@ async def loxicons_handler(request: web.Request) -> web.Response:
 
 
 async def loxlib_handler(request: web.Request) -> web.Response:
-    """Ein SVG der Loxone-Bibliothek: aus dem LoxoneIcons-Plugin, dem
-    Zwischenspeicher oder frisch von Loxone (loxlib.svg). Nur flache,
+    """Ein SVG der Loxone-Bibliothek: aus dem LoxoneIcons-Plugin, sonst vom
+    Miniserver (IconsFilled/<name>, ueber fetch_icon wie /icon). Nur flache,
     validierte Dateinamen - kein Pfad-Ausbruch."""
+    app: App = request.app["app"]
     n = request.query.get("n", "")
     if not loxlib.gueltig(n):
         return web.Response(status=400, text="bad")
-    body = await loxlib.svg(n)
-    if not body:
+    body = loxlib.aus_plugin(n)
+    if body is None and loxlib.quelle() == "miniserver":
+        res = await app.fetch_icon(loxlib.MS_ORDNER + n)
+        body = res[0] if res else None
+    if not loxlib.ist_svg(body):
         return web.Response(status=404)
     return web.Response(body=body, content_type="image/svg+xml",
                         headers={"Cache-Control": "max-age=86400"})

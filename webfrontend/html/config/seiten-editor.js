@@ -952,8 +952,8 @@ function paintLoxlib(box){
   });
   const note=t=>{ const m=document.createElement('div'); m.className='lxnote';
     m.style.cssText='grid-column:1/-1;color:var(--muted);font-size:12px;padding:2px'; m.textContent=t; box.appendChild(m); };
-  if(!all.length) note(T('Keine Loxone-Bibliothek: Das LoxoneIcons-Plugin ist nicht eingebunden, und der Server darf die Icons nicht bei Loxone laden (LOXPANEL_LOXLIB_ONLINE=0). Mehr dazu in der Anleitung unter „Icons“.'));
-  else if(LOXLIB_QUELLE==='loxone' && !q) note(T('Die Icons lädt der Server beim ersten Ansehen von Loxone und merkt sie sich. Ohne Internet erscheinen nur die schon geladenen.'));
+  if(!all.length) note(T('Keine Loxone-Bibliothek gefunden. Mehr dazu in der Anleitung unter „Icons“.'));
+  else if(LOXLIB_QUELLE==='miniserver' && !q) note(T('Die Icons kommen vom Miniserver. Ist er nicht verbunden, bleiben die Felder leer.'));
   if(all.length && list.length>300) note((list.length-300)+' '+T('weitere — Suche eingrenzen'));
   else if(all.length && !list.length) note(T('Nichts gefunden.'));
 }

@@ -61,7 +61,7 @@ Ist das LoxBerry-Plugin **LoxoneIcons** installiert, legt `loxpanel-ctl.sh
 start` die Datei `docker-compose.loxoneicons.yml` neben die Compose-Datei. Sie
 bindet dessen Ordner `loxone_icons/svg/filled` nur lesend in den Container ein;
 der Kachel-Editor zeigt die Icons dann unter „Bibliothek". Fehlt das Plugin,
-entfällt die Datei, und LoxPanel lädt die Icons bei Bedarf selbst bei Loxone.
+entfällt die Datei, und LoxPanel holt die Icons der Bibliothek vom Miniserver.
 Früher stand der Ordner fest in der Compose-Datei: Docker legte ihn ohne Plugin
 leer und als root an, und LoxoneIcons ließ sich danach nicht mehr installieren.
 Wer das erlebt hat, löscht den leeren Ordner
