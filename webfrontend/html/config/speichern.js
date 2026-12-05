@@ -10,7 +10,7 @@
 // bzw. in den Feldern), nur Neuladen oder Schliessen der Seite fragt nach.
 const OFFEN=new Map();
 let OFFEN_NR=0;
-const BEREICH_NAME={geraete:'Geräte', nacht:'Nachtmodus', intercom:'Kamera / Türstation', audio:'Audio', kalender:'Kalender & Wetter', grafana:'Grafana', loxberry:'LoxBerry-Plugins'};
+const BEREICH_NAME={geraete:'Geräte', nacht:'Nachtmodus', intercom:'Kameras / Türstation', audio:'Audio', kalender:'Kalender & Wetter', grafana:'Grafana', loxberry:'LoxBerry-Plugins'};
 function markieren(k){
   OFFEN.set(k, ++OFFEN_NR);
   const t=$('#toast'); if(t){ t.className='toast'; t.textContent=''; }

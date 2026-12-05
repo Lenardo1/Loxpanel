@@ -185,11 +185,37 @@ async def test_erkennen(aiohttp_client, monkeypatch):
     c = await aiohttp_client(a)
     port = c.port
     monkeypatch.setattr(loxberry, "PLUGINS", (
-        ("loxpanel", "LoxPanel", "http://{h}:{p}/loxpanel", "Icons"),
-        ("grafana", "Grafana", "http://{h}:" + str(port) + "/grafana", "Verlauf"),
-        ("fehlt", "Fehlt", "http://{h}:{p}/gibtsnicht", "-"),
+        ("loxpanel", "LoxPanel", "http://{h}:{p}/loxpanel", "Icons", "loxberry"),
+        ("grafana", "Grafana", "http://{h}:" + str(port) + "/grafana", "Verlauf", "loxberry"),
+        ("fehlt", "Fehlt", "http://{h}:{p}/gibtsnicht", "-", "audio"),
     ))
     erg = {e["key"]: e for e in await loxberry.erkennen("127.0.0.1", port)}
     assert erg["loxpanel"]["ok"] and erg["loxpanel"]["detail"] == "2 Icons"
     assert erg["grafana"]["ok"] and erg["grafana"]["detail"] == "Version 13.1.8"
     assert not erg["fehlt"]["ok"] and erg["fehlt"]["detail"] == "HTTP 404"
+    # Je Rubrik nur ihre Plugins
+    assert [e["key"] for e in await loxberry.erkennen("127.0.0.1", port, "audio")] == ["fehlt"]
+    assert {e["key"] for e in await loxberry.erkennen("127.0.0.1", port, "loxberry")} == {"loxpanel", "grafana"}
+
+
+def test_plugins_gruppen():
+    gruppe = {k: g for k, _n, _u, _z, g in loxberry.PLUGINS}
+    assert gruppe["sonos4lox"] == gruppe["audioserver4home"] == "audio"
+    assert gruppe["motioneye"] == "kamera"
+    assert {k for k, g in gruppe.items() if g == "loxberry"} == {"loxpanel", "loxoneicons", "stats4lox", "grafana"}
+
+
+async def test_motioneye_kameras(aiohttp_client, monkeypatch):
+    async def wurzel(request):
+        return web.Response(text="<html>motionEye</html>")
+
+    async def liste(request):
+        return web.json_response({"cameras": [{"id": 1, "name": "Garten"}, {"id": 2, "name": "Einfahrt"}]})
+
+    a = web.Application()
+    a.router.add_get("/", wurzel)
+    a.router.add_get("/config/list", liste)
+    c = await aiohttp_client(a)
+    monkeypatch.setattr(loxberry, "PLUGINS", (("motioneye", "motionEye", "http://{h}:" + str(c.port) + "/", "Kameras", "kamera"),))
+    (e,) = await loxberry.erkennen("127.0.0.1", 1, "kamera")
+    assert e["ok"] and e["detail"] == "2 Kameras" and e["kameras"] == ["Garten", "Einfahrt"]

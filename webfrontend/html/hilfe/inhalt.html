@@ -250,7 +250,7 @@ volumes:
       <p><b>Gegensprechen</b> (SIP, Intercom Gen1) gibt es in der Android-App, mit eigenem Server oder mit einem Server im Netz. Mit einem Server im Netz meldet sich das Display beim ersten „Sprechen“ und muss unter <a href="#einstellungen-sip">Einstellungen → SIP → Displays im Netz</a> freigegeben werden. Den Ton tauschen Türstation und Display direkt aus.</p>
 
       <h3 id="visu-musik">Musik</h3>
-      <p>Audiozonen zeigen eine Liste mit Mini-Player und einen Raum-Player mit Cover, Titel, Lautstärke und Radio-Favoriten. Cover und Titel vom Loxone-Audioserver (Gen2) kommen über <a href="#einstellungen-audio">Einstellungen → LoxBerry-Plugins &amp; Audio</a>.</p>
+      <p>Audiozonen zeigen eine Liste mit Mini-Player und einen Raum-Player mit Cover, Titel, Lautstärke und Radio-Favoriten. Cover und Titel vom Loxone-Audioserver (Gen2) kommen über <a href="#einstellungen-audio">Einstellungen → Audio</a>.</p>
     </section>
 
     <!-- ================================================================ -->
@@ -274,8 +274,9 @@ volumes:
             <button class="ovbox" data-goto="vorgaben:verhalten"><b>Verhalten</b><span>Wann die Geräte nachts abdunkeln (Auslöser oder Sonnenuntergang) und wie stark, Display aus und Auto-Neustart für alle Ansichten.</span></button>
             <button class="ovbox" data-goto="settings:miniserver"><b>Miniserver</b><span>Zugang zum Loxone Miniserver (Host, Benutzer, Passwort). HTTPS/443.</span></button>
             <button class="ovbox" data-goto="settings:calendar"><b>Kalender &amp; Wetter</b><span>iCal-Abo + Feiertags-iCal, Wetter (Loxone-Wetterserver, sonst Open-Meteo mit dem Standort des Miniservers).</span></button>
-            <button class="ovbox" data-goto="settings:audio"><b>Audio</b><span>Audioserver-Live-Daten (Cover/Titel/Favoriten), Direktkanal-Option.</span></button>
-            <button class="ovbox" data-goto="settings:intercom"><b>Kamera / Türstation</b><span>Kamerabilder und Klingel-Popup je Intercom-Baustein.</span></button>
+            <button class="ovbox" data-goto="settings:audio"><b>Audio</b><span>Erkennt Audioserver, Musikserver (MS4H) und Sonos4Loxone; Audioserver-Live-Daten (Cover/Titel/Favoriten).</span></button>
+            <button class="ovbox" data-goto="settings:intercom"><b>Kameras / Türstation</b><span>Erkennt die Kamerabausteine im Miniserver und motionEye; Kamerabilder und Klingel-Popup je Intercom-Baustein.</span></button>
+            <button class="ovbox" data-goto="settings:loxberry"><b>LoxBerry-Plugins</b><span>Adresse des LoxBerry, Loxone-Icons über das LoxPanel-Plugin, Grafana (Stats4Lox).</span></button>
             <button class="ovbox" data-goto="displays"><b>Geräte</b><span>Welche Ansicht welches Gerät zeigt: Online-Status, Ansicht wechseln, Betriebsmodus-Automatik.</span></button>
             <button class="ovbox" data-goto="wizard"><b>Gerät einrichten</b><span>Einem Gerät sagen, was es zeigt: ein Raum, das ganze Haus oder wie ein anderes Gerät – mit Vorschau in seiner Größe.</span></button>
             <button class="ovbox" data-goto="verbinden"><b>Gerät verbinden</b><span>Drei Wege, je eine Zeile zum Kopieren: LoxPanel-App, Kiosk-Browser oder Linux-Agent. Das Gerät meldet sich dann von selbst.</span></button>
@@ -375,7 +376,7 @@ volumes:
       <dl>
         <dt>Eingebaut</dt><dd>Die Symbole von LoxPanel.</dd>
         <dt>Loxone</dt><dd>Die Icons, die dein Miniserver verwendet, also die aus Loxone Config.</dd>
-        <dt>Bibliothek</dt><dd>Alle rund 550 Loxone-Icons. Auf dem LoxBerry kommen sie vom Plugin <b>LoxoneIcons</b>. Ein LoxPanel ohne eigenes LoxoneIcons, etwa die App auf dem Tablet, holt sie beim LoxPanel-Plugin auf dem LoxBerry, wenn er unter <a href="#einstellungen-loxberry">Einstellungen → LoxBerry-Plugins &amp; Audio</a> eingetragen ist. Ohne LoxBerry liefert sie der Miniserver selbst, auch die, die du in Loxone Config nirgends verwendest.</dd>
+        <dt>Bibliothek</dt><dd>Alle rund 550 Loxone-Icons. Auf dem LoxBerry kommen sie vom Plugin <b>LoxoneIcons</b>. Ein LoxPanel ohne eigenes LoxoneIcons, etwa die App auf dem Tablet, holt sie beim LoxPanel-Plugin auf dem LoxBerry, wenn er unter <a href="#einstellungen-loxberry">Einstellungen → LoxBerry-Plugins</a> eingetragen ist. Ohne LoxBerry liefert sie der Miniserver selbst, auch die, die du in Loxone Config nirgends verwendest.</dd>
       </dl>
       <p>Dieselbe Bibliothek steht bei den Icons freier Seiten im <a href="#ansicht-seiten">Seiten-Editor</a>. Wurde LoxoneIcons erst nach LoxPanel installiert, LoxPanel im Plugin-Widget einmal neu starten.</p>
 
@@ -551,8 +552,9 @@ volumes:
       <p class="ort">Einstellungen → <b>Miniserver</b></p>
       <p>Host oder IP, Benutzer, Passwort, Port. Nach dem Speichern verbindet der Server sofort neu. „Zertifikat prüfen“ bei Gen2 mit selbstsigniertem Zertifikat aus lassen. Der Link „Bausteintypen der Anlage anzeigen“ listet, welche Typen vorkommen und welche LoxPanel noch nicht unterstützt (siehe <a href="#bausteine">Bausteine</a>).</p>
 
-      <h3 id="einstellungen-intercom">Kamera / Türstation</h3>
-      <p class="ort">Einstellungen → <b>Kamera / Türstation</b></p>
+      <h3 id="einstellungen-intercom">Kameras / Türstation</h3>
+      <p class="ort">Einstellungen → <b>Kameras / Türstation</b></p>
+      <p><b>Erkannte Kameras:</b> Beim Öffnen sucht LoxPanel die Kamerabausteine im Miniserver (Intercom Gen 1 und Gen 2), Webseiten-Bausteine, deren Adresse nach einem Kamerabild aussieht, und das Plugin motionEye auf dem LoxBerry (Adresse unter <a href="#einstellungen-loxberry">LoxBerry-Plugins</a>). Bei Intercoms steht dabei, ob gerade ein Bild kommt. Kameras aus motionEye und Webseiten-Bausteinen lassen sich noch nicht als Kamera-Pane wählen.</p>
       <p>Video-URL (MJPEG) und Login je Türstation. Leer lassen, dann nimmt LoxPanel die Kamera, die der Miniserver nennt (in Loxone Config am Intercom-Baustein eingetragen). Ein Strom je Kamera versorgt alle Displays und verbindet von selbst neu.</p>
 
       <h3 id="einstellungen-sip">SIP (Gegensprechen)</h3>
@@ -561,8 +563,9 @@ volumes:
       <p><b>Displays im Netz:</b> Eine LoxPanel-App, die diesen Server im Netz zeigt, darf erst nach der Freigabe hier sprechen. Sie meldet sich beim ersten Druck auf „Sprechen“.</p>
 
       <h3 id="einstellungen-audio">Audio</h3>
-      <p class="ort">Einstellungen → <b>LoxBerry-Plugins &amp; Audio</b> → Audio</p>
+      <p class="ort">Einstellungen → <b>Audio</b></p>
       <ul>
+        <li><b>Erkannte Audioquellen:</b> Beim Öffnen zeigt LoxPanel die Audioserver (Gen 2: Loxone Audioserver oder AudioServer4Home) und Musikserver (Gen 1: Loxone Music Server oder MS4H) aus dem Miniserver mit ihren Zonen, dazu die Plugins Sonos4Loxone und AudioServer4Home auf dem LoxBerry (Adresse unter <a href="#einstellungen-loxberry">LoxBerry-Plugins</a>). Läuft ein Server auf dem LoxBerry, steht dabei, dass es der Nachbau ist. Sonos-Zonen im Audio-Baustein sind geplant.</li>
         <li><b>Test-Ton:</b> drei kurze Pieptöne an ein Gerät, das gerade die Visu zeigt.</li>
         <li><b>Audioserver:</b> Loxone-Audioserver (Gen2) liefern Cover, Titel und Favoriten über einen eigenen Kanal (Port 7091), wie für die Loxone-App. LoxPanel erkennt die Adresse aus der Struktur und meldet sich mit dem Miniserver-Token an.</li>
       </ul>
@@ -577,7 +580,7 @@ volumes:
       </dl>
 
       <h3 id="einstellungen-grafana">Grafana</h3>
-      <p class="ort">Einstellungen → <b>LoxBerry-Plugins &amp; Audio</b> → Grafana</p>
+      <p class="ort">Einstellungen → <b>LoxBerry-Plugins</b> → Grafana</p>
       <p>Zeigt Panels aus einer Grafana, z. B. der von Stats4Lox, als Verlauf im Stil der Loxone-Statistik, mit 24 h, 7 Tagen und 30 Tagen.</p>
       <ol>
         <li>In Grafana unter Administration → Benutzer und Zugriff → Service-Accounts einen Account mit der Rolle „Viewer“ anlegen und ein Token erzeugen.</li>
@@ -585,11 +588,10 @@ volumes:
         <li>„Verbindung prüfen“. Danach stehen die Panels überall zur Wahl, wo es „Verlauf“ gibt.</li>
       </ol>
 
-      <h3 id="einstellungen-loxberry">LoxBerry-Plugins &amp; Audio</h3>
-      <p class="ort">Einstellungen → <b>LoxBerry-Plugins &amp; Audio</b></p>
-      <p>Die Rubrik fasst zusammen, was LoxPanel von außen mitnutzt: den LoxBerry mit seinen Plugins, den Audioserver (siehe <a href="#einstellungen-audio">Audio</a>) und Grafana (siehe <a href="#einstellungen-grafana">Grafana</a>). Bestehende Einstellungen bleiben dabei, wie sie sind.</p>
+      <h3 id="einstellungen-loxberry">LoxBerry-Plugins</h3>
+      <p class="ort">Einstellungen → <b>LoxBerry-Plugins</b></p>
       <p>Hier steht die Adresse deines LoxBerry und der Port, auf dem dort das LoxPanel-Plugin läuft (Standard 8099). Ein LoxPanel ohne eigenes LoxoneIcons, etwa die App auf dem Tablet, holt dann die <a href="#kachel-icons">Loxone-Icon-Bibliothek</a> beim LoxPanel-Plugin. Das Plugin LoxoneIcons gibt seine Icons nur hinter dem Admin-Login des LoxBerry heraus; das LoxPanel-Plugin liefert sie ohne Passwort.</p>
-      <p>„Plugins erkennen“ zeigt, welche bekannten Plugins auf dem LoxBerry antworten: LoxPanel, LoxoneIcons, Stats4Lox mit Grafana, Sonos4Loxone, AudioServer4Home und motionEye. Grafana wird darunter im Abschnitt Grafana eingerichtet; Sonos, AudioServer4Home und motionEye sind geplant.</p>
+      <p>„Plugins erkennen“ zeigt, welche bekannten Plugins auf dem LoxBerry antworten: LoxPanel, LoxoneIcons und Stats4Lox mit Grafana. Grafana wird darunter im Abschnitt <a href="#einstellungen-grafana">Grafana</a> eingerichtet. Audio-Plugins (Sonos4Loxone, AudioServer4Home) erkennt der Punkt <a href="#einstellungen-audio">Audio</a>, motionEye der Punkt <a href="#einstellungen-intercom">Kameras / Türstation</a>; beide nehmen die Adresse von hier.</p>
       <p>Läuft dieses LoxPanel selbst auf dem LoxBerry, bleibt das Feld leer.</p>
 
       <h3 id="einstellungen-backup">Sicherung und Diagnose</h3>

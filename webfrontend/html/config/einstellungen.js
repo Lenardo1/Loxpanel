@@ -503,6 +503,53 @@ if($('#lb_test')) $('#lb_test').onclick=async()=>{
   finally{ b.disabled=false; }
 };
 
+// ---- Audio und Kameras erkennen (bin/quellen.py, /api/erkennen/<audio|kameras>) ----
+// Laeuft beim ersten Oeffnen des Punkts von selbst (showSub), danach ueber den Knopf.
+const QUELLEN_GELADEN={};
+function pluginZeilen(plugins){
+  return (plugins||[]).map(p=>'<tr><td>'+esc(p.name)+' <span class="ccmut">('+T('Plugin')+')</span></td><td>'+
+    (p.ok?'<b class="ok">✓</b> '+esc(T(p.detail||''))+(p.kameras&&p.kameras.length?': '+p.kameras.map(esc).join(', '):'')
+         :'<span class="ccmut">'+esc(T(p.detail||'nein'))+'</span>')+'</td><td>'+esc(T(p.zweck))+'</td></tr>').join('');
+}
+function lbHinweis(j){
+  return j.loxberry?'':' '+T('Ohne LoxBerry-Adresse (unter LoxBerry-Plugins) werden keine Plugins gesucht.');
+}
+async function quellenErkennen(k,auto){
+  if(auto&&QUELLEN_GELADEN[k]) return;
+  QUELLEN_GELADEN[k]=true;
+  const audio=k==='audio', p=audio?'au':'ka', b=$('#'+p+'_test'), tab=$('#'+p+'_tab'), st=$('#'+p+'_status');
+  if(!b) return;
+  b.disabled=true; st.innerHTML='<span class="ccmut">'+T('Suche …')+'</span>';
+  try{
+    const r=await fetch('/api/erkennen/'+(audio?'audio':'kameras')); const j=await r.json();
+    let zeilen='';
+    if(audio){
+      const ART={audioserver:'Audioserver (Gen 2)',musikserver:'Musikserver (Gen 1)'};
+      const NACHBAU={audioserver:'Loxone Audioserver oder AudioServer4Home',musikserver:'Loxone Music Server oder MS4H'};
+      zeilen=(j.server||[]).map(s=>'<tr><td>'+esc(T(ART[s.art]))+' <span class="ccmut">'+esc(s.host||'')+'</span></td><td><b class="ok">✓</b> '+
+        (s.zonen.length===1?T('1 Zone'):T('{n} Zonen').replace('{n}',s.zonen.length))+': '+s.zonen.map(esc).join(', ')+'</td><td>'+
+        esc(s.loxberry?(s.art==='audioserver'?'AudioServer4Home':'MS4H')+' '+T('auf dem LoxBerry'):T(NACHBAU[s.art]))+'</td></tr>').join('');
+      st.innerHTML=(j.verbunden
+        ? ((j.server||[]).length?'':T('Keine Audio-Zonen im Miniserver gefunden.'))
+        : '<span class="bad">'+T('Miniserver nicht verbunden.')+'</span>')+lbHinweis(j);
+    } else {
+      const Q={loxpanel:'Video-URL in LoxPanel eingetragen',miniserver:'Kamera vom Miniserver',webseite:'Webseiten-Baustein im Miniserver'};
+      zeilen=(j.kameras||[]).map(c=>'<tr><td>'+esc(c.name)+(c.raum?' <span class="ccmut">'+esc(c.raum)+'</span>':'')+'</td><td>'+esc(T(c.art))+
+        (c.bild===true?' · <b class="ok">'+T('Bild kommt')+'</b>':c.bild===false?' · <span class="ccmut">'+T('kein Bild')+'</span>':'')+
+        '</td><td>'+esc(T(Q[c.quelle]))+'</td></tr>').join('');
+      st.innerHTML=(j.verbunden
+        ? ((j.kameras||[]).length?'':T('Keine Kamerabausteine im Miniserver gefunden.'))
+        : '<span class="bad">'+T('Miniserver nicht verbunden.')+'</span>')+lbHinweis(j);
+    }
+    zeilen+=pluginZeilen(j.plugins);
+    tab.innerHTML=zeilen?'<tr><th>'+T('Quelle')+'</th><th>'+T('Gefunden')+'</th><th>'+T('Hinweis')+'</th></tr>'+zeilen:'';
+    tab.hidden=!zeilen;
+  }catch(e){ st.innerHTML=''; flash($('#'+p+'_toast'),String(e),false); QUELLEN_GELADEN[k]=false; }
+  finally{ b.disabled=false; }
+}
+if($('#au_test')) $('#au_test').onclick=()=>quellenErkennen('audio');
+if($('#ka_test')) $('#ka_test').onclick=()=>quellenErkennen('intercom');
+
 // Eingaben der Karten melden ihren Bereich bei der Speicherleiste
 [['#ic_list','intercom'],['#am_enabled','audio'],['#sp_grafana','grafana'],['#sp_loxberry','loxberry'],
  ['section.spane[data-sub="calendar"]','kalender']].forEach(([sel,k])=>{

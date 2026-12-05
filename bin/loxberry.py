@@ -11,7 +11,9 @@ LoxoneIcons-Plugin selbst gibt sie nur hinter dem Admin-Login des LoxBerry
 heraus; das LoxPanel-Plugin blendet seinen Ordner ein und liefert sie ohne.
 
 erkennen() fragt die bekannten Adressen weiterer Plugins ab und meldet, welche
-antworten. Eingebunden wird dadurch noch nichts.
+antworten. Jedes Plugin gehoert zu einer Rubrik der Einstellungen (gruppe):
+Audio-Plugins zeigt die Rubrik Audio, motionEye die Rubrik Kameras, alle
+uebrigen die Rubrik LoxBerry-Plugins. Eingebunden wird dadurch noch nichts.
 
 Importiert webvisu nicht."""
 from __future__ import annotations
@@ -29,15 +31,19 @@ ERKENNEN_TIMEOUT = 4      # s je Abfrage; alle laufen gleichzeitig
 
 _HOST = re.compile(r"^[A-Za-z0-9]([A-Za-z0-9.-]{0,251}[A-Za-z0-9])?$")
 
-# Plugins, die "Erkennen" kennt: Schluessel, Name, Pfad bzw. Port, wofuer LoxPanel es nutzt
+# Rubriken der Einstellungen, in denen "Erkennen" Plugins zeigt
+GRUPPEN = ("loxberry", "audio", "kamera")
+
+# Plugins, die "Erkennen" kennt: Schluessel, Name, Pfad bzw. Port, wofuer LoxPanel es nutzt, Rubrik
 PLUGINS = (
-    ("loxpanel", "LoxPanel", "http://{h}:{p}/api/loxicons", "Quelle der Loxone-Icon-Bibliothek"),
-    ("loxoneicons", "LoxoneIcons", "http://{h}/plugins/loxoneicons/", "Icons, geliefert über das LoxPanel-Plugin"),
-    ("stats4lox", "Stats4Lox", "http://{h}/plugins/stats4lox/", "Verläufe über Grafana"),
-    ("grafana", "Grafana", "http://{h}:3000/api/health", "Abschnitt Grafana weiter unten"),
-    ("sonos4lox", "Sonos4Loxone", "http://{h}/plugins/sonos4lox/", "Sonos im Audio-Baustein (geplant)"),
-    ("audioserver4home", "AudioServer4Home", "http://{h}/plugins/audioserver4home/", "Musik wie mit dem Loxone-Audioserver (geplant)"),
-    ("motioneye", "motionEye", "http://{h}:8765/", "Kameras im Kamera-Widget (geplant)"),
+    ("loxpanel", "LoxPanel", "http://{h}:{p}/api/loxicons", "Quelle der Loxone-Icon-Bibliothek", "loxberry"),
+    ("loxoneicons", "LoxoneIcons", "http://{h}/plugins/loxoneicons/", "Icons, geliefert über das LoxPanel-Plugin", "loxberry"),
+    ("stats4lox", "Stats4Lox", "http://{h}/plugins/stats4lox/", "Verläufe über Grafana", "loxberry"),
+    ("grafana", "Grafana", "http://{h}:3000/api/health", "Abschnitt Grafana weiter unten", "loxberry"),
+    ("sonos4lox", "Sonos4Loxone", "http://{h}/plugins/sonos4lox/", "Sonos im Audio-Baustein (geplant)", "audio"),
+    ("audioserver4home", "AudioServer4Home", "http://{h}/plugins/audioserver4home/",
+     "Zonen kommen wie beim Loxone-Audioserver über den Miniserver", "audio"),
+    ("motioneye", "motionEye", "http://{h}:8765/", "Kameras im Kamera-Widget (geplant)", "kamera"),
 )
 
 
@@ -89,12 +95,34 @@ async def _abfragen(sitzung: aiohttp.ClientSession, schluessel: str, url: str) -
     elif schluessel == "grafana":
         m = re.search(r'"version"\s*:\s*"([^"]+)"', text)
         detail = f"Version {m.group(1)}" if m else ""
+    elif schluessel == "motioneye":
+        namen = await _motioneye_kameras(sitzung, url.rstrip("/"))
+        if namen is not None:
+            return {"ok": True, "detail": f"{len(namen)} Kameras", "kameras": namen}
     return {"ok": True, "detail": detail}
 
 
-async def erkennen(host: str, loxpanel_port: int) -> list:
-    """Welche bekannten Plugins auf dem LoxBerry antworten (alle gleichzeitig)."""
+async def _motioneye_kameras(sitzung: aiohttp.ClientSession, basis: str) -> list | None:
+    """Namen der Kameras in motionEye (/config/list). Ist dort ein Passwort fuer
+    Benutzer gesetzt, antwortet motionEye nur mit Anmeldung: dann None."""
+    try:
+        async with sitzung.get(basis + "/config/list", allow_redirects=False) as r:
+            if r.status != 200:
+                return None
+            daten = json.loads((await r.text(errors="replace"))[:200000])
+    except (aiohttp.ClientError, asyncio.TimeoutError, OSError, ValueError):
+        return None
+    kameras = daten.get("cameras") if isinstance(daten, dict) else None
+    if not isinstance(kameras, list):
+        return None
+    return [str(k.get("name") or k.get("id") or "?") for k in kameras if isinstance(k, dict)]
+
+
+async def erkennen(host: str, loxpanel_port: int, gruppe: str | None = None) -> list:
+    """Welche bekannten Plugins auf dem LoxBerry antworten (alle gleichzeitig);
+    mit gruppe nur die Plugins dieser Rubrik."""
+    auswahl = [pl for pl in PLUGINS if gruppe is None or pl[4] == gruppe]
     async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=ERKENNEN_TIMEOUT)) as s:
         ergebnisse = await asyncio.gather(*(
-            _abfragen(s, k, url.format(h=host, p=loxpanel_port)) for k, _n, url, _z in PLUGINS))
-    return [{"key": k, "name": n, "zweck": z, **e} for (k, n, _u, z), e in zip(PLUGINS, ergebnisse)]
+            _abfragen(s, k, url.format(h=host, p=loxpanel_port)) for k, _n, url, _z, _g in auswahl))
+    return [{"key": k, "name": n, "zweck": z, **e} for (k, n, _u, z, _g), e in zip(auswahl, ergebnisse)]

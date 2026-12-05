@@ -69,12 +69,12 @@ const PCONF_TABS=[
   {k:'raster',label:'Raster'},{k:'aussehen',label:'Aussehen'},{k:'verhalten',label:'Verhalten'}];
 const VG_TABS=[{k:'appearance',label:'Darstellung'},{k:'catcolors',label:'Kategorie-Farben'},{k:'verhalten',label:'Verhalten'}];
 const SET_TABS=[
-  {k:'miniserver',label:'Miniserver'},{k:'intercom',label:'Kamera / Türstation'},
-  {k:'sip',label:'SIP'},{k:'calendar',label:'Kalender & Wetter'},
-  {k:'loxberry',label:'LoxBerry-Plugins & Audio'},{k:'backup',label:'Sicherung'}];
-// Frueher eigene Reiter, heute Teil von "LoxBerry-Plugins & Audio": alte Sprungziele
-// (settings:audio, settings:grafana in Anleitung und Lesezeichen) landen dort.
-const SET_ALIAS={audio:'loxberry', grafana:'loxberry'};
+  {k:'miniserver',label:'Miniserver'},{k:'intercom',label:'Kameras / Türstation'},
+  {k:'sip',label:'SIP'},{k:'audio',label:'Audio'},{k:'calendar',label:'Kalender & Wetter'},
+  {k:'loxberry',label:'LoxBerry-Plugins'},{k:'backup',label:'Sicherung'}];
+// Grafana war frueher ein eigener Reiter und ist heute Teil von "LoxBerry-Plugins":
+// alte Sprungziele (settings:grafana in Anleitung und Lesezeichen) landen dort.
+const SET_ALIAS={grafana:'loxberry'};
 
 async function load(){
   const r = await fetch('/api/meta'); META = await r.json();
@@ -200,5 +200,6 @@ function showSub(k){
   panes.forEach(p=>{ const on=p.dataset.sub===k; p.classList.toggle('active',on); if(on)found=true; });
   if(!found&&panes.length){ panes[0].classList.add('active'); }
   if(rubric==='settings'&&k==='sip') loadSip();
+  if(rubric==='settings'&&(k==='audio'||k==='intercom')) quellenErkennen(k,true);
   if(rubric==='pconf'&&k==='seiten') seReiterZeichnen();   // Auswahl unter Inhalt inzwischen geaendert
 }

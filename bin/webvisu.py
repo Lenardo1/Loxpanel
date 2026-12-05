@@ -71,7 +71,7 @@ from routen.konfigurator import (  # noqa: E402
     api_entwurf, api_kachelset, api_meta, api_save_panels, api_save_theme, api_types)
 from routen.einstellungen import (  # noqa: E402
     api_backup, api_grafana_panels, api_grafana_pruefen, api_restore, api_settings, api_settings_audiometa,
-    api_loxberry_erkennen, api_settings_calendar, api_settings_grafana, api_settings_loxberry, api_settings_ms,
+    api_erkennen_audio, api_erkennen_kameras, api_loxberry_erkennen, api_settings_calendar, api_settings_grafana, api_settings_loxberry, api_settings_ms,
     api_settings_night)
 from routen.intercom import (  # noqa: E402
     api_intercom_geraete, api_intercom_talk_start, api_intercom_talk_status, api_intercom_talk_stop,
@@ -472,6 +472,8 @@ def main() -> None:
     a.router.add_get("/api/grafana/panels", api_grafana_panels)
     a.router.add_post("/api/settings/loxberry", api_settings_loxberry)
     a.router.add_post("/api/loxberry/erkennen", api_loxberry_erkennen)
+    a.router.add_get("/api/erkennen/audio", api_erkennen_audio)
+    a.router.add_get("/api/erkennen/kameras", api_erkennen_kameras)
     a.router.add_post("/api/agent/announce", api_agent_announce)
     a.router.add_get("/api/agents", api_agents)
     a.router.add_post("/api/agent/command", api_agent_command)

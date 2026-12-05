@@ -26,6 +26,7 @@ from konfig import (
 from grafana import gf_url
 import loxberry
 import loxlib
+import quellen
 from miniserver import _ms_unerreichbar
 from routen.gemeinsam import _NOCACHE
 from sicherung import _backup_zip, _sicherung_lesen, _sicherung_pruefen, _sicherung_schreiben
@@ -471,5 +472,45 @@ async def api_loxberry_erkennen(request: web.Request) -> web.Response:
     host = loxberry.host_pruefen(data.get("host"))
     if not host:
         return web.json_response({"ok": False, "error": "Adresse ungültig (z.B. 10.0.0.55)"})
+    # Die Rubrik LoxBerry-Plugins zeigt nur die Plugins, die nicht zu Audio oder Kameras gehoeren
+    gruppe = data.get("gruppe") if data.get("gruppe") in loxberry.GRUPPEN else "loxberry"
     return web.json_response({"ok": True, "plugins": await loxberry.erkennen(
-        host, loxberry.port_pruefen(data.get("loxpanel_port")))})
+        host, loxberry.port_pruefen(data.get("loxpanel_port")), gruppe)})
+
+
+async def _plugins_der_gruppe(gruppe: str) -> tuple[str, list]:
+    """(LoxBerry-Host, Plugins dieser Rubrik) mit dem gespeicherten LoxBerry;
+    ohne Eintrag ("", [])."""
+    lb = loxberry.einstellung()
+    if not lb["host"]:
+        return "", []
+    return lb["host"], await loxberry.erkennen(lb["host"], lb["loxpanel_port"], gruppe)
+
+
+async def api_erkennen_audio(request: web.Request) -> web.Response:
+    """Einstellungen -> Audio: Musik-/Audioserver aus der Loxone-Struktur und
+    die Audio-Plugins (Sonos4Loxone, AudioServer4Home) auf dem LoxBerry."""
+    app: App = request.app["app"]
+    host, plugins = await _plugins_der_gruppe("audio")
+    return web.json_response({
+        "ok": True, "verbunden": bool(app.controls), "loxberry": host, "plugins": plugins,
+        "server": quellen.audio_aus_struktur(app.controls, app.mediaservers, host)}, headers=_NOCACHE)
+
+
+async def api_erkennen_kameras(request: web.Request) -> web.Response:
+    """Einstellungen -> Kameras / Türstation: Kamerabausteine im Miniserver
+    (mit kurzer Bildprobe) und motionEye auf dem LoxBerry."""
+    app: App = request.app["app"]
+    probe = asyncio.ensure_future(asyncio.wait_for(app.kameras_pruefen(), 6))
+    host, plugins = await _plugins_der_gruppe("kamera")
+    try:
+        bild = await probe
+    except asyncio.TimeoutError:
+        bild = {}
+    except Exception:   # noqa: BLE001  die Liste kommt auch ohne Probe
+        log.exception("Kamera-Probe fuer die Erkennung fehlgeschlagen")
+        bild = {}
+    return web.json_response({
+        "ok": True, "verbunden": bool(app.controls), "loxberry": host, "plugins": plugins,
+        "kameras": quellen.kameras_aus_struktur(app.controls, app.rooms, app.intercom_cfg, bild)},
+        headers=_NOCACHE)
