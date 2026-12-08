@@ -28,7 +28,7 @@ from konfig import (
     KACHEL_ZIEL_MIN, KACHEL_ZIEL_STANDARD, _loxlib_names, NACHT_STANDARD, PANE_ANTEIL,
     PANE_GROSS_MAX, PANE_GROSS_MIN, PANE_GROSS_STANDARD, PANE_SPALTEN_MAX, _panels_verworfen, PICK_TAB, PIN_MERKEN_MAX, PIN_MERKEN_STANDARD,
     _sanitize_categories, _sanitize_panels, _sanitize_theme_ui, SCALE_MAX, SCALE_MIN, STAT_RANGES,
-    SV_STATUS_MAX, THEME_UI_KEYS)
+    SV_STATUS_MAX, THEME_UI_KEYS, WECKTON_STANDARD)
 from routen.gemeinsam import _push
 from seiten import KACHEL_BREIT_TYPEN, WERTE_LEISTE_TYPEN
 
@@ -177,6 +177,7 @@ async def api_meta(request: web.Request) -> web.Response:
         "lichtStimmungen": app.licht_stimmung_optionen(),
         "gestenStandard": GESTEN_STANDARD,
         "gestenHinweisStandard": GESTEN_HINWEIS_STANDARD,
+        "weckTonStandard": WECKTON_STANDARD,   # Weckton ohne Einstellung
         # Aufbau der Hausseite: Auswahl je Ansicht (Aussehen) und ihr Standard
         "hausAufbauten": [{"key": k, "label": v} for k, v in HAUS_AUFBAUTEN.items()],
         "hausAufbauStandard": HAUS_AUFBAU_STANDARD,

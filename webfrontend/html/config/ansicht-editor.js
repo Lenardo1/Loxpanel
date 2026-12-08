@@ -22,6 +22,7 @@ function standardWert(k, ui){
   if(k==='tileSize') return kachelZiel().std;
   if(k==='gesten') return !!(META||{}).gestenStandard;
   if(k==='gestenHinweis') return !!(META||{}).gestenHinweisStandard;
+  if(k==='weckTon') return (META||{}).weckTonStandard!==false;
   if(k==='nightClock'||k==='nightClockBright') return ((META||{}).nightDefaults||{})[k];
   return null;
 }
@@ -43,7 +44,7 @@ function wertText(k, v){
   if(k==='font') return (FONTS.find(x=>sameFont(x.v,v))||{label:String(v)}).label;
   if(k==='baseColor') return (BASE_COLORS.find(c=>c.v.toLowerCase()===String(v).toLowerCase())||{n:String(v)}).n;
   if(k==='bold') return v ? T('Fett') : T('Normal');
-  if(k==='gesten'||k==='gestenHinweis'||k==='nightClock') return v ? T('An') : T('Aus');
+  if(k==='gesten'||k==='gestenHinweis'||k==='nightClock'||k==='weckTon') return v ? T('An') : T('Aus');
   if(k==='nightClockBright') return fmtZahl(v)+' %';
   if(k==='lang') return (LANGS.find(l=>l[0]===v)||[v,String(v)])[1];
   return String(v);
@@ -372,6 +373,12 @@ function renderEditor(){
          gestenWahl('fHinweis', (p.ui||{}).gestenHinweis, T('Wie Vorgabe'))+erbtFeld('gestenHinweis')+'</div>'+
      '</div>'+
      '<div class="hint" style="padding-top:4px">'+T('Auf einer Raumseite gelten die Gesten diesem Raum. Auf anderen Seiten (Favoriten, Hausübersicht …) gelten sie dem hier gewählten Raum, ohne Auswahl dort gar nicht. Was Doppel- und Dreifachtipp auslösen, steht unter Vorgaben → Verhalten.')+'</div>'+
+     '<div class="grph">'+T('Wecker')+'</div>'+
+     '<div class="sizes">'+
+       '<div class="field" style="max-width:240px"><label class="lbl">'+T('Weckton')+'</label>'+
+         gestenWahl('fWeckTon', (p.ui||{}).weckTon, T('Wie Vorgabe'))+erbtFeld('weckTon')+'</div>'+
+     '</div>'+
+     '<div class="hint" style="padding-top:4px">'+T('Klingelt ein Loxone-Wecker, piept das Display, solange er läuft. Aus: Das Display geht an und zeigt den Wecker, bleibt aber still – etwa für ein Panel, das nicht im Schlafzimmer hängt.')+'</div>'+
    '</div></section>';
 
   // Allgemein: Duplizieren und Loeschen der Ansicht; die Speicherleiste behaelt die Vorschau
@@ -437,6 +444,9 @@ function renderEditor(){
       if(fr.value) p.ui.gestenRaum=fr.value; else delete p.ui.gestenRaum; markDirty(); }; }
   { const fh=$('#fHinweis'); if(fh) fh.onchange=()=>{ p.ui=p.ui||{};
       if(fh.value==='an') p.ui.gestenHinweis=true; else if(fh.value==='aus') p.ui.gestenHinweis=false; else delete p.ui.gestenHinweis;
+      markDirty(); erbtZeichnen(); }; }
+  { const fw=$('#fWeckTon'); if(fw) fw.onchange=()=>{ p.ui=p.ui||{};
+      if(fw.value==='an') p.ui.weckTon=true; else if(fw.value==='aus') p.ui.weckTon=false; else delete p.ui.weckTon;
       markDirty(); erbtZeichnen(); }; }
 
   bindOverlay('ov_', ()=>{ p.ui=p.ui||{}; p.ui.overlay=p.ui.overlay||{}; return p.ui.overlay; },

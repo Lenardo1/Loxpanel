@@ -163,8 +163,11 @@ function key(r){return JSON.stringify(r||{});}
 // --autoplay-policy=no-user-gesture-required, darum spielt der Ton ohne vorherige
 // Nutzergeste. Zusaetzlich ein Failsafe, der nach 5 Min stoppt, falls das
 // Aus-Event mal ausbleibt (sonst piepte das Panel endlos).
-let _actx=null, _alarmTimer=null, _alarmFailsafe=null;
+// weckTon aus der theme-Nachricht (Vorgaben/Ansicht): aus = das Display geht
+// beim Wecker an und zeigt ihn, bleibt aber still.
+let _actx=null, _alarmTimer=null, _alarmFailsafe=null, weckTon=true;
 function startAlarmTone(){
+  if(!weckTon) return;                  // Weckton fuer diese Ansicht aus
   if(_alarmTimer) return;               // laeuft schon
   try{
     _actx = _actx || new (window.AudioContext||window.webkitAudioContext)();

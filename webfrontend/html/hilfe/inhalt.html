@@ -247,6 +247,7 @@ volumes:
 
       <h3 id="visu-klingel">Klingel, Kamera und Gegensprechen</h3>
       <p>Klingelt es an einer Intercom, schaltet das Display ein und die Türsprechanlage wird groß. Auf Wunsch spielt das Display dazu zweimal Ding-Dong (<a href="#vorgaben-verhalten">Vorgaben → Verhalten → Klingelton</a>). Auf der Detailseite oder im Kamera-Widget gibt es Livebild, Tür öffnen und Außenlicht.</p>
+      <p>Klingelt ein <b>Loxone-Wecker</b>, geht jedes Display an, dessen Ansicht den Wecker zeigt, und piept, bis der Wecker aus ist. Soll ein Display still bleiben (etwa im Esszimmer), den Weckton in seiner Ansicht ausschalten (<a href="#ansicht-verhalten">Verhalten → Wecker</a>) oder für alle unter <a href="#vorgaben-verhalten">Vorgaben → Verhalten → Weckton</a>.</p>
       <p><b>Gegensprechen</b> (SIP, Intercom Gen1) gibt es in der Android-App, mit eigenem Server oder mit einem Server im Netz. Mit einem Server im Netz meldet sich das Display beim ersten „Sprechen“ und muss unter <a href="#einstellungen-sip">Einstellungen → SIP → Displays im Netz</a> freigegeben werden. Den Ton tauschen Türstation und Display direkt aus.</p>
 
       <h3 id="visu-musik">Musik</h3>
@@ -377,6 +378,7 @@ volumes:
         <dt>Auto-Neustart alle (Std.)</dt><dd>Lädt die Visu regelmäßig neu, gegen Einfrieren. Leer: jede Nacht um 3 Uhr, während die Uhr-Seite steht.</dd>
         <dt>PIN merken (Sek.)</dt><dd>Siehe <a href="#visu-pin">PIN</a>. 0 = jedes Mal fragen.</dd>
         <dt>Gesten</dt><dd>Zwei-Finger-Gesten an oder aus, welcher Raum außerhalb von Raumseiten gilt, Hinweis-Symbol.</dd>
+        <dt>Wecker</dt><dd>Weckton an oder aus, sonst wie in den Vorgaben. Aus: Das Display geht beim Wecker an und zeigt ihn, piept aber nicht.</dd>
       </dl>
       <p>„Display aus nach“, Nachts abdunkeln und Aufhellen stehen in den <a href="#vorgaben-verhalten">Vorgaben</a> und auf der Karte jedes Geräts.</p>
     </section>
@@ -404,6 +406,7 @@ volumes:
         <dt>Display aus nach (Sek.)</dt><dd>Für jedes Gerät ohne eigenen Wert. 0 = Display bleibt an.</dd>
         <dt>Auto-Neustart alle (Std.)</dt><dd>Für alle Ansichten, die selbst nichts eintragen.</dd>
         <dt id="klingelton">Klingelton</dt><dd>Aus, nur in der LoxPanel-App oder auf allen Displays. Im Browser spielt er nur, wenn der Browser Audio ohne Antippen erlaubt; die App und Fully Kiosk tun das. Ein Testton prüft es.</dd>
+        <dt id="weckton">Weckton</dt><dd>Klingelt ein Loxone-Wecker, piept jedes Display, dessen Ansicht den Wecker zeigt, bis er aus ist. Hier für alle Ansichten an oder aus, je Ansicht unter <a href="#ansicht-verhalten">Verhalten → Wecker</a>. Aus: Das Display geht an und zeigt den Wecker, bleibt aber still.</dd>
         <dt>Gesten für alle Ansichten</dt><dd>Zwei-Finger-Gesten und Hinweis-Symbol. Für „Raum verlassen“ (Doppeltipp) und „Haus aus“ (Dreifachtipp) je Raum einen Taster aus Loxone Config wählen, dann regelt die Loxone-Logik alles. Ohne Taster schaltet LoxPanel aus, was im Raum an ist; das Raumklima bleibt dann unberührt. Bausteine mit Visu-Passwort fehlen in der Auswahl, weil eine Geste keine PIN abfragen kann.</dd>
       </dl>
     </section>

@@ -646,6 +646,13 @@
       'Nur in der LoxPanel-App': 'Only in the LoxPanel app',
       'Auf allen Displays': 'On all displays',
       'Klingelton auf allen offenen Displays testen': 'Test the doorbell sound on all open displays',
+      'Wecker': 'Alarm clock',
+      'Weckton': 'Alarm sound',
+      'Weckton für alle Ansichten': 'Alarm sound for all views',
+      'Klingelt ein Loxone-Wecker, schaltet jedes Display, dessen Ansicht den Wecker zeigt, ein und piept, bis der Wecker aus ist. Aus: Das Display geht an und zeigt den Wecker, bleibt aber still. Einzelne Ansichten stellen das unter Ansicht → Verhalten selbst ein.':
+        'When a Loxone alarm clock rings, every display whose view shows the alarm clock turns on and beeps until the alarm is off. Off: the display turns on and shows the alarm clock but stays silent. Single views set this themselves under View → Behaviour.',
+      'Klingelt ein Loxone-Wecker, piept das Display, solange er läuft. Aus: Das Display geht an und zeigt den Wecker, bleibt aber still – etwa für ein Panel, das nicht im Schlafzimmer hängt.':
+        'When a Loxone alarm clock rings, the display beeps as long as it runs. Off: the display turns on and shows the alarm clock but stays silent, e.g. for a panel that is not in the bedroom.',
       'Displays im Netz': 'Displays on the network',
       'Eine LoxPanel-App, die diesen Server im Netz anzeigt, darf erst nach der Freigabe hier sprechen. Sie meldet sich beim ersten Druck auf „Sprechen“. Den Ton tauschen Türstation und Display direkt aus, dieser Server baut nur die Verbindung auf.':
         'A LoxPanel app showing this server over the network may only talk after it is approved here. It registers on the first press of “Talk”. Door station and display exchange the audio directly, this server only sets up the call.',

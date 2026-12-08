@@ -353,7 +353,7 @@ function renderGlobalEditor(p){
       '<div class="sizes">'+displayFelder(ui, null, null)+'</div>'+
       '<div class="hint" style="padding-top:4px">'+esc(autoNeustartHinweis())+'</div>'+
       '<p class="note">'+T('„Display aus nach“ gilt für jedes Gerät ohne eigenen Wert (Zeile Display), der Auto-Neustart für alle Ansichten, die unter Verhalten nichts eintragen.')+'</p>'+
-    '</div>'+klingelVorgabenKarte(ui)+gestenVorgabenKarte(ui)+'</section>';
+    '</div>'+klingelVorgabenKarte(ui)+weckVorgabenKarte(ui)+gestenVorgabenKarte(ui)+'</section>';
   bindAppearance(p);
   nachtZeichnen();
   { const s=$('#nt_control'); if(s) s.onchange=()=>{ const u=s.value; s.value='';
@@ -363,6 +363,7 @@ function renderGlobalEditor(p){
   renderCatColors(p);
   gestenVorgabenBinden(p);
   klingelVorgabenBinden(p);
+  weckVorgabenBinden(p);
   $('#delSlot').innerHTML='';
   erbtZeichnen();
   renderSubtabs(); showSub(subVg);
@@ -407,6 +408,22 @@ function klingelVorgabenBinden(p){
   const b=$('#gKlingelTest');
   if(b) b.onclick=()=>{ fetch('/api/testtone',{method:'POST',headers:{'Content-Type':'application/json'},
     body:JSON.stringify({art:'klingel'})}).catch(()=>{}); };
+}
+// Weckton, wenn ein Loxone-Wecker klingelt (ui.weckTon: true | false, fehlt = an).
+// Jede Ansicht kann ihn selbst an- oder ausschalten (Ansicht -> Verhalten).
+function weckVorgabenKarte(ui){
+  return '<div class="card"><h3>'+T('Weckton')+'</h3>'+
+    '<p class="note">'+T('Klingelt ein Loxone-Wecker, schaltet jedes Display, dessen Ansicht den Wecker zeigt, ein und piept, bis der Wecker aus ist. Aus: Das Display geht an und zeigt den Wecker, bleibt aber still. Einzelne Ansichten stellen das unter Ansicht → Verhalten selbst ein.')+'</p>'+
+    '<div class="row2"><div class="field" style="max-width:320px"><label class="lbl">'+T('Weckton für alle Ansichten')+'</label>'+
+      gestenWahl('gWeckTon', ui.weckTon, T('Standard ({w})').replace('{w}', wertText('weckTon', standardWert('weckTon'))))+
+      erbtFeld('weckTon')+'</div></div>'+
+  '</div>';
+}
+function weckVorgabenBinden(p){
+  const s=$('#gWeckTon');
+  if(s) s.onchange=()=>{ p.ui=p.ui||{};
+    if(s.value==='an') p.ui.weckTon=true; else if(s.value==='aus') p.ui.weckTon=false; else delete p.ui.weckTon;
+    markDirty(); erbtZeichnen(); };
 }
 function gestenVorgabenKarte(ui){
   const rv=ui.raumVerlassen||{};

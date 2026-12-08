@@ -18,7 +18,7 @@ from konfig import (
     _clean_kennung, _clean_pane_spalten, _clean_scale, _clean_svpane, _clean_tabpane,
     _clean_werteleiste, _clean_zielgeraet, DEFAULT_THEME, GESTEN_HINWEIS_STANDARD, GESTEN_STANDARD,
     GROESSEN_STANDARD, HAUS_AUFBAU_STANDARD, HAUS_AUFBAUTEN, _is_tab, KACHEL_ZIEL_STANDARD,
-    load_theme, _pane_gross, _pick_tabs, _pin_merken, THEME_UI_KEYS, VALID_TABS)
+    load_theme, _pane_gross, _pick_tabs, _pin_merken, THEME_UI_KEYS, VALID_TABS, WECKTON_STANDARD)
 
 
 def _kachel_klassisch(ui: dict) -> bool:
@@ -381,6 +381,8 @@ class Ansicht:
             # ... und ihr Hinweis-Symbol (Vorgaben und Ansicht gemischt wie oben)
             "gestenHinweis": (ui["gestenHinweis"] if isinstance(ui.get("gestenHinweis"), bool)
                               else GESTEN_HINWEIS_STANDARD),
+            # Weckton beim Loxone-Wecker (Vorgaben und Ansicht gemischt wie oben)
+            "weckTon": ui["weckTon"] if isinstance(ui.get("weckTon"), bool) else WECKTON_STANDARD,
             # Aufbau der Hausseite (HAUS_AUFBAUTEN)
             "hausAufbau": ui["hausAufbau"] if ui.get("hausAufbau") in HAUS_AUFBAUTEN else HAUS_AUFBAU_STANDARD,
             # Schirm-Hinweis in der Kopfzeile (eigene Version)
@@ -404,7 +406,7 @@ class Ansicht:
                        "overlay", "textColor", "bold", "lang", "player", "panes", "split",
                        "svPane", "scale", "catFilter", "tileLayout", "tileSet", "tileHue", "tileActive",
                        "grid", "tileSize", "pinMerken", "paneGross",
-                       "valueBar", "paneCols", "gesten", "gestenRaum", "gestenHinweis",
+                       "valueBar", "paneCols", "gesten", "gestenRaum", "gestenHinweis", "weckTon",
                        "nightClock", "nightClockBright", "hausAufbau", "schirm", "kopfFrei", "ohneRaum", "saverAus")}
         # Widget je Tab: nur gueltige Tab-Kennung und gueltiger Pane-Wert, und
         # zwar der NORMIERTE ("header:A, B" -> "header:A,B"): Dateien von Hand

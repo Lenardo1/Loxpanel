@@ -218,6 +218,12 @@ GESTEN_STANDARD = False
 # An, sobald Gesten an sind, wenn weder Vorgaben noch Ansicht etwas sagen.
 GESTEN_HINWEIS_STANDARD = True
 
+# Weckton, wenn ein Loxone-Wecker (AlarmClock) klingelt: an, solange weder
+# Vorgaben noch Ansicht ihn ausschalten. Aus = das Display geht trotzdem an und
+# zeigt den Wecker, spielt aber keinen Ton (z. B. ein Panel im Esszimmer, das
+# beim Wecker im Schlafzimmer nicht mitpiepen soll).
+WECKTON_STANDARD = True
+
 # Display-Treiber fuer Kiosk-Apps (Android) mit Standard-Port ihrer HTTP-Schnittstelle
 DISPLAY_DRIVERS = {"fully": 2323, "wallpanel": 2971}
 
@@ -408,7 +414,7 @@ KLINGELTON_WERTE = ("app", "alle")
 THEME_UI_KEYS = ("iconSize", "nameSize", "subSize", "roomSize", "bigSize", "font", "textColor",
                  "baseColor", "bold", "lang", "scale", "nightDim", "nightWake", "dpmsOff", "reloadHours",
                  "gesten", "gestenHinweis", "hausAus", "raumVerlassen", "nightClock", "nightClockBright",
-                 "klingelTon", "grenzwerte", "warnen")
+                 "klingelTon", "weckTon", "grenzwerte", "warnen")
 
 # Groessen (px), wenn weder das Panel noch die globale Darstellung eine setzt,
 # je Kachel-Aufbau. Der neue stellt meist den Zustand gross und den Namen klein
@@ -1189,6 +1195,8 @@ def _sanitize_panels(panels: dict) -> dict:
             cui["gestenRaum"] = _clean_kennung(ui["gestenRaum"])   # Raum der Gesten ausserhalb von Raumseiten
         if isinstance(ui.get("gestenHinweis"), bool):
             cui["gestenHinweis"] = ui["gestenHinweis"]   # Hinweis-Symbol an/aus; fehlt = wie Vorgaben
+        if isinstance(ui.get("weckTon"), bool):
+            cui["weckTon"] = ui["weckTon"]   # Weckton an/aus; fehlt = wie Vorgaben
         if ui.get("schirm") is True:
             cui["schirm"] = True            # Schirm-Hinweis in der Kopfzeile (eigene Version)
         if ui.get("kopfFrei") is True:
@@ -1573,6 +1581,10 @@ def _sanitize_theme_ui(ui: dict) -> dict:
     # LoxPanel-App, "alle" auf jedem Display; fehlt = aus
     if ui.get("klingelTon") in KLINGELTON_WERTE:
         out["klingelTon"] = ui["klingelTon"]
+    # Weckton fuer alle Ansichten (eine Ansicht kann ihn selbst an- oder
+    # ausschalten); nur gespeichert, wenn er vom Standard abweicht
+    if isinstance(ui.get("weckTon"), bool) and ui["weckTon"] != WECKTON_STANDARD:
+        out["weckTon"] = ui["weckTon"]
     # Grenzwerte je Baustein (eigene Version): {uuid: {"min": x, "max": y}}
     gw = ui.get("grenzwerte")
     if isinstance(gw, dict):

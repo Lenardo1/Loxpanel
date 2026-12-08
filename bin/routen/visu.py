@@ -104,6 +104,8 @@ async def ws_handler(request: web.Request) -> web.WebSocketResponse:
                         "saverAus": prof.get("saverAus", False),   # Uhr-Seite schwarz (eigene Version)
                         # Klingelton bei einer Klingel: "" aus, "app" nur LoxPanel-App, "alle"
                         "klingelTon": (app.theme.get("ui") or {}).get("klingelTon") or "",
+                        # Weckton beim Loxone-Wecker (Vorgaben, Ansicht geht vor)
+                        "weckTon": prof.get("weckTon", True),
                         "reloadHours": app.panel_reload(prof["id"], roh),
                         "reloadAt": NEULADEN_STUNDE,   # nachts neu laden, wenn reloadHours fehlt
                         "night": {**app.panel_night(prof["id"], roh, dev), "on": app._night_on},
