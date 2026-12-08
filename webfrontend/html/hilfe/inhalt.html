@@ -247,6 +247,7 @@ volumes:
 
       <h3 id="visu-klingel">Klingel, Kamera und Gegensprechen</h3>
       <p>Klingelt es an einer Intercom, schaltet das Display ein und die Türsprechanlage wird groß. Auf Wunsch spielt das Display dazu zweimal Ding-Dong (<a href="#vorgaben-verhalten">Vorgaben → Verhalten → Klingelton</a>). Auf der Detailseite oder im Kamera-Widget gibt es Livebild, Tür öffnen und Außenlicht.</p>
+      <p id="visu-wecker">Klingelt ein <b>Loxone-Wecker</b>, schaltet jedes Display ein, dessen Ansicht diesen Wecker zeigt, und piept, bis der Wecker aus ist. Siehe <a href="#fehler-wecker">Display piept beim Wecker mit</a>.</p>
       <p><b>Gegensprechen</b> (SIP, Intercom Gen1) gibt es in der Android-App, mit eigenem Server oder mit einem Server im Netz. Mit einem Server im Netz meldet sich das Display beim ersten „Sprechen“ und muss unter <a href="#einstellungen-sip">Einstellungen → SIP → Displays im Netz</a> freigegeben werden. Den Ton tauschen Türstation und Display direkt aus.</p>
 
       <h3 id="visu-musik">Musik</h3>
@@ -724,6 +725,9 @@ volumes:
 
       <h3 id="fehler-ton">Kein Klingelton im Browser</h3>
       <p>Browser spielen Ton meist erst nach einem Antippen. Die LoxPanel-App und Fully Kiosk erlauben ihn ohne. Testen unter <a href="#vorgaben-verhalten">Vorgaben → Verhalten</a> oder mit dem <a href="#einstellungen-audio">Test-Ton</a>.</p>
+
+      <h3 id="fehler-wecker">Display piept beim Wecker mit</h3>
+      <p>Ein Display piept beim Loxone-Wecker, wenn seine Ansicht den Wecker zeigt, auch wenn er auf keiner Seite liegt: Es reicht, dass Raum und Kategorie des Weckers in der Ansicht enthalten sind. Soll ein Display still bleiben (etwa im Esszimmer, wenn der Wecker im Schlafzimmer klingelt), in seiner Ansicht unter <a href="#ansicht-aussehen">Aussehen</a> die Kachel des Weckers ausblenden oder den Raum des Weckers aus der Ansicht nehmen (<a href="#ansicht-inhalt">Inhalt</a>). Dann piept es nicht und schaltet beim Wecker auch nicht ein. Die anderen Displays und der Wecker selbst bleiben unberührt.</p>
 
       <h3 id="fehler-zeit">Falsche Uhrzeit</h3>
       <p>LoxPanel übernimmt die Zeitzone des LoxBerry bzw. des Docker-Hosts. Nach einer Änderung LoxPanel neu starten.</p>
