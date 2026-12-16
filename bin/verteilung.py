@@ -211,14 +211,13 @@ class Verteilung:
         while self._pending_alarm:
             ev = self._pending_alarm.pop(0)
             log.info("Wecker %s → %s", "an" if ev["on"] else "aus", ev["id"])
-            # Der Weckton nur, wo der Wecker in der Ansicht als Kachel auf einer
-            # Seite steht und nicht ausgeblendet ist (_auf_seite), und nur deren
-            # Display geht an (Kiosk-App ueber HTTP); "aus"
+            # Der Weckton nur, wo die Ansicht den Wecker zeigt (Raum, Kategorie,
+            # hide), und nur deren Display geht an (Kiosk-App ueber HTTP); "aus"
             # an alle, sonst toente ein Panel, das waehrenddessen die Ansicht
             # gewechselt hat, weiter
             geweckt: set[str] = set()
             for ws in list(self.conn_route):
-                if ev["on"] and not self._auf_seite(ev["id"], self.conn_prof.get(ws)):
+                if ev["on"] and not self._sichtbar(ev["id"], self.conn_prof.get(ws)):
                     continue
                 await self._send_or_drop(ws, {"t": "alarm", "id": ev["id"], "on": ev["on"]})
                 dev = self.conn_dev.get(ws)

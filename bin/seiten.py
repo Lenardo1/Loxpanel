@@ -163,34 +163,10 @@ class Seiten:
         (zusaetzlich zum Raum-/Kategorie-Filter). Gilt panelweit."""
         return not (prof and uuid in prof.get("hide", ()))
 
-    def _auf_seite(self, uuid: str, prof: dict | None) -> bool:
-        """Steht dieser Baustein als Kachel auf einer Seite der Ansicht: auf einer
-        freien Seite (Bausteinauswahl), einem Raum- oder Kategorie-Tab oder unter
-        Favoriten, und nicht ausgeblendet (hide). Nur erreichbar ueber die Listen
-        Raeume/Kategorien zaehlt nicht. Fuer den Weckton: ein Display piept nur,
-        wenn der Wecker in seiner Ansicht eingefuegt und sichtbar ist."""
-        if not self._shown(uuid, prof):
-            return False
-        c = self.controls.get(uuid)
-        if not prof or not c:
-            return False
-        seiten = _pick_tabs(prof)
-        for tab in prof.get("tabs") or []:
-            if _is_pick(tab):
-                i = _pick_index(tab)
-                e = seiten[i] if 0 <= i < len(seiten) else None
-                if e and not _clean_widget_tab(e.get("widget")) and uuid in (e.get("picks") or []):
-                    return True
-            elif tab == "favoriten":
-                if c.get("isFavorite") and self._room_ok(uuid, prof):
-                    return True
-            elif isinstance(tab, str) and tab.startswith("cat:"):
-                if c.get("cat") == tab[4:] and self._room_ok(uuid, prof):
-                    return True
-            elif isinstance(tab, str) and tab.startswith("room:"):
-                if c.get("room") == tab[5:] and self._cat_ok(uuid, prof):
-                    return True
-        return False
+    def _sichtbar(self, uuid: str, prof: dict | None) -> bool:
+        """Darf die Ansicht diesen Baustein zeigen: Raum, Kategorie und hide wie
+        auf ihren Seiten. Fuer Meldungen, die an keiner Seite haengen (Wecker)."""
+        return self._room_ok(uuid, prof) and self._cat_ok(uuid, prof) and self._shown(uuid, prof)
 
     # ---- Kachel fuer ein Control ----
     def _spans_rooms(self, uuids) -> bool:
