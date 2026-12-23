@@ -768,3 +768,7 @@
   .hl-seite .side .hl-toc{flex:1;}
   .hl-seite .hl-text{margin:0 auto 0 0;}
   @media(max-width:760px){ .hl-seite .side:not(.offen) .hl-toc{display:none;} .hl-seite .hl-menu{display:block;} }
+  /* Einstellungen -> LoxBerry-Plugins: Ergebnis von "Plugins erkennen" */
+  .lbtab{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px;}
+  .lbtab th{text-align:left;color:var(--muted);font-weight:500;padding:4px 8px 4px 0;border-bottom:1px solid var(--line);}
+  .lbtab td{padding:5px 8px 5px 0;border-bottom:1px solid var(--line);vertical-align:top;}

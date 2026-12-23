@@ -58,6 +58,11 @@ SPERRE="$DATADIR/.loxpanel-ctl.lock"
 LOCALTIME="${LOXPANEL_CTL_LOCALTIME:-/etc/localtime}"
 TZ_ZIEL="/run/loxberry-localtime"
 ZEITZONE="$CONFIGDIR/docker-compose.zeitzone.yml"
+# Loxone-Icon-Bibliothek des LoxBerry-Plugins "loxoneicons": start blendet den
+# Ordner nur ein, wenn er existiert und SVGs enthaelt (docker-compose.loxoneicons.yml).
+# LOXPANEL_CTL_LOXONEICONS ersetzt den Pfad nur zum Testen ausserhalb eines LoxBerry.
+LOXONEICONS="${LOXPANEL_CTL_LOXONEICONS:-/opt/loxberry/data/plugins/loxoneicons/loxone_icons/svg/filled}"
+ICONDATEI="$CONFIGDIR/docker-compose.loxoneicons.yml"
 # Einstellungen des Plugins (nicht der Visu): PORT=, der Port am LoxBerry, unter
 # dem Oberflaeche und Panels LoxPanel erreichen, und HOSTNAMEN=, eigene
 # DNS-Namen fuer LOXPANEL_HOSTNAMEN (README: Sicherheit). Schreiben
@@ -174,6 +179,7 @@ _compose() {
 	[ -f "$PORTDATEI" ] && dateien+=(--env-file "$PORTDATEI")
 	dateien+=(-f "$COMPOSE")
 	[ -f "$ZEITZONE" ] && dateien+=(-f "$ZEITZONE")
+	[ -f "$ICONDATEI" ] && dateien+=(-f "$ICONDATEI")
 	sudo docker compose "${dateien[@]}" "$@" 2>&1
 }
 
@@ -339,6 +345,26 @@ EOF
 	return 1
 }
 
+# Override-Datei fuer die Loxone-Icon-Bibliothek bei jedem start neu schreiben,
+# aber nur, wenn das LoxoneIcons-Plugin seinen Ordner mit SVGs angelegt hat.
+# Sonst die Datei entfernen: Docker legte einen fehlenden Ordner leer als root
+# an, und das Plugin scheiterte danach an seiner eigenen Installation. Ohne
+# Plugin holt LoxPanel die Icons vom Miniserver (bin/loxlib.py).
+_loxoneicons() {
+	if compgen -G "$LOXONEICONS/*.svg" >/dev/null; then
+		cat > "$ICONDATEI" <<EOF && return 0
+# Von loxpanel-ctl.sh start geschrieben, nicht bearbeiten: Icons des LoxoneIcons-Plugins.
+services:
+  loxpanel:
+    volumes:
+      - "$LOXONEICONS:/app/loxone-icons/filled:ro"
+EOF
+		echo "Warnung: $ICONDATEI ließ sich nicht schreiben – die Icons kommen dann vom Miniserver."
+	fi
+	rm -f "$ICONDATEI"
+	return 0
+}
+
 # Port- und Zeitzonendatei schreiben und den Container hochfahren (ohne pull).
 # Ist der Port belegt, gar nicht erst versuchen: docker scheiterte erst nach dem
 # Anlegen, und das Widget erreichte unter dem Port das andere Programm.
@@ -353,6 +379,7 @@ _hochfahren() {
 		"LOXPANEL_LB_PORT=$p" "LOXPANEL_HOSTNAMEN=$(_hostnamen)" > "$PORTDATEI" || {
 		echo "$PORTDATEI ließ sich nicht schreiben – LoxPanel nicht gestartet."; return 1; }
 	_zeitzone
+	_loxoneicons
 	[ "$1" = pull ] && _compose pull
 	_compose up -d
 }

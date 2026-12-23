@@ -21,6 +21,7 @@ import theme_colors
 from bausteine.gemeinsam import _clean
 from geraete import _lan_adressen, NEULADEN_STUNDE, VORSCHAU_GERAET_DAUER
 from haus import HAUS_TITEL
+from loxlib import quelle as loxlib_quelle
 from konfig import (
     _clean_kachel_aktiv, _clean_kachel_farbton, _clean_kachel_set, _devices_export, FRONT_TABS,
     GERAETE_KATALOG, GESTEN_HINWEIS_STANDARD, GESTEN_STANDARD, GROESSEN_STANDARD,
@@ -139,7 +140,8 @@ async def api_meta(request: web.Request) -> web.Response:
         "pinMerken": {"standard": PIN_MERKEN_STANDARD, "max": PIN_MERKEN_MAX},
         # Widget gross nach Doppeltipp: Standard und Grenzen fuer das Feld
         "paneGross": {"standard": PANE_GROSS_STANDARD, "min": PANE_GROSS_MIN, "max": PANE_GROSS_MAX},
-        "icons": {"loxone": app._loxone_icons(), "loxlib": len(_loxlib_names())},
+        "icons": {"loxone": app._loxone_icons(), "loxlib": len(_loxlib_names()),
+                  "loxlibQuelle": loxlib_quelle()},
         "tabs": [{"tab": "favoriten", "label": "Favoriten"},
                  {"tab": "zentral", "label": "Zentral"},
                  {"tab": "raeume", "label": "Räume"},
