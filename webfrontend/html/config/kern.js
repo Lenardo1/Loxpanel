@@ -15,7 +15,7 @@ let letzteAnsicht=null;
 // der Server keine Struktur hat, sonst null; dazu der Zugang aus der Config und
 // der Fehler des letzten eigenen Verbindungsversuchs.
 let EINR=null, EINR_MS={}, EINR_VERSUCH='', EINR_TIMER=null;
-const EINR_SUBS=['miniserver','backup'];       // ohne Struktur offene Settings-Reiter
+const EINR_SUBS=['miniserver','backup','zugang'];       // ohne Struktur offene Settings-Reiter
 const EINR_TAKT_MS=3000;                       // so oft fragt der Konfigurator nach
 const EINR_KEY='lp_einrichtung_verbunden';     // naechster Schritt nach dem Neuladen
 function svg(inner){return '<svg viewBox="0 0 24 24">'+inner+'</svg>';}
@@ -71,7 +71,7 @@ const VG_TABS=[{k:'appearance',label:'Darstellung'},{k:'catcolors',label:'Katego
 const SET_TABS=[
   {k:'miniserver',label:'Miniserver'},{k:'intercom',label:'Kamera / Türstation'},
   {k:'sip',label:'SIP'},{k:'audio',label:'Audio'},
-  {k:'calendar',label:'Kalender & Wetter'},{k:'grafana',label:'Grafana'},{k:'backup',label:'Sicherung'}];
+  {k:'calendar',label:'Kalender & Wetter'},{k:'grafana',label:'Grafana'},{k:'backup',label:'Sicherung'},{k:'zugang',label:'Zugang'}];
 
 async function load(){
   const r = await fetch('/api/meta'); META = await r.json();

@@ -27,6 +27,7 @@ from grafana import gf_url
 from miniserver import _ms_unerreichbar
 from routen.gemeinsam import _NOCACHE
 from sicherung import _backup_zip, _sicherung_lesen, _sicherung_pruefen, _sicherung_schreiben
+import zugang
 
 if TYPE_CHECKING:   # nur fuer die Typangabe, kein Import zur Laufzeit (webvisu importiert hierher)
     from webvisu import App
@@ -123,6 +124,7 @@ async def api_settings(request: web.Request) -> web.Response:
         "connected": app.client is not None,
         "nControls": len(app.controls),
         "version": VERSION,
+        "zugang": {"eingerichtet": zugang.eingerichtet()},   # fuer die LoxBerry-Plugin-Seite
         # Ohne Struktur fuehrt der Konfigurator zuerst zum Miniserver
         "einrichtung": app._einrichtung_info(),
     })
@@ -358,11 +360,18 @@ def _grafana_settings(cfg: dict) -> dict:
 
 
 def _grafana_eingabe(data: dict, alt: dict) -> dict:
-    """Formular -> Zugang. Leeres Token/Passwort heisst "unveraendert". Es gilt
+    """Formular -> Zugang. Leeres Token/Passwort heisst "unveraendert" (nur bei
+    gleicher Adresse, das Passwort auch nur beim gleichen Benutzer). Es gilt
     eine Anmeldung: ein neues Token verdraengt Benutzer/Passwort, ein neues
     Passwort das Token. clear_token/clear_pass entfernen das Gespeicherte."""
     neu = {"url": gf_url(data.get("url")), "user": str(data.get("user") or "").strip()[:100],
-           "token": str(alt.get("token") or ""), "pass": str(alt.get("pass") or "")}
+           "token": "", "pass": ""}
+    # Gespeichertes gilt nur fuer dieselbe Adresse (und das Passwort nur fuer
+    # denselben Benutzer): sonst ginge es mit "Pruefen" an eine fremde Adresse.
+    if neu["url"] and neu["url"] == gf_url(alt.get("url")):
+        neu["token"] = str(alt.get("token") or "")
+        if neu["user"] == str(alt.get("user") or "").strip():
+            neu["pass"] = str(alt.get("pass") or "")
     token = str(data.get("token") or "").strip()[:400]
     pw = str(data.get("pass") or "")[:200]
     if token:

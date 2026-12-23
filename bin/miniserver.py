@@ -14,9 +14,10 @@ import hashlib
 import hmac
 import json
 import logging
+import re
 import ssl as _ssl
 import time
-from urllib.parse import quote
+from urllib.parse import quote, unquote
 
 import aiohttp
 from loxone_api import LoxoneClient
@@ -48,6 +49,36 @@ def _make_client(host, user, password, port, verify_tls, tls: bool) -> LoxoneCli
     if not tls:
         c.base_url = f"http://{host}:{port}/"
     return c
+
+
+# Was die Visu an den Miniserver schicken darf. Beides landet ungeschuetzt im
+# Pfad einer HTTP-Anfrage mit dem gespeicherten Zugang (_ms_http): ohne Pruefung
+# erreichte ein Aufruf jede Adresse des Miniservers, nicht nur Befehle an Bausteine.
+# UUID laut Strukturdoku (8-4-4-16 hex), Unterbausteine mit /Name dahinter.
+_BEFEHL_UUID = re.compile(r"[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{16}(?:/[A-Za-z0-9_-]+)*")
+# Text aus Eingabefeldern kommt kodiert (encodeURIComponent): roh nur
+# Befehlszeichen, kein ? oder # und kein Schritt nach oben (..).
+_BEFEHL_TEXT = re.compile(r"[A-Za-z0-9_.,:;+=%/~!*'()@$-]+")
+# Icons: Pfad unterhalb des Miniservers ohne Abfrage, ohne Kodierung und nicht
+# in einem der Befehls- oder Datenbereiche.
+_ICON_PFAD = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_ ./-]*\.(?:svg|png)")
+_ICON_GESPERRT = {"jdev", "dev", "data", "sps", "audio", "camimage", "stats", "binstatisticdata", "ws", "tools"}
+
+
+def befehl_ok(uuid, cmd) -> bool:
+    """Darf {t:'cmd', uuid, cmd} an den Miniserver? (command)"""
+    if not (isinstance(uuid, str) and isinstance(cmd, str)):
+        return False
+    if not _BEFEHL_UUID.fullmatch(uuid) or not _BEFEHL_TEXT.fullmatch(cmd):
+        return False
+    return ".." not in cmd and ".." not in unquote(cmd)
+
+
+def icon_pfad_ok(p) -> bool:
+    """Darf /icon?p=<p> beim Miniserver geholt werden?"""
+    if not isinstance(p, str) or not _ICON_PFAD.fullmatch(p) or ".." in p or "//" in p:
+        return False
+    return p.lstrip("/").split("/", 1)[0].lower() not in _ICON_GESPERRT
 
 
 TOKEN_RENEW_MIN = 60     # s: nicht oefter neu anmelden (401 kann auch fehlende Rechte heissen)
@@ -527,6 +558,9 @@ class Miniserver:
     async def command(self, uuid: str, cmd: str, pin: str | None = None) -> str | None:
         """Fuehrt einen Befehl aus. Mit pin: gesicherter Befehl (Visu-Passwort)."""
         if not (self.client and uuid and cmd):
+            return None
+        if not befehl_ok(uuid, cmd):
+            log.warning("Befehl abgewiesen (ungueltige UUID oder Zeichen): %r / %r", str(uuid)[:80], str(cmd)[:80])
             return None
         try:
             if pin is not None:

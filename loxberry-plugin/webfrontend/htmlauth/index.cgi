@@ -43,12 +43,29 @@ sub ctl_auskunft {
 my ($port) = grep { /^\d+$/ } ctl_auskunft('port');
 my $api    = defined $port ? "http://localhost:$port" : undef;
 
+# Schluessel, mit dem diese Seite (hinter der LoxBerry-Anmeldung) die
+# Einstellungen von LoxPanel lesen und schreiben darf: LoxPanel legt ihn beim
+# Start im Config-Ordner an (bin/zugang.py, plugin-token).
+sub plugin_token {
+    open(my $fh, '<', "REPLACELBPDATADIR/config/plugin-token") or return '';
+    my $t = <$fh> // '';
+    close $fh;
+    $t =~ s/\s+//g;
+    return $t =~ /^[0-9a-f]{32,}$/ ? $t : '';
+}
+sub lp_ua {
+    my ($timeout) = @_;
+    my $ua = LWP::UserAgent->new(timeout => $timeout);
+    $ua->default_header('X-LoxPanel-Plugin' => plugin_token());
+    return $ua;
+}
+
 # Antwortet unter $api LoxPanel? -> Einstellungen (Hash) oder undef. Erkannt an
 # /api/settings mit "miniserver" und "version" (api_settings in webvisu.py): Belegt
 # ein anderes Programm den Port, bekommt es keine Zugangsdaten.
 sub loxpanel_einstellungen {
     return undef unless $api;
-    my $r = LWP::UserAgent->new(timeout => 5)->get("$api/api/settings");
+    my $r = lp_ua(5)->get("$api/api/settings");
     return undef unless $r->is_success;
     my $j = eval { decode_json($r->decoded_content) };
     return (ref($j) eq 'HASH' && ref($j->{miniserver}) eq 'HASH' && ref($j->{version}) eq 'HASH') ? $j : undef;
@@ -120,7 +137,7 @@ sub apply_miniserver {
         my ($text, $art) = nicht_erreichbar();
         return "<div class='alert alert-$art'>Zugang nicht gesendet: $text</div>";
     }
-    my $ua = LWP::UserAgent->new(timeout => 25);
+    my $ua = lp_ua(25);
     my $r  = $ua->post("$api/api/settings/miniserver",
         'Content-Type' => 'application/json', Content => encode_json($data));
     my $j = eval { decode_json($r->decoded_content) };
@@ -172,6 +189,33 @@ elsif ($action eq 'fromlox') {
         $msg = "<div class='alert alert-danger'>In LoxBerry ist kein Miniserver konfiguriert (Hauptmen&uuml; &rarr; Miniserver).</div>";
     }
 }
+elsif ($action eq 'zugang' || $action eq 'zugang_reset') {
+    # Kennwort des Konfigurators festlegen oder zuruecksetzen (bin/routen/schutz.py).
+    # Diese Seite liegt hinter der LoxBerry-Anmeldung, darum darf sie das ohne
+    # das alte Kennwort.
+    if (!loxpanel_einstellungen()) {
+        my ($text, $art) = nicht_erreichbar();
+        $msg = "<div class='alert alert-$art'>Kennwort nicht gesendet: $text</div>";
+    } elsif ($action eq 'zugang_reset') {
+        my $r = lp_ua(10)->post("$api/api/zugang/zuruecksetzen", 'Content-Type' => 'application/json', Content => '{}');
+        $msg = $r->is_success
+            ? "<div class='alert alert-success'>Kennwort zur&uuml;ckgesetzt &ndash; der Konfigurator fragt beim n&auml;chsten &Ouml;ffnen nach einem neuen.</div>"
+            : "<div class='alert alert-danger'>Zur&uuml;cksetzen fehlgeschlagen.</div>";
+    } else {
+        my $pw  = scalar($cgi->param('kennwort'))  // '';
+        my $pw2 = scalar($cgi->param('kennwort2')) // '';
+        if ($pw ne $pw2) {
+            $msg = "<div class='alert alert-danger'>Die beiden Eingaben sind verschieden.</div>";
+        } else {
+            my $r = lp_ua(10)->post("$api/api/zugang/kennwort", 'Content-Type' => 'application/json',
+                                    Content => encode_json({kennwort => $pw}));
+            my $j = eval { decode_json($r->decoded_content) } || {};
+            $msg = ($r->is_success && $j->{ok})
+                ? "<div class='alert alert-success'>Kennwort f&uuml;r den Konfigurator gespeichert.</div>"
+                : "<div class='alert alert-danger'>Fehler: " . h(encode_utf8($j->{error} // 'unbekannt')) . "</div>";
+        }
+    }
+}
 elsif ($action =~ /^(start|stop|restart)$/) {
     my $act = $1;   # durch Regex begrenzt -> shell-sicher
     launch_bg("Aktion \"$act\"", $ctl, $act);
@@ -221,6 +265,7 @@ elsif ($action eq 'delete_backup') {
 # ---- Status vom Container holen ----
 my ($running, $conn, $mhost, $muser, $mport, $haspass) = (0, 0, '', '', 443, 0);
 my $j = loxpanel_einstellungen();
+my $zugang_gesetzt = $j && ref($j->{zugang}) eq 'HASH' && $j->{zugang}{eingerichtet} ? 1 : 0;
 if ($j) {
     $running = 1;
     $conn = $j->{connected} ? 1 : 0;
@@ -246,6 +291,9 @@ my $links = defined $port
     . "      <a class=\"lpbtn lpgreen\" href=\"http://$lbhost:$lbport/settings\" target=\"_blank\">Settings &ouml;ffnen</a>\n"
     . "      <a class=\"lpbtn lpgrey\" href=\"http://$lbhost:$lbport/hilfe\" target=\"_blank\">Anleitung</a>"
     : "<p style='color:#a94442;margin:0'>Port am LoxBerry unbekannt &ndash; $ctl antwortet nicht.</p>";
+my $zugang_text = !$running ? "LoxPanel l&auml;uft nicht."
+    : $zugang_gesetzt ? "Ein Kennwort ist festgelegt. Hier l&auml;sst es sich ohne das alte &auml;ndern oder zur&uuml;cksetzen."
+    : "<b style='color:#a94442'>Noch kein Kennwort festgelegt.</b> Bitte hier oder beim ersten &Ouml;ffnen des Konfigurators festlegen &ndash; bis dahin sind die Einstellungen gesperrt.";
 my $passph = $haspass ? "unver&auml;ndert lassen" : "Passwort eingeben";
 
 # ---- Verlauf der letzten Aktion (Tail) ----
@@ -369,6 +417,24 @@ print <<"HTML";
     <hr>
     <div class="lprow">
       $links
+    </div>
+  </div>
+</div>
+
+<div class="panel panel-default">
+  <div class="panel-heading">Kennwort f&uuml;r den Konfigurator</div>
+  <div class="panel-body">
+    <p style="color:#777;font-size:13px;margin:0 0 10px">$zugang_text</p>
+    <form method="post" id="zgform">
+      <input type="hidden" name="action" value="zugang">
+      <div class="lpfields">
+        <div class="lpf" style="flex:1"><label>Neues Kennwort</label><input type="password" class="form-control" name="kennwort" minlength="6" autocomplete="new-password"></div>
+        <div class="lpf" style="flex:1"><label>Wiederholen</label><input type="password" class="form-control" name="kennwort2" minlength="6" autocomplete="new-password"></div>
+      </div>
+    </form>
+    <div class="lprow" style="margin-top:10px">
+      <button class="lpbtn lpblue" type="submit" form="zgform">Kennwort speichern</button>
+      <form method="post" onsubmit="return confirm('Kennwort entfernen? Der Konfigurator fragt danach beim n&#228;chsten &#214;ffnen nach einem neuen.');"><input type="hidden" name="action" value="zugang_reset"><button class="lpbtn lpgrey" type="submit">Zur&uuml;cksetzen</button></form>
     </div>
   </div>
 </div>

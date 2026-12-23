@@ -7,13 +7,16 @@ Die Handler holen die App aus request.app["app"]; main() in webvisu.py traegt
 sie in die Routentabelle ein. Importiert webvisu nicht (App nur als Typangabe)."""
 from __future__ import annotations
 
+import ipaddress
 import os
+from urllib.parse import urlsplit
 from typing import TYPE_CHECKING
 
 from aiohttp import web
 
 from bausteine.intercom import _BELL_TS
 from konfig import _LOXLIB_NAME, _loxlib_names, LOXLIB_DIR
+from miniserver import icon_pfad_ok
 
 if TYPE_CHECKING:   # nur fuer die Typangabe, kein Import zur Laufzeit (webvisu importiert hierher)
     from webvisu import App
@@ -22,7 +25,7 @@ if TYPE_CHECKING:   # nur fuer die Typangabe, kein Import zur Laufzeit (webvisu 
 async def icon_handler(request: web.Request) -> web.Response:
     app: App = request.app["app"]
     p = request.query.get("p", "")
-    if not p or ".." in p or not (p.endswith(".svg") or p.endswith(".png")):
+    if not icon_pfad_ok(p):   # nur Icon-Pfade, keine Befehle an den Miniserver
         return web.Response(status=400, text="bad icon")
     res = await app.fetch_icon(p)
     if not res:
@@ -71,10 +74,26 @@ async def bellimg_handler(request: web.Request) -> web.Response:
                         headers={"Cache-Control": "max-age=86400"})
 
 
+def _cover_ziel_ok(u: str) -> bool:
+    """Cover kommen vom Audioserver oder aus dem Netz, nie vom Server selbst
+    (localhost) oder aus link-lokalen Bereichen (Metadaten-Dienste in Clouds)."""
+    try:
+        name = (urlsplit(u).hostname or "").lower()
+    except ValueError:
+        return False
+    if not name or name == "localhost" or name.endswith(".localhost"):
+        return False
+    try:
+        ip = ipaddress.ip_address(name)
+    except ValueError:
+        return True
+    return not (ip.is_loopback or ip.is_link_local or ip.is_unspecified or ip.is_multicast)
+
+
 async def cover_handler(request: web.Request) -> web.Response:
     app: App = request.app["app"]
     u = request.query.get("u", "")
-    if not (u.startswith("http://") or u.startswith("https://")):
+    if not (u.startswith("http://") or u.startswith("https://")) or not _cover_ziel_ok(u):
         return web.Response(status=400, text="bad cover")
     res = await app.fetch_cover(u)
     if not res:

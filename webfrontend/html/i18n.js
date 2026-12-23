@@ -521,8 +521,31 @@
       'Einstellungen herunterladen': 'Download settings',
       'Alle Einstellungen dieses Servers als ZIP-Datei: Miniserver-Zugang, Kamera, Kalender, Ansichten, Geräte und Design.':
         'All settings of this server as a ZIP file: Miniserver access, camera, calendar, views, devices and design.',
-      'Kennwörter (Miniserver, Kamera, Display-Treiber) sind nicht enthalten, weil der Download ohne Anmeldung möglich ist.':
-        'Passwords (Miniserver, camera, display driver) are not included because the download needs no login.',
+      'Kennwörter (Miniserver, Kamera, Display-Treiber) sind nicht enthalten, damit die Datei gefahrlos weitergegeben werden kann.':
+        'Passwords (Miniserver, camera, display driver) are not included, so the file can be passed on safely.',
+      // --- /config: Zugang (Kennwort des Konfigurators, config/zugang.js) ---
+      'Zugang': 'Access',
+      'Anmelden': 'Log in',
+      'Abmelden': 'Log out',
+      'Kennwort': 'Password',
+      'Kennwort für den Konfigurator festlegen': 'Set a password for the configurator',
+      'Kennwort wiederholen': 'Repeat password',
+      'Festlegen': 'Set',
+      'Kennwort ändern': 'Change password',
+      'Neues Kennwort': 'New password',
+      'Wiederholen': 'Repeat',
+      'Die beiden Eingaben sind verschieden.': 'The two entries differ.',
+      'Kennwort falsch.': 'Wrong password.',
+      'Kennwort geändert. Andere Browser müssen sich neu anmelden.': 'Password changed. Other browsers have to log in again.',
+      'Die Einstellungen sind ab jetzt durch ein Kennwort geschützt. Die Visu auf den Displays braucht keins.':
+        'From now on the settings are protected by a password. The visu on the displays needs none.',
+      'Die Einstellungen sind durch ein Kennwort geschützt. Die Visu auf den Displays, Loxone und die App brauchen keins.':
+        'The settings are protected by a password. The visu on the displays, Loxone and the app need none.',
+      'Kennwort vergessen? Auf der LoxBerry-Plugin-Seite zurücksetzen, bei der App am Tablet selbst /config öffnen, sonst die Datei zugang.json im Config-Ordner löschen.':
+        'Forgot the password? Reset it on the LoxBerry plugin page, with the app open /config on the tablet itself, otherwise delete the file zugang.json in the config folder.',
+      'Kennwort vergessen: auf der LoxBerry-Plugin-Seite zurücksetzen, bei der App am Tablet selbst /config öffnen, sonst die Datei zugang.json im Config-Ordner löschen. Danach fragt der Konfigurator nach einem neuen.':
+        'Forgot the password: reset it on the LoxBerry plugin page, with the app open /config on the tablet itself, otherwise delete the file zugang.json in the config folder. The configurator then asks for a new one.',
+      'Das Kennwort braucht mindestens 6 Zeichen.': 'The password needs at least 6 characters.',
       'Sicherung einspielen': 'Restore backup',
       'Eine ZIP-Datei aus „Einstellungen herunterladen" wählen, auch von einem anderen LoxPanel. Sie ersetzt die Einstellungen dieses Servers; was nicht in der Sicherung steckt, bleibt. Eingetragene Kennwörter bleiben, solange ihr Ziel gleich bleibt (Miniserver: Host und Benutzer, Kamera: Adresse und Benutzer, Display: Host und Treiber); fehlende nennt das Ergebnis.':
         'Choose a ZIP file from “Download settings”, also from another LoxPanel. It replaces the settings of this server; whatever is not in the backup stays. Passwords already entered stay as long as their target stays the same (Miniserver: host and user, camera: address and user, display: host and driver); missing ones are listed in the result.',

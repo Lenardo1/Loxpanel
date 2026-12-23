@@ -45,10 +45,15 @@ async def api_settings_intercom(request: web.Request) -> web.Response:
             continue
         cur = ic.get(uuid)
         cur = dict(cur) if isinstance(cur, dict) else ({"url": cur} if isinstance(cur, str) else {})
+        ziel_alt = (str(cur.get("url") or "").strip(), str(cur.get("user") or "").strip())
         cur["url"] = str(e.get("url", "")).strip()
         cur["user"] = str(e.get("user", "")).strip()
         if e.get("pass"):
             cur["pass"] = str(e["pass"])
+        elif (cur["url"], cur["user"]) != ziel_alt:
+            # Das Passwort gilt nur fuer die Kamera, fuer die es eingetragen
+            # wurde: mit neuer Adresse ginge es sonst an ein fremdes Geraet.
+            cur.pop("pass", None)
         if cur.get("url"):
             ic[uuid] = cur
         else:

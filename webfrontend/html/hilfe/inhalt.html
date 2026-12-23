@@ -131,7 +131,7 @@ $BIN/loxpanel-ctl.sh zustand    # Port, läuft, gestoppt seit, wer den Port bele
         <li>meldet sich beim LoxBerry-Plugin „BLE Presence“ als Scanner.</li>
       </ul>
       <p>Dafür am Tablet freigeben: Standort und Bluetooth (Scanner), „Über anderen Apps einblenden“ und die Bedienungshilfe (Wetter), „Systemeinstellungen ändern“ (Helligkeit). Eingestellt wird das Tablet im Konfigurator unter <a href="#begleit-tablets">Geräte → Begleit-Tablets</a>; Änderungen holt es sich innerhalb einer Minute.</p>
-      <div class="tipp warn"><p><b>Offene Schnittstellen:</b> Der Weckdienst der App (Port 2971) und <code>/api/begleiter</code> am Server haben keine Anmeldung. Beide sind nur aktiv, wenn man sie nutzt, und gehören in ein vertrautes Heimnetz.</p></div>
+      <div class="tipp warn"><p><b>Offene Schnittstellen:</b> Der Weckdienst der App (Port 2971) und die Meldung der Begleit-Tablets am Server (<code>/api/begleiter/melden</code>) haben keine Anmeldung. Beide sind nur aktiv, wenn man sie nutzt, und gehören in ein vertrautes Heimnetz.</p></div>
 
       <h3 id="install-docker">Docker</h3>
       <p>Gleiches Image wie beim Plugin, für amd64, arm64 und armv7. Neue Versionen und Änderungen stehen auf der <a href="https://github.com/Lenardo1/Loxpanel/releases/latest" target="_blank" rel="noopener">GitHub-Release-Seite</a>.</p>
@@ -579,9 +579,18 @@ volumes:
       <h3 id="einstellungen-backup">Sicherung und Diagnose</h3>
       <p class="ort">Einstellungen → <b>Sicherung</b></p>
       <dl>
-        <dt>Einstellungen herunterladen</dt><dd>Eine ZIP-Datei mit Miniserver-Zugang, Kamera, Kalender, Ansichten, Geräten und Design. Kennwörter sind nicht enthalten, weil der Download keine Anmeldung braucht.</dd>
+        <dt>Einstellungen herunterladen</dt><dd>Eine ZIP-Datei mit Miniserver-Zugang, Kamera, Kalender, Ansichten, Geräten und Design. Kennwörter sind nicht enthalten, damit die Datei gefahrlos weitergegeben werden kann.</dd>
         <dt>Sicherung einspielen</dt><dd>Eine solche ZIP-Datei, auch von einem anderen LoxPanel. Erst wird alles geprüft, dann geschrieben, ohne Neustart; der alte Stand bleibt als <code>.bak</code>. Eingetragene Kennwörter bleiben, solange ihr Ziel gleich ist. Fehlende nennt das Ergebnis.</dd>
         <dt>Diagnose herunterladen</dt><dd>Für die Fehlersuche: Version, Verbindungen, Geräte, Einstellungen und die letzten Log-Zeilen mit einer lesbaren Zusammenfassung. Kennwörter, Tokens und der Standort sind entfernt.</dd>
+      </dl>
+
+      <h3 id="einstellungen-zugang">Zugang</h3>
+      <p class="ort">Einstellungen → <b>Zugang</b></p>
+      <p>Der Konfigurator und alle Einstellungen sind durch ein Kennwort geschützt. Es wird beim ersten Öffnen festgelegt; bis dahin sind die Einstellungen gesperrt. Die Visu auf den Displays, die Schnittstellen für Loxone und die App brauchen kein Kennwort.</p>
+      <dl>
+        <dt>Kennwort ändern</dt><dd>Neues Kennwort zweimal eingeben. Andere Browser müssen sich danach neu anmelden.</dd>
+        <dt>Abmelden</dt><dd>Beendet die Anmeldung in diesem Browser. Sonst bleibt sie 30 Tage.</dd>
+        <dt>Kennwort vergessen</dt><dd>LoxBerry: auf der Plugin-Seite unter „Kennwort für den Konfigurator“ zurücksetzen oder neu festlegen. App: am Tablet selbst <code>http://localhost:8099/config</code> öffnen, dort geht es ohne Kennwort. Docker und Linux: die Datei <code>zugang.json</code> im Config-Ordner löschen.</dd>
       </dl>
       <h4 id="sicherung">Sicherung im LoxBerry-Plugin</h4>
       <p>Im Plugin-Widget unter „Panels sichern &amp; wiederherstellen“ legt „Backup jetzt erstellen“ ein Archiv unter <code>data/plugins/loxpanel/backups/</code> an. Plugin-Updates nehmen die Archive mit, ältere räumt das Plugin selbst weg. Ein Klick stellt einen Stand wieder her; der aktuelle wird vorher gesichert. Ein beschädigtes oder fremdes Archiv lehnt es ab, ohne etwas zu ändern.</p>
@@ -590,7 +599,8 @@ volumes:
     <!-- ================================================================ -->
     <section class="kap" id="schnittstellen">
       <h2><span class="nr">10</span>Schnittstellen für Loxone</h2>
-      <p>Diese Adressen lassen sich aus Loxone Config als virtueller HTTP-Ausgang aufrufen. Ohne <code>panel=</code> oder <code>device=</code> gelten sie für alle offenen Geräte.</p>
+      <p>Diese Adressen lassen sich aus Loxone Config als virtueller HTTP-Ausgang aufrufen. Ohne <code>panel=</code> oder <code>device=</code> gelten sie für alle offenen Geräte. Sie brauchen kein Kennwort, nehmen aber keine Aufrufe von fremden Webseiten an.</p>
+      <div class="tipp"><p><b>Kennwort und Host-Namen:</b> Der Konfigurator und alle Einstellungen sind durch ein Kennwort geschützt, das beim ersten Öffnen festgelegt wird (ändern unter Einstellungen → Zugang). Wer den Server über einen eigenen DNS-Namen aufruft, der nicht auf <code>.local</code>, <code>.lan</code>, <code>.home</code>, <code>.fritz.box</code> o. ä. endet, trägt ihn in die Umgebungsvariable <code>LOXPANEL_HOSTNAMEN</code> ein (mehrere durch Komma); IP-Adressen und Namen ohne Punkt gehen immer.</p></div>
       <div class="tab"><table>
         <thead><tr><th>Adresse</th><th>Wirkung</th></tr></thead>
         <tbody>
@@ -601,7 +611,7 @@ volumes:
           <tr><td><code>/api/display?on=1</code> / <code>on=0</code></td><td>Display ein- oder ausschalten</td></tr>
           <tr><td><code>/api/reload</code></td><td>Visu neu laden</td></tr>
           <tr><td><code>/api/health</code></td><td>Zustand des Servers, z. B. für eine Überwachung</td></tr>
-          <tr><td><code>/api/types?format=text</code></td><td>Bausteintypen der Anlage und wie sie unterstützt werden</td></tr>
+          <tr><td><code>/api/types?format=text</code></td><td>Bausteintypen der Anlage und wie sie unterstützt werden (mit Anmeldung im Konfigurator)</td></tr>
         </tbody>
       </table></div>
       <p>Beispiel: <code>http://192.168.1.10:8099/api/notify?text=Waschmaschine%20fertig&amp;panel=kueche</code></p>
