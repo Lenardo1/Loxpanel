@@ -7,13 +7,65 @@ Zustand (self ist die App). Importiert webvisu nicht."""
 from __future__ import annotations
 
 import asyncio
-from urllib.parse import quote
+import ipaddress
+from collections import OrderedDict
+from urllib.parse import quote, urljoin, urlsplit
 
 import aiohttp
 
 ICON_CACHE_MAX = 500     # Icons im Speicher (Loxone-SVGs, je wenige KB)
 
 COVER_TIMEOUT = 10       # s: Albumcover vom Audioserver/aus dem Netz (sonst haengt die Anfrage offen)
+
+COVER_MAX_BYTES = 5 * 1024 * 1024   # groesser ist kein Albumcover
+COVER_UMLEITUNGEN = 3                # Weiterleitungen, jede wird wie die Adresse selbst geprueft
+COVER_LINKS_MAX = 2000               # so viele zuletzt ausgegebene Cover-Adressen gelten
+
+# /cover holt nur Adressen, die der Server selbst als Cover in die Visu gegeben
+# hat (cover_link). Sonst waere /cover?u=<beliebig> ein offener Abrufdienst
+# im Heimnetz, und eine HTML-Antwort liefe unter der Adresse von LoxPanel.
+_cover_links: OrderedDict[str, None] = OrderedDict()
+
+
+def cover_link(url) -> str:
+    """Cover-Adresse (Audioserver, Netz) -> /cover?u=... fuer die Visu, "" ohne."""
+    url = str(url or "")
+    if not url:
+        return ""
+    _cover_links[url] = None
+    _cover_links.move_to_end(url)
+    while len(_cover_links) > COVER_LINKS_MAX:
+        _cover_links.popitem(last=False)
+    return "/cover?u=" + quote(url, safe="")
+
+
+def cover_bekannt(url: str) -> bool:
+    return url in _cover_links
+
+
+def cover_ziel_ok(u: str) -> bool:
+    """http(s), nie der Server selbst (localhost) und nichts Link-lokales
+    (Metadaten-Dienste in Clouds). Das Heimnetz bleibt: dort steht der Audioserver."""
+    try:
+        p = urlsplit(u)
+        name = (p.hostname or "").lower()
+    except ValueError:
+        return False
+    if p.scheme not in ("http", "https") or not name or name == "localhost" or name.endswith(".localhost"):
+        return False
+    try:
+        ip = ipaddress.ip_address(name)
+    except ValueError:
+        return True
+    return not (ip.is_loopback or ip.is_link_local or ip.is_unspecified or ip.is_multicast)
+
+
+def cover_typ_ok(ctype: str) -> bool:
+    """Nur Rasterbilder: SVG und alles andere (HTML!) liefe sonst unter der
+    Adresse von LoxPanel."""
+    t = (ctype or "").split(";")[0].strip().lower()
+    return t.startswith("image/") and "svg" not in t
+
 
 BELL_CACHE_MAX = 30      # Bilder verpasster Klingeln im Speicher (JPEG, je um 100 KB)
 
@@ -121,12 +173,26 @@ class Medien:
         return self.bell_cache[pfad]
 
     async def fetch_cover(self, url: str) -> tuple[bytes, str] | None:
+        """Cover holen: Weiterleitungen selbst folgen und jede Adresse pruefen,
+        nur Bilder bis COVER_MAX_BYTES."""
         if not self.icon_session:
             return None
         try:
-            async with self.icon_session.get(url, timeout=aiohttp.ClientTimeout(total=COVER_TIMEOUT)) as r:
-                if r.status != 200:
+            for _ in range(COVER_UMLEITUNGEN + 1):
+                if not cover_ziel_ok(url):
                     return None
-                return (await r.read(), r.headers.get("Content-Type", "image/jpeg"))
-        except (aiohttp.ClientError, asyncio.TimeoutError):
+                async with self.icon_session.get(url, allow_redirects=False,
+                                                 timeout=aiohttp.ClientTimeout(total=COVER_TIMEOUT)) as r:
+                    if r.status in (301, 302, 303, 307, 308) and r.headers.get("Location"):
+                        url = urljoin(url, r.headers["Location"])
+                        continue
+                    ctype = r.headers.get("Content-Type", "")
+                    if r.status != 200 or not cover_typ_ok(ctype):
+                        return None
+                    body = await r.content.read(COVER_MAX_BYTES + 1)
+                    if len(body) > COVER_MAX_BYTES:
+                        return None
+                    return body, ctype
+        except (aiohttp.ClientError, asyncio.TimeoutError, ValueError):
             return None
+        return None

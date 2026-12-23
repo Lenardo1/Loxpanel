@@ -18,7 +18,9 @@ import zugang  # noqa: E402
 from miniserver import befehl_ok, icon_pfad_ok  # noqa: E402
 from routen import schutz as S  # noqa: E402
 from routen.einstellungen import _grafana_eingabe  # noqa: E402
-from routen.medien import _cover_ziel_ok  # noqa: E402
+import medien  # noqa: E402
+from medien import cover_ziel_ok as _cover_ziel_ok  # noqa: E402
+from routen import medien as RM  # noqa: E402
 
 UUID = "0b734138-037d-034e-ffff403fb0c34b9e"
 
@@ -237,7 +239,8 @@ def test_icon_pfade():
     assert icon_pfad_ok("IconsFilled/lightbulb.svg")
     assert icon_pfad_ok("00000000-0000-0020-2000000000000000.svg")
     assert icon_pfad_ok("101f3ece-0005-7ffa-ffffaba260ecd863.png")
-    for p in ("jdev/sps/io/" + UUID + "/pulse?.svg", "jdev/sps/io/x/On.svg", "dev/fsget/x.png",
+    for p in ("jdev/cfg/version?x=.png",   # Beispiel aus der Meldung (/icon?p=jdev%2Fcfg%2Fversion%3Fx%3D.png)
+              "IconsFilled/x.svg?x=.png", "jdev/sps/io/" + UUID + "/pulse?.svg", "jdev/sps/io/x/On.svg", "dev/fsget/x.png",
               "a/../jdev/x.svg", "x.svg?y", "x%3F.svg", "/jdev/x.svg", "x.txt"):
         assert not icon_pfad_ok(p), p
 
@@ -248,3 +251,70 @@ def test_cover_ziele():
     for u in ("http://127.0.0.1:8099/api/settings", "http://localhost/x", "http://169.254.169.254/latest",
               "http://[::1]/x", "http://0.0.0.0/x"):
         assert not _cover_ziel_ok(u), u
+
+
+def test_cover_typen():
+    assert medien.cover_typ_ok("image/jpeg") and medien.cover_typ_ok("image/png; charset=x")
+    for t in ("text/html", "image/svg+xml", "application/octet-stream", "", "text/html; image/png"):
+        assert not medien.cover_typ_ok(t), t
+
+
+@pytest.fixture
+async def cover(aiohttp_client, aiohttp_server):
+    """Ein fremder Server mit Bild, HTML und Weiterleitung, davor /cover."""
+    async def bild(r):
+        return web.Response(body=b"\xff\xd8jpeg", content_type="image/jpeg")
+
+    async def html(r):
+        return web.Response(text="<script>alert(1)</script>", content_type="text/html")
+
+    async def weiter(r):
+        raise web.HTTPFound(r.query["zu"])
+
+    quelle = web.Application()
+    quelle.router.add_get("/bild.jpg", bild)
+    quelle.router.add_get("/seite", html)
+    quelle.router.add_get("/weiter", weiter)
+    q = await aiohttp_server(quelle, host="127.0.0.1")
+    # Die Quelle steht im Test auf 127.0.0.1; unter "lan-host" sieht der Server sie als Heimnetz
+    basis = f"http://lan-host:{q.port}"
+
+    class _App(medien.Medien):
+        icon_session = None
+
+    app_obj = _App()
+    resolver = type("R", (), {})
+
+    async def _resolve(self, host, port=0, family=0):
+        return [{"hostname": host, "host": "127.0.0.1", "port": port, "family": 2, "proto": 0, "flags": 0}]
+
+    async def _close(self):
+        pass
+    resolver.resolve, resolver.close = _resolve, _close
+    import aiohttp
+    app_obj.icon_session = aiohttp.ClientSession(connector=aiohttp.TCPConnector(resolver=resolver()))
+    a = web.Application()
+    a["app"] = app_obj
+    a.router.add_get("/cover", RM.cover_handler)
+    c = await aiohttp_client(a)
+    yield c, basis
+    await app_obj.icon_session.close()
+
+
+async def test_cover_nur_ausgegebene_bilder(cover):
+    from urllib.parse import quote
+    c, basis = cover
+    url = basis + "/bild.jpg"
+    assert (await c.get("/cover?u=" + quote(url, safe=""))).status == 400      # nie ausgegeben
+    link = medien.cover_link(url)
+    r = await c.get(link)
+    assert r.status == 200 and r.content_type == "image/jpeg"
+    assert r.headers["X-Content-Type-Options"] == "nosniff" and "sandbox" in r.headers["Content-Security-Policy"]
+    # HTML liefert /cover nicht aus, auch wenn die Adresse ausgegeben wurde
+    assert (await c.get(medien.cover_link(basis + "/seite"))).status == 404
+    # Weiterleitung auf den Server selbst wird nicht verfolgt
+    zu = quote("http://127.0.0.1:1/api/settings", safe="")
+    assert (await c.get(medien.cover_link(basis + "/weiter?zu=" + zu))).status == 404
+    # Weiterleitung auf ein Bild im Heimnetz schon
+    zu = quote(basis + "/bild.jpg", safe="")
+    assert (await c.get(medien.cover_link(basis + "/weiter?zu=" + zu))).status == 200

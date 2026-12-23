@@ -7,16 +7,20 @@ Die Handler holen die App aus request.app["app"]; main() in webvisu.py traegt
 sie in die Routentabelle ein. Importiert webvisu nicht (App nur als Typangabe)."""
 from __future__ import annotations
 
-import ipaddress
 import os
-from urllib.parse import urlsplit
 from typing import TYPE_CHECKING
 
 from aiohttp import web
 
 from bausteine.intercom import _BELL_TS
 from konfig import _LOXLIB_NAME, _loxlib_names, LOXLIB_DIR
+from medien import cover_bekannt, cover_ziel_ok
 from miniserver import icon_pfad_ok
+
+# Bilder (auch SVG) direkt aufgerufen: kein Skript, kein Erraten des Typs.
+# In <img> und CSS wirkt das nicht, dort laufen Skripte in SVG ohnehin nicht.
+BILD_KOPF = {"X-Content-Type-Options": "nosniff",
+             "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; sandbox"}
 
 if TYPE_CHECKING:   # nur fuer die Typangabe, kein Import zur Laufzeit (webvisu importiert hierher)
     from webvisu import App
@@ -32,7 +36,7 @@ async def icon_handler(request: web.Request) -> web.Response:
         return web.Response(status=404)
     body, ctype = res
     return web.Response(body=body, content_type=ctype.split(";")[0],
-                        headers={"Cache-Control": "max-age=86400"})
+                        headers={"Cache-Control": "max-age=86400", **BILD_KOPF})
 
 
 async def loxicons_handler(request: web.Request) -> web.Response:
@@ -55,7 +59,7 @@ async def loxlib_handler(request: web.Request) -> web.Response:
     except OSError:
         return web.Response(status=404)
     return web.Response(body=body, content_type="image/svg+xml",
-                        headers={"Cache-Control": "max-age=86400"})
+                        headers={"Cache-Control": "max-age=86400", **BILD_KOPF})
 
 
 async def bellimg_handler(request: web.Request) -> web.Response:
@@ -71,35 +75,20 @@ async def bellimg_handler(request: web.Request) -> web.Response:
         return web.Response(status=404)
     body, ctype = res
     return web.Response(body=body, content_type=ctype.split(";")[0],
-                        headers={"Cache-Control": "max-age=86400"})
-
-
-def _cover_ziel_ok(u: str) -> bool:
-    """Cover kommen vom Audioserver oder aus dem Netz, nie vom Server selbst
-    (localhost) oder aus link-lokalen Bereichen (Metadaten-Dienste in Clouds)."""
-    try:
-        name = (urlsplit(u).hostname or "").lower()
-    except ValueError:
-        return False
-    if not name or name == "localhost" or name.endswith(".localhost"):
-        return False
-    try:
-        ip = ipaddress.ip_address(name)
-    except ValueError:
-        return True
-    return not (ip.is_loopback or ip.is_link_local or ip.is_unspecified or ip.is_multicast)
+                        headers={"Cache-Control": "max-age=86400", **BILD_KOPF})
 
 
 async def cover_handler(request: web.Request) -> web.Response:
     app: App = request.app["app"]
     u = request.query.get("u", "")
-    if not (u.startswith("http://") or u.startswith("https://")) or not _cover_ziel_ok(u):
+    # Nur was der Server selbst als Cover ausgegeben hat (medien.cover_link)
+    if not cover_bekannt(u) or not cover_ziel_ok(u):
         return web.Response(status=400, text="bad cover")
     res = await app.fetch_cover(u)
     if not res:
         return web.Response(status=404)
     body, ctype = res
-    return web.Response(body=body, content_type=ctype.split(";")[0],
-                        headers={"Cache-Control": "max-age=60"})
+    return web.Response(body=body, content_type=ctype.split(";")[0].strip().lower(),
+                        headers={"Cache-Control": "max-age=60", **BILD_KOPF})
 
 

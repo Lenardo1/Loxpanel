@@ -10,7 +10,7 @@ import asyncio
 import logging
 import re
 import time
-from urllib.parse import quote, unquote, urlencode
+from urllib.parse import unquote, urlencode
 
 import aiohttp
 
@@ -18,6 +18,7 @@ from adapters import json_aus_text
 from audioserver import AudioBackend, make_backend
 from audioserver_events import AudioEventClient
 from konfig import _audiometa_sekunden
+from medien import cover_link
 
 log = logging.getLogger("loxpanel.webvisu")   # derselbe Logger wie der Server: die Methoden gehoeren zu App
 
@@ -38,7 +39,7 @@ class Audiodienst:
         key = f"{artist}\n{title}".lower()
         hit = self._cover_cache.get(key)
         if hit and hit[1] > time.time():
-            return ("/cover?u=" + quote(hit[0], safe="")) if hit[0] else None
+            return cover_link(hit[0]) or None
         if key not in self._cover_pending:
             self._cover_pending.add(key)
             self._spawn(self._lookup_cover(artist, title, key))
