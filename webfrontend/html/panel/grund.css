@@ -347,6 +347,12 @@
   .epane .enval{fill:var(--ink);font-size:16px;font-weight:600;text-anchor:middle;}
   .epane .enval.idle{fill:var(--muted);}
   .epane .enlab{fill:var(--muted);font-size:12px;text-anchor:middle;}
+  .epane .ensoc{fill:var(--ink);font-size:13px;font-weight:600;text-anchor:middle;}
+  .epane .edrill{cursor:pointer;} .epane .edrill:active .ering{opacity:.7;}
+  .epane .ehit{fill:transparent;stroke:none;}
+  .epane .etop{position:relative;align-items:center;}
+  .epane .eback{position:absolute;left:0;top:50%;transform:translateY(-50%);min-width:44px;min-height:36px;
+    border:0;background:none;color:var(--ink);font-size:28px;line-height:1;cursor:pointer;padding:0 8px;}
   .epane .edot{opacity:0;}
   .epane .edot.prod{fill:var(--accent);} .epane .edot.cons{fill:var(--glow);} .epane .edot.grid{fill:var(--crit);}
   /* Fluss-Punkte laufen dauerhaft (Bewegung = Flussrichtung, also Info, kein
