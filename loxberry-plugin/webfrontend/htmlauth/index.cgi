@@ -7,6 +7,7 @@
 #    dort wirklich LoxPanel antwortet
 #  - Buttons zur vollen Oberflaeche (/config, /settings) und Container-Steuerung
 #  - Port am LoxBerry einstellen (loxpanel-ctl.sh port, loxpanel_plugin.cfg)
+#  - Texte in der Sprache des LoxBerry: templates/lang/language_<sprache>.ini
 use strict;
 use warnings;
 use CGI;
@@ -23,6 +24,20 @@ my $ctl     = "REPLACELBPBINDIR/loxpanel-ctl.sh";
 my $log     = "REPLACELBPDATADIR/last_action.log";   # Verlauf der letzten Container-Aktion
 my $bdir    = "REPLACELBPDATADIR/backups";           # Konfig-Sicherungen (pre-/postroot.sh nehmen sie ueber Plugin-Updates mit)
 my $lbhost  = LoxBerry::System::get_localip() // "localhost";
+
+# Texte der Seite in der Sprache des LoxBerry (templates/lang/language_<sprache>.ini;
+# was dort fehlt, kommt aus language_en.ini). Erst nach CGI->new lesen: lblanguage
+# legt selbst ein CGI-Objekt an und laese sonst die POST-Daten weg. Die Werte
+# sind fertiges HTML; t() setzt fuer {1}, {2} ... die (schon maskierten)
+# Argumente ein, tjs() zusaetzlich fuer einen JavaScript-Text in '...'.
+my %L = LoxBerry::System::readlanguage(undef, "language.ini");
+sub t {
+    my ($k, @a) = @_;
+    my $s = $L{"LP.$k"} // $k;
+    $s =~ s/\{(\d)\}/defined $a[$1 - 1] ? $a[$1 - 1] : ''/ge;
+    return $s;
+}
+sub tjs { my $s = t(@_); $s =~ s/\\/\\\\/g; $s =~ s/'/\\'/g; return $s; }
 
 sub h { my $s = shift; $s = "" unless defined $s; $s =~ s/&/&amp;/g; $s =~ s/</&lt;/g; $s =~ s/>/&gt;/g; $s =~ s/"/&quot;/g; return $s; }
 
@@ -76,13 +91,10 @@ sub loxpanel_einstellungen {
 sub nicht_erreichbar {
     my %z = map { /^(\w+)=(.*)$/ ? ($1 => $2) : () } ctl_auskunft('zustand');
     my $p = h($z{port} // $port // '');
-    return ("Port&nbsp;$p am LoxBerry ist belegt (" . h($z{belegt}) . ") &ndash; LoxPanel kann so nicht starten. "
-          . "Unten unter &bdquo;Port am LoxBerry&ldquo; einen freien Port einstellen.", 'danger') if ($z{belegt} // '') ne '';
-    return ("LoxPanel ist gestoppt (&bdquo;Stoppen&ldquo; am " . h($z{gestoppt}) . ") &ndash; startet wieder mit "
-          . "&bdquo;Starten&ldquo; oder beim n&auml;chsten Neustart des LoxBerry.", 'warning') if ($z{gestoppt} // '') ne '';
-    return ("Container l&auml;uft, LoxPanel antwortet aber (noch) nicht auf Port&nbsp;$p &ndash; "
-          . "kurz nach dem Start normal, sonst &bdquo;Jetzt updaten / Neu starten&ldquo;.", 'warning') if ($z{laeuft} // '') eq '1';
-    return ("Container nicht erreichbar &ndash; l&auml;uft er? (unten &bdquo;Starten&ldquo;)", 'danger');
+    return (t('DOWN_PORT_BUSY', $p, h($z{belegt})), 'danger') if ($z{belegt} // '') ne '';
+    return (t('DOWN_STOPPED', h($z{gestoppt})), 'warning') if ($z{gestoppt} // '') ne '';
+    return (t('DOWN_NOT_ANSWERING', $p), 'warning') if ($z{laeuft} // '') eq '1';
+    return (t('DOWN_UNREACHABLE'), 'danger');
 }
 
 # Eine Steuer-Aktion nicht-blockierend im Hintergrund starten (Ausgabe -> $log,
@@ -92,8 +104,10 @@ sub nicht_erreichbar {
 sub launch_bg {
     my ($label, @args) = @_;
     my $q = join(' ', map { "'$_'" } @args);
-    my $sh = "{ date '+[%d.%m %H:%M:%S] $label gestartet'; $q; "
-           . "date '+[%d.%m %H:%M:%S] $label abgeschlossen'; } "
+    my ($los, $fertig) = (t('LOG_STARTED'), t('LOG_DONE'));
+    s/['%]//g for ($label, $los, $fertig);   # stehen in date '+...' (Sprachdatei)
+    my $sh = "{ date '+[%d.%m %H:%M:%S] $label $los'; $q; "
+           . "date '+[%d.%m %H:%M:%S] $label $fertig'; } "
            . "> '$log' 2>&1 < /dev/null &";
     system("/bin/bash", "-c", $sh);
 }
@@ -135,22 +149,22 @@ sub apply_miniserver {
     my ($data) = @_;
     unless (loxpanel_einstellungen()) {
         my ($text, $art) = nicht_erreichbar();
-        return "<div class='alert alert-$art'>Zugang nicht gesendet: $text</div>";
+        return "<div class='alert alert-$art'>" . t('MS_NOT_SENT') . " $text</div>";
     }
     my $ua = lp_ua(25);
     my $r  = $ua->post("$api/api/settings/miniserver",
         'Content-Type' => 'application/json', Content => encode_json($data));
     my $j = eval { decode_json($r->decoded_content) };
     if (ref($j) ne 'HASH') {
-        return "<div class='alert alert-danger'>Fehler: ung&uuml;ltige Antwort</div>" if $r->is_success;
-        return "<div class='alert alert-danger'>Container nicht erreichbar &ndash; l&auml;uft er? (unten &bdquo;Starten&ldquo;)</div>";
+        return "<div class='alert alert-danger'>" . t('ERROR') . " " . t('MS_BAD_ANSWER') . "</div>" if $r->is_success;
+        return "<div class='alert alert-danger'>" . t('DOWN_UNREACHABLE') . "</div>";
     }
-    return "<div class='alert alert-success'>Verbunden &ndash; " . ($j->{nControls} // 0) . " Controls geladen.</div>"
+    return "<div class='alert alert-success'>" . t('MS_CONNECTED', int($j->{nControls} // 0)) . "</div>"
         if $j->{ok};
-    my $text = h(encode_utf8($j->{error} // 'unbekannt'));
+    my $text = defined $j->{error} ? h(encode_utf8($j->{error})) : t('UNKNOWN');
     $text .= "<br><small>" . h(encode_utf8($j->{fehler})) . "</small>" if defined $j->{fehler} && $j->{fehler} ne '';
     return $j->{gespeichert} ? "<div class='alert alert-warning'>$text</div>"
-                             : "<div class='alert alert-danger'>Fehler: $text</div>";
+                             : "<div class='alert alert-danger'>" . t('ERROR') . " $text</div>";
 }
 
 # ---- POST verarbeiten (vor jeder Ausgabe) ----
@@ -180,7 +194,7 @@ elsif ($action eq 'fromlox') {
     for my $k (sort { $a <=> $b } keys %ms) { $m = $ms{$k}; last; }
     my $user = $m ? _lox_cred($m->{Admin_RAW}, $m->{Admin}) : '';
     if ($m && ($m->{IPAddress} // '') ne '' && $user eq '') {
-        $msg = "<div class='alert alert-danger'>In LoxBerry ist f&uuml;r den Miniserver kein Benutzer eingetragen (Hauptmen&uuml; &rarr; Miniserver).</div>";
+        $msg = "<div class='alert alert-danger'>" . t('MS_NO_USER') . "</div>";
     } elsif ($m && ($m->{IPAddress} // '') ne '') {
         $msg = apply_miniserver({
             host       => $m->{IPAddress},
@@ -190,7 +204,7 @@ elsif ($action eq 'fromlox') {
             verify_tls => JSON::false,
         });
     } else {
-        $msg = "<div class='alert alert-danger'>In LoxBerry ist kein Miniserver konfiguriert (Hauptmen&uuml; &rarr; Miniserver).</div>";
+        $msg = "<div class='alert alert-danger'>" . t('MS_NONE') . "</div>";
     }
 }
 elsif ($action eq 'zugang' || $action eq 'zugang_reset') {
@@ -199,71 +213,70 @@ elsif ($action eq 'zugang' || $action eq 'zugang_reset') {
     # das alte Kennwort.
     if (!loxpanel_einstellungen()) {
         my ($text, $art) = nicht_erreichbar();
-        $msg = "<div class='alert alert-$art'>Kennwort nicht gesendet: $text</div>";
+        $msg = "<div class='alert alert-$art'>" . t('PW_NOT_SENT') . " $text</div>";
     } elsif ($action eq 'zugang_reset') {
         my $r = lp_ua(10)->post("$api/api/zugang/zuruecksetzen", 'Content-Type' => 'application/json', Content => '{}');
         $msg = $r->is_success
-            ? "<div class='alert alert-success'>Kennwort zur&uuml;ckgesetzt &ndash; der Konfigurator fragt beim n&auml;chsten &Ouml;ffnen nach einem neuen.</div>"
-            : "<div class='alert alert-danger'>Zur&uuml;cksetzen fehlgeschlagen.</div>";
+            ? "<div class='alert alert-success'>" . t('PW_RESET_OK') . "</div>"
+            : "<div class='alert alert-danger'>" . t('PW_RESET_FAIL') . "</div>";
     } else {
         my $pw  = feld('kennwort');
         my $pw2 = feld('kennwort2');
         if ($pw ne $pw2) {
-            $msg = "<div class='alert alert-danger'>Die beiden Eingaben sind verschieden.</div>";
+            $msg = "<div class='alert alert-danger'>" . t('PW_DIFFER') . "</div>";
         } else {
             my $r = lp_ua(10)->post("$api/api/zugang/kennwort", 'Content-Type' => 'application/json',
                                     Content => encode_json({kennwort => $pw}));
             my $j = eval { decode_json($r->decoded_content) } || {};
             $msg = ($r->is_success && $j->{ok})
-                ? "<div class='alert alert-success'>Kennwort f&uuml;r den Konfigurator gespeichert.</div>"
-                : "<div class='alert alert-danger'>Fehler: " . h(encode_utf8($j->{error} // 'unbekannt')) . "</div>";
+                ? "<div class='alert alert-success'>" . t('PW_SAVED') . "</div>"
+                : "<div class='alert alert-danger'>" . t('ERROR') . " "
+                  . (defined $j->{error} ? h(encode_utf8($j->{error})) : t('UNKNOWN')) . "</div>";
         }
     }
 }
 elsif ($action =~ /^(start|stop|restart)$/) {
     my $act = $1;   # durch Regex begrenzt -> shell-sicher
-    launch_bg("Aktion \"$act\"", $ctl, $act);
-    $msg = "<div class='alert alert-info'>Aktion &bdquo;$act&ldquo; l&auml;uft &hellip; "
-         . "bei einem Update wird das Image geladen (kann 1&ndash;2&nbsp;Min dauern). "
-         . "Der Verlauf erscheint unten unter &bdquo;Letzte Aktion&ldquo; und aktualisiert sich automatisch.</div>";
+    launch_bg(t('LOG_ACTION', "\"$act\""), $ctl, $act);
+    $msg = "<div class='alert alert-info'>" . t('ACT_RUNNING', $act) . "</div>";
     $refresh = 1;
 }
 elsif ($action eq 'port') {
     my $neu = scalar($cgi->param('lbport')) // '';
     $neu =~ s/^\s+|\s+$//g;
     if ($neu =~ /^\d{1,5}$/) {       # nur Ziffern -> shell-sicher, den Bereich prueft loxpanel-ctl.sh
-        launch_bg("Port am LoxBerry ($neu)", $ctl, "port", $neu);
-        $msg = "<div class='alert alert-info'>Port wird umgestellt &hellip; ein laufendes LoxPanel startet dabei neu. Verlauf unten.</div>";
+        launch_bg(t('LOG_PORT', $neu), $ctl, "port", $neu);
+        $msg = "<div class='alert alert-info'>" . t('PORT_CHANGING') . "</div>";
         $refresh = 1;
     } else {
-        $msg = "<div class='alert alert-danger'>&bdquo;" . h($neu) . "&ldquo; ist kein Port &ndash; nur Ziffern (1&ndash;65535).</div>";
+        $msg = "<div class='alert alert-danger'>" . t('PORT_INVALID', h($neu)) . "</div>";
     }
 }
 elsif ($action eq 'hostnamen') {
     my $neu = scalar($cgi->param('hostnamen')) // '';
     $neu =~ s/^\s+|\s+$//g;
     if ($neu =~ /^[A-Za-z0-9.,; \-]*$/) {   # shell-sicher, den Rest prueft loxpanel-ctl.sh
-        launch_bg("Eigene Host-Namen", $ctl, "hostnamen", $neu);
-        $msg = "<div class='alert alert-info'>Host-Namen werden &uuml;bernommen &hellip; ein laufendes LoxPanel startet dabei neu. Verlauf unten.</div>";
+        launch_bg(t('LOG_HOSTNAMES'), $ctl, "hostnamen", $neu);
+        $msg = "<div class='alert alert-info'>" . t('HN_CHANGING') . "</div>";
         $refresh = 1;
     } else {
-        $msg = "<div class='alert alert-danger'>Host-Namen d&uuml;rfen nur Buchstaben, Ziffern, Punkt und Bindestrich enthalten, mehrere durch Komma.</div>";
+        $msg = "<div class='alert alert-danger'>" . t('HN_INVALID') . "</div>";
     }
 }
 elsif ($action eq 'backup') {
-    launch_bg("Backup", $ctl, "backup");
-    $msg = "<div class='alert alert-info'>Backup wird erstellt &hellip; Ergebnis unten unter &bdquo;Letzte Aktion&ldquo;.</div>";
+    launch_bg(t('LOG_BACKUP'), $ctl, "backup");
+    $msg = "<div class='alert alert-info'>" . t('BK_RUNNING') . "</div>";
     $refresh = 1;
 }
 elsif ($action eq 'restore') {
     my $file = scalar($cgi->param('file')) // '';
     $file =~ s{.*[\\/]}{};   # nur Basename, keine Pfad-Tricks
     if ($file =~ /^loxpanel-config-[\w.\-]+\.tar\.gz$/ && -f "$bdir/$file") {
-        launch_bg("Wiederherstellen ($file)", $ctl, "restore", $file);
-        $msg = "<div class='alert alert-info'>Wiederherstellung l&auml;uft &hellip; das Panel startet dabei neu. Verlauf unten.</div>";
+        launch_bg(t('LOG_RESTORE', $file), $ctl, "restore", $file);
+        $msg = "<div class='alert alert-info'>" . t('RS_RUNNING') . "</div>";
         $refresh = 1;
     } else {
-        $msg = "<div class='alert alert-danger'>Ung&uuml;ltiger oder unbekannter Backup-Name.</div>";
+        $msg = "<div class='alert alert-danger'>" . t('RS_INVALID') . "</div>";
     }
 }
 elsif ($action eq 'delete_backup') {
@@ -271,9 +284,9 @@ elsif ($action eq 'delete_backup') {
     $file =~ s{.*[\\/]}{};
     if ($file =~ /^loxpanel-config-[\w.\-]+\.tar\.gz$/ && -f "$bdir/$file") {
         unlink "$bdir/$file";
-        $msg = "<div class='alert alert-success'>Backup gel&ouml;scht: " . h($file) . "</div>";
+        $msg = "<div class='alert alert-success'>" . t('BK_DELETED', h($file)) . "</div>";
     } else {
-        $msg = "<div class='alert alert-danger'>Backup nicht gefunden.</div>";
+        $msg = "<div class='alert alert-danger'>" . t('BK_NOT_FOUND') . "</div>";
     }
 }
 
@@ -289,9 +302,9 @@ if ($j) {
     $mport = $m->{port} // 443; $haspass = $m->{hasPass} ? 1 : 0;
 }
 my $stat = $running
-    ? ($conn ? "<span style='color:#3c763d'>l&auml;uft &middot; Miniserver verbunden</span>"
-             : "<span style='color:#8a6d3b'>l&auml;uft &middot; noch kein Miniserver</span>")
-    : "<span style='color:#a94442'>Container l&auml;uft nicht</span>";
+    ? ($conn ? "<span style='color:#3c763d'>" . t('STATUS_CONNECTED') . "</span>"
+             : "<span style='color:#8a6d3b'>" . t('STATUS_NO_MS') . "</span>")
+    : "<span style='color:#a94442'>" . t('STATUS_DOWN') . "</span>";
 # Laeuft LoxPanel nicht, steht der Grund im Status-Feld (ausser eine Aktion
 # meldet gerade selbst etwas)
 if (!$running && $msg eq '') {
@@ -304,14 +317,12 @@ my $lbport = h($port // '');
 my ($hostnamen) = ctl_auskunft('hostnamen');
 my $hn = h($hostnamen // '');
 my $links = defined $port
-    ? "<a class=\"lpbtn lpgreen\" href=\"http://$lbhost:$lbport/config\" target=\"_blank\">Panels &amp; Kacheln &ouml;ffnen</a>\n"
-    . "      <a class=\"lpbtn lpgreen\" href=\"http://$lbhost:$lbport/settings\" target=\"_blank\">Settings &ouml;ffnen</a>\n"
-    . "      <a class=\"lpbtn lpgrey\" href=\"http://$lbhost:$lbport/hilfe\" target=\"_blank\">Anleitung</a>"
-    : "<p style='color:#a94442;margin:0'>Port am LoxBerry unbekannt &ndash; $ctl antwortet nicht.</p>";
-my $zugang_text = !$running ? "LoxPanel l&auml;uft nicht."
-    : $zugang_gesetzt ? "Ein Kennwort ist festgelegt. Hier l&auml;sst es sich ohne das alte &auml;ndern oder zur&uuml;cksetzen."
-    : "<b style='color:#a94442'>Noch kein Kennwort festgelegt.</b> Bitte hier oder beim ersten &Ouml;ffnen des Konfigurators festlegen &ndash; bis dahin sind die Einstellungen gesperrt.";
-my $passph = $haspass ? "unver&auml;ndert lassen" : "Passwort eingeben";
+    ? "<a class=\"lpbtn lpgreen\" href=\"http://$lbhost:$lbport/config\" target=\"_blank\">" . t('LINK_CONFIG') . "</a>\n"
+    . "      <a class=\"lpbtn lpgreen\" href=\"http://$lbhost:$lbport/settings\" target=\"_blank\">" . t('LINK_SETTINGS') . "</a>\n"
+    . "      <a class=\"lpbtn lpgrey\" href=\"http://$lbhost:$lbport/hilfe\" target=\"_blank\">" . t('LINK_GUIDE') . "</a>"
+    : "<p style='color:#a94442;margin:0'>" . t('PORT_UNKNOWN', h($ctl)) . "</p>";
+my $zugang_text = !$running ? t('PW_STATE_DOWN') : $zugang_gesetzt ? t('PW_STATE_SET') : t('PW_STATE_NONE');
+my $passph = $haspass ? t('PASS_KEEP') : t('PASS_ENTER');
 
 # ---- Verlauf der letzten Aktion (Tail) ----
 my ($logtail, $busy) = ("", 0);
@@ -320,7 +331,8 @@ if (open(my $lf, '<', $log)) {
     close $lf;
     # "busy", solange die Abschluss-Zeile noch fehlt -> Seite pollt dann weiter.
     my $last = @lines ? $lines[-1] : '';
-    $busy = ($last !~ /abgeschlossen/) ? 1 : 0;
+    my $fertig = quotemeta(t('LOG_DONE'));
+    $busy = ($last !~ /abgeschlossen|$fertig/) ? 1 : 0;
     @lines = splice(@lines, -25) if @lines > 25;
     $logtail = h(join('', @lines));
 }
@@ -333,13 +345,14 @@ my $refresh_html = $poll
 
 my $log_html = "";
 if ($logtail ne "") {
-    my $spin = $busy ? " &middot; l&auml;uft&hellip;" : "";
+    my $spin = $busy ? " &middot; " . t('RUNNING') : "";
+    my ($titel, $neu) = (t('LAST_ACTION'), t('REFRESH'));
     $log_html = <<"LOGH";
 <div class="panel panel-default">
-  <div class="panel-heading">Letzte Aktion$spin</div>
+  <div class="panel-heading">$titel$spin</div>
   <div class="panel-body">
     <pre style="max-height:260px;overflow:auto;background:#1e1e1e;color:#d4d4d4;padding:10px;border-radius:6px;font-size:12px;line-height:1.45;white-space:pre-wrap">$logtail</pre>
-    <a class="lpbtn lpgrey" href="#" onclick="location.replace(location.pathname);return false;">Aktualisieren</a>
+    <a class="lpbtn lpgrey" href="#" onclick="location.replace(location.pathname);return false;">$neu</a>
   </div>
 </div>
 LOGH
@@ -364,12 +377,12 @@ for my $b (@backups) {
         . "<td style='padding:5px 8px;color:#777;white-space:nowrap'>${kb}&nbsp;KB</td>"
         . "<td style='padding:5px 8px;white-space:nowrap'>"
           . "<form method='post' style='display:inline;margin:0' "
-          . "onsubmit=\"return confirm('Diesen Stand wiederherstellen? Die aktuellen Panels werden ersetzt (der jetzige Stand wird vorher automatisch gesichert). Das Panel startet neu.');\">"
+          . "onsubmit=\"return confirm('" . tjs('RS_CONFIRM') . "');\">"
           . "<input type='hidden' name='action' value='restore'>"
           . "<input type='hidden' name='file' value='$hb'>"
-          . "<button class='lpbtn lpblue' style='padding:5px 12px;font-size:13px' type='submit'>Wiederherstellen</button></form> "
+          . "<button class='lpbtn lpblue' style='padding:5px 12px;font-size:13px' type='submit'>" . t('RS_BUTTON') . "</button></form> "
           . "<form method='post' style='display:inline;margin:0' "
-          . "onsubmit=\"return confirm('Dieses Backup l&#246;schen?');\">"
+          . "onsubmit=\"return confirm('" . tjs('BK_DEL_CONFIRM') . "');\">"
           . "<input type='hidden' name='action' value='delete_backup'>"
           . "<input type='hidden' name='file' value='$hb'>"
           . "<button class='lpbtn lpgrey' style='padding:5px 10px;font-size:13px' type='submit'>&#215;</button></form>"
@@ -378,18 +391,25 @@ for my $b (@backups) {
 # Wie viele Sicherungen behalten werden, legt nur loxpanel-ctl.sh fest (KEEP).
 my ($keep) = ctl_auskunft('keep');
 $keep //= '';
-my $keep_html = $keep =~ /^\d+$/ ? " Behalten werden die letzten $keep." : "";
+my $keep_html = $keep =~ /^\d+$/ ? " " . t('BK_KEEP', $keep) : "";
 my $backups_html = $blist
     ? "<div style='overflow-x:auto'><table style='width:100%;border-collapse:collapse'>"
-      . "<tr style='text-align:left;color:#999;font-size:12px'><th style='padding:4px 8px'>Datei</th>"
-      . "<th style='padding:4px 8px'>Datum</th><th style='padding:4px 8px'>Gr&ouml;&szlig;e</th><th></th></tr>"
+      . "<tr style='text-align:left;color:#999;font-size:12px'><th style='padding:4px 8px'>" . t('BK_FILE') . "</th>"
+      . "<th style='padding:4px 8px'>" . t('BK_DATE') . "</th><th style='padding:4px 8px'>" . t('BK_SIZE') . "</th><th></th></tr>"
       . "$blist</table></div>"
-    : "<p style='color:#777;margin:6px 0 0'>Noch keine Sicherung vorhanden.</p>";
+    : "<p style='color:#777;margin:6px 0 0'>" . t('BK_NONE') . "</p>";
 
 # ---- Ausgabe im LoxBerry-Rahmen ----
 # Hilfe-Link im LoxBerry-Kopf: der Eintrag im LoxBerry-Plugin-Verzeichnis (wie bei
 # anderen Plugins). Die Anleitung mit Suche oeffnet der Knopf "Anleitung" unten.
 LoxBerry::Web::lbheader("LoxPanel V$version", "https://wiki.loxberry.de/plugins/loxpanel/start", "");
+
+# Texte fuer die Seite unten (im Heredoc als $T{...})
+my %T = map { $_ => t($_) } qw(STATUS MS_TITLE MS_HOST MS_USER MS_PASS MS_PORT MS_SCHEME MS_TLS MS_SAVE
+    MS_FROMLOX PW_TITLE PW_NEW PW_REPEAT PW_SAVE PW_RESET CT_TITLE CT_RESTART CT_START CT_STOP
+    CT_STOP_NOTE PORT_LABEL PORT_NOTE PORT_SAVE HN_LABEL HN_PLACEHOLDER HN_NOTE HN_SAVE BK_TITLE BK_CREATE);
+$T{PW_RESET_CONFIRM} = tjs('PW_RESET_CONFIRM');
+$T{BK_NOTE} = t('BK_NOTE', h($bdir));
 
 print <<"HTML";
 <style>
@@ -407,29 +427,29 @@ print <<"HTML";
   .lpfields .form-control{width:100%}
 </style>
 <div class="panel panel-default">
-  <div class="panel-heading"><b>Status:</b> $stat</div>
+  <div class="panel-heading"><b>$T{STATUS}</b> $stat</div>
   <div class="panel-body">$msg</div>
 </div>
 
 <div class="panel panel-default">
-  <div class="panel-heading">Miniserver-Zugang</div>
+  <div class="panel-heading">$T{MS_TITLE}</div>
   <div class="panel-body">
     <form method="post" id="msform">
       <input type="hidden" name="action" value="miniserver">
       <div class="lpfields">
-        <div class="lpf" style="flex:2"><label>Host / IP</label><input class="form-control" name="host" value="$hh" placeholder="192.168.1.50"></div>
-        <div class="lpf" style="flex:1.4"><label>Benutzer</label><input class="form-control" name="user" value="$hu" autocomplete="off"></div>
-        <div class="lpf" style="flex:1.4"><label>Passwort</label><input type="password" class="form-control" name="pass" placeholder="$passph"></div>
-        <div class="lpf" style="flex:.6;min-width:80px"><label>Port</label><input class="form-control" name="port" value="$hp"></div>
+        <div class="lpf" style="flex:2"><label>$T{MS_HOST}</label><input class="form-control" name="host" value="$hh" placeholder="192.168.1.50"></div>
+        <div class="lpf" style="flex:1.4"><label>$T{MS_USER}</label><input class="form-control" name="user" value="$hu" autocomplete="off"></div>
+        <div class="lpf" style="flex:1.4"><label>$T{MS_PASS}</label><input type="password" class="form-control" name="pass" placeholder="$passph"></div>
+        <div class="lpf" style="flex:.6;min-width:80px"><label>$T{MS_PORT}</label><input class="form-control" name="port" value="$hp"></div>
       </div>
-      <p style="color:#777;font-size:12px;margin:7px 0 8px">Schema automatisch: <b>Port&nbsp;443</b> = HTTPS (Gen2), <b>Port&nbsp;80</b> = HTTP (Gen1). „Zertifikat pr&uuml;fen" nur bei g&uuml;ltigem Zertifikat aktivieren.</p>
+      <p style="color:#777;font-size:12px;margin:7px 0 8px">$T{MS_SCHEME}</p>
       <div class="checkbox" style="margin:2px 0 12px"><label>
-        <input type="checkbox" name="tls"> Zertifikat pr&uuml;fen (Gen2 selbstsigniert: aus)
+        <input type="checkbox" name="tls"> $T{MS_TLS}
       </label></div>
     </form>
     <div class="lprow" style="margin-top:0">
-      <button class="lpbtn lpblue" type="submit" form="msform">Verbinden &amp; Speichern</button>
-      <form method="post"><input type="hidden" name="action" value="fromlox"><button class="lpbtn lpgrey" type="submit">Aus LoxBerry &uuml;bernehmen</button></form>
+      <button class="lpbtn lpblue" type="submit" form="msform">$T{MS_SAVE}</button>
+      <form method="post"><input type="hidden" name="action" value="fromlox"><button class="lpbtn lpgrey" type="submit">$T{MS_FROMLOX}</button></form>
     </div>
     <hr>
     <div class="lprow">
@@ -439,62 +459,62 @@ print <<"HTML";
 </div>
 
 <div class="panel panel-default">
-  <div class="panel-heading">Kennwort f&uuml;r den Konfigurator</div>
+  <div class="panel-heading">$T{PW_TITLE}</div>
   <div class="panel-body">
     <p style="color:#777;font-size:13px;margin:0 0 10px">$zugang_text</p>
     <form method="post" id="zgform">
       <input type="hidden" name="action" value="zugang">
       <div class="lpfields">
-        <div class="lpf" style="flex:1"><label>Neues Kennwort</label><input type="password" class="form-control" name="kennwort" minlength="6" autocomplete="new-password"></div>
-        <div class="lpf" style="flex:1"><label>Wiederholen</label><input type="password" class="form-control" name="kennwort2" minlength="6" autocomplete="new-password"></div>
+        <div class="lpf" style="flex:1"><label>$T{PW_NEW}</label><input type="password" class="form-control" name="kennwort" minlength="6" autocomplete="new-password"></div>
+        <div class="lpf" style="flex:1"><label>$T{PW_REPEAT}</label><input type="password" class="form-control" name="kennwort2" minlength="6" autocomplete="new-password"></div>
       </div>
     </form>
     <div class="lprow" style="margin-top:10px">
-      <button class="lpbtn lpblue" type="submit" form="zgform">Kennwort speichern</button>
-      <form method="post" onsubmit="return confirm('Kennwort entfernen? Der Konfigurator fragt danach beim n&#228;chsten &#214;ffnen nach einem neuen.');"><input type="hidden" name="action" value="zugang_reset"><button class="lpbtn lpgrey" type="submit">Zur&uuml;cksetzen</button></form>
+      <button class="lpbtn lpblue" type="submit" form="zgform">$T{PW_SAVE}</button>
+      <form method="post" onsubmit="return confirm('$T{PW_RESET_CONFIRM}');"><input type="hidden" name="action" value="zugang_reset"><button class="lpbtn lpgrey" type="submit">$T{PW_RESET}</button></form>
     </div>
   </div>
 </div>
 
 <div class="panel panel-default">
-  <div class="panel-heading">Container &amp; Updates</div>
+  <div class="panel-heading">$T{CT_TITLE}</div>
   <div class="panel-body">
     <div class="lprow">
-      <form method="post"><input type="hidden" name="action" value="restart"><button class="lpbtn lpgrey" type="submit">Jetzt updaten / Neu starten</button></form>
-      <form method="post"><input type="hidden" name="action" value="start"><button class="lpbtn lpgrey" type="submit">Starten</button></form>
-      <form method="post"><input type="hidden" name="action" value="stop"><button class="lpbtn lpgrey" type="submit">Stoppen</button></form>
+      <form method="post"><input type="hidden" name="action" value="restart"><button class="lpbtn lpgrey" type="submit">$T{CT_RESTART}</button></form>
+      <form method="post"><input type="hidden" name="action" value="start"><button class="lpbtn lpgrey" type="submit">$T{CT_START}</button></form>
+      <form method="post"><input type="hidden" name="action" value="stop"><button class="lpbtn lpgrey" type="submit">$T{CT_STOP}</button></form>
     </div>
-    <p style="color:#777;font-size:12px;margin:7px 0 0">&bdquo;Stoppen&ldquo; h&auml;lt LoxPanel bis &bdquo;Starten&ldquo; oder bis zum n&auml;chsten Neustart des LoxBerry an; die 5-Minuten-Pr&uuml;fung startet es so lange nicht.</p>
+    <p style="color:#777;font-size:12px;margin:7px 0 0">$T{CT_STOP_NOTE}</p>
     <hr>
     <form method="post" id="portform">
       <input type="hidden" name="action" value="port">
       <div class="lpfields">
-        <div class="lpf" style="flex:.6;min-width:110px"><label>Port am LoxBerry</label><input class="form-control" name="lbport" value="$lbport" inputmode="numeric"></div>
+        <div class="lpf" style="flex:.6;min-width:110px"><label>$T{PORT_LABEL}</label><input class="form-control" name="lbport" value="$lbport" inputmode="numeric"></div>
       </div>
     </form>
-    <p style="color:#777;font-size:12px;margin:7px 0 8px">Unter diesem Port erreichen Oberfl&auml;che, Panels und die App LoxPanel. Belegt ihn ein anderes Plugin, hier einen freien eintragen; ein laufendes LoxPanel startet damit neu. Der Port bleibt bei Updates erhalten, Panels und App brauchen danach die neue Adresse.</p>
+    <p style="color:#777;font-size:12px;margin:7px 0 8px">$T{PORT_NOTE}</p>
     <div class="lprow" style="margin-top:0">
-      <button class="lpbtn lpgrey" type="submit" form="portform">Port &uuml;bernehmen</button>
+      <button class="lpbtn lpgrey" type="submit" form="portform">$T{PORT_SAVE}</button>
     </div>
     <hr>
     <form method="post" id="hnform">
       <input type="hidden" name="action" value="hostnamen">
       <div class="lpfields">
-        <div class="lpf" style="flex:1"><label>Eigene Host-Namen</label><input class="form-control" name="hostnamen" value="$hn" placeholder="z. B. lox.meinedomain.de"></div>
+        <div class="lpf" style="flex:1"><label>$T{HN_LABEL}</label><input class="form-control" name="hostnamen" value="$hn" placeholder="$T{HN_PLACEHOLDER}"></div>
       </div>
     </form>
-    <p style="color:#777;font-size:12px;margin:7px 0 8px">Nur n&ouml;tig, wenn Panels oder Browser LoxPanel &uuml;ber einen eigenen DNS-Namen &ouml;ffnen, der nicht auf <code>.local</code>, <code>.lan</code>, <code>.home</code>, <code>.fritz.box</code> o.&nbsp;&auml;. endet (mehrere durch Komma). IP-Adressen und Namen ohne Punkt gehen immer. Andere Namen weist LoxPanel ab, zum Schutz vor Webseiten, die ihren Namen auf die Adresse im Heimnetz umbiegen.</p>
+    <p style="color:#777;font-size:12px;margin:7px 0 8px">$T{HN_NOTE}</p>
     <div class="lprow" style="margin-top:0">
-      <button class="lpbtn lpgrey" type="submit" form="hnform">Host-Namen &uuml;bernehmen</button>
+      <button class="lpbtn lpgrey" type="submit" form="hnform">$T{HN_SAVE}</button>
     </div>
   </div>
 </div>
 
 <div class="panel panel-default">
-  <div class="panel-heading">Panels sichern &amp; wiederherstellen</div>
+  <div class="panel-heading">$T{BK_TITLE}</div>
   <div class="panel-body">
-    <p style="color:#777;margin-top:0">Sichert die komplette Konfiguration (Panels, Kacheln, Theme &amp; Miniserver-Zugang) als Archiv unter <code>$bdir</code>. Plugin-Updates nehmen diese Sicherungen mit; gelingt das nicht, meldet LoxBerry es beim Update.$keep_html</p>
-    <form method="post" style="margin-bottom:12px"><input type="hidden" name="action" value="backup"><button class="lpbtn lpgreen" type="submit">Backup jetzt erstellen</button></form>
+    <p style="color:#777;margin-top:0">$T{BK_NOTE}$keep_html</p>
+    <form method="post" style="margin-bottom:12px"><input type="hidden" name="action" value="backup"><button class="lpbtn lpgreen" type="submit">$T{BK_CREATE}</button></form>
     $backups_html
   </div>
 </div>
