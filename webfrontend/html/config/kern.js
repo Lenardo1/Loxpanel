@@ -15,7 +15,7 @@ let letzteAnsicht=null;
 // der Server keine Struktur hat, sonst null; dazu der Zugang aus der Config und
 // der Fehler des letzten eigenen Verbindungsversuchs.
 let EINR=null, EINR_MS={}, EINR_VERSUCH='', EINR_TIMER=null;
-const EINR_SUBS=['miniserver','backup'];       // ohne Struktur offene Settings-Reiter
+const EINR_SUBS=['miniserver','backup','zugang'];       // ohne Struktur offene Settings-Reiter
 const EINR_TAKT_MS=3000;                       // so oft fragt der Konfigurator nach
 const EINR_KEY='lp_einrichtung_verbunden';     // naechster Schritt nach dem Neuladen
 function svg(inner){return '<svg viewBox="0 0 24 24">'+inner+'</svg>';}
@@ -69,16 +69,19 @@ const PCONF_TABS=[
   {k:'raster',label:'Raster'},{k:'aussehen',label:'Aussehen'},{k:'verhalten',label:'Verhalten'}];
 const VG_TABS=[{k:'appearance',label:'Darstellung'},{k:'catcolors',label:'Kategorie-Farben'},{k:'verhalten',label:'Verhalten'}];
 const SET_TABS=[
-  {k:'miniserver',label:'Miniserver'},{k:'intercom',label:'Kamera / Türstation'},
-  {k:'sip',label:'SIP'},{k:'audio',label:'Audio'},
-  {k:'calendar',label:'Kalender & Wetter'},{k:'grafana',label:'Grafana'},{k:'backup',label:'Sicherung'}];
+  {k:'miniserver',label:'Miniserver'},{k:'intercom',label:'Kameras / Türstation'},
+  {k:'sip',label:'SIP'},{k:'audio',label:'Audio'},{k:'calendar',label:'Kalender & Wetter'},
+  {k:'loxberry',label:'LoxBerry-Plugins'},{k:'backup',label:'Sicherung'},{k:'zugang',label:'Zugang'}];
+// Grafana war frueher ein eigener Reiter und ist heute Teil von "LoxBerry-Plugins":
+// alte Sprungziele (settings:grafana in Anleitung und Lesezeichen) landen dort.
+const SET_ALIAS={grafana:'loxberry'};
 
 async function load(){
   const r = await fetch('/api/meta'); META = await r.json();
   PANELS = JSON.parse(JSON.stringify(META.panels||{}));
   GESPEICHERT = JSON.parse(JSON.stringify(META.panels||{}));
   if(!PANELS.default) PANELS.default = {title:'LoxPanel', tabs:defaultTabs(), rooms:[], cats:[], ui:{}, states:{}};
-  PANELS.__global__ = {title:'Vorgaben (alle Ansichten)', ui: JSON.parse(JSON.stringify((META.theme||{}).ui||{})),
+  PANELS.__global__ = {title:T('Vorgaben (alle Ansichten)'), ui: JSON.parse(JSON.stringify((META.theme||{}).ui||{})),
                        catColors: JSON.parse(JSON.stringify((META.theme||{}).categories||{})), __global:true};
   cur = PANELS.default ? 'default' : Object.keys(PANELS)[0];
   renderList(); setRubric('overview'); verbundenZeigen(); leisteZeigen();
@@ -171,7 +174,7 @@ function subTabs(){
   return rubric==='vorgaben' ? VG_TABS : PCONF_TABS;
 }
 function subAktiv(){ return rubric==='settings' ? subSet : (rubric==='vorgaben' ? subVg : subPconf); }
-function subMerken(r,k){ if(r==='settings') subSet=k; else if(r==='vorgaben') subVg=k; else subPconf=k; }
+function subMerken(r,k){ if(r==='settings') subSet=SET_ALIAS[k]||k; else if(r==='vorgaben') subVg=k; else subPconf=k; }
 function renderSubtabs(){
   const tabs=subTabs(), active=subAktiv();
   const bar=$('#subtabs');
@@ -186,6 +189,8 @@ function renderSubtabs(){
   if(window.I18N) I18N.autoChrome('.stab');
 }
 function showSub(k){
+  if(rubric==='settings' && SET_ALIAS[k]){ const alt=k; k=SET_ALIAS[k];
+    setTimeout(()=>{ const z=$('#sp_'+alt); if(z) z.scrollIntoView({block:'start'}); },0); }
   hilfeLink(k);
   const host = (rubric==='settings')?$('#setHost'):$('#pconfHost');
   if(!host) return;
@@ -195,5 +200,6 @@ function showSub(k){
   panes.forEach(p=>{ const on=p.dataset.sub===k; p.classList.toggle('active',on); if(on)found=true; });
   if(!found&&panes.length){ panes[0].classList.add('active'); }
   if(rubric==='settings'&&k==='sip') loadSip();
+  if(rubric==='settings'&&(k==='audio'||k==='intercom')) quellenErkennen(k,true);
   if(rubric==='pconf'&&k==='seiten') seReiterZeichnen();   // Auswahl unter Inhalt inzwischen geaendert
 }

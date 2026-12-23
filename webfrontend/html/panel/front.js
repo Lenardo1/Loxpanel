@@ -447,9 +447,11 @@ function eColorCls(n){ const k=n.kind||(n.flow==='out'?'load':(n.flow==='in'?'pr
 // Animationsrichtung nach ECHTEM Fluss (flow), entkoppelt von der Farbe:
 // in = zur Mitte, out = nach aussen (in den Knoten, z.B. Einspeisung).
 function eDirCls(n){ return n.flow==='in'?' fin':(n.flow==='out'?' fout':''); }
-function nodeLabel(n){ return (n.name||'')+(n.soc!=null?' · '+Math.round(n.soc)+' %':''); }
+function nodeLabel(n){ return n.name||''; }
+// Ladestand eines Speichers (0..100) als eigene Zeile unter der Leistung, wie in der Loxone-App
+function socText(n){ return n.soc!=null ? Math.round(n.soc)+' %' : ''; }
 // Nur Werte, die der Server kennt: unbekannter Verbrauch (null) fehlt, statt "0 W".
-function efooter(tt){ const t=[];
+function efooter(tt){ const t=[]; if(tt.sub) return '';
   if(tt.prod!=null) t.push('Erzeugung <b>'+esc(fmtPower(tt.prod))+'</b>');
   if(tt.cons!=null) t.push('Verbrauch <b>'+esc(fmtPower(tt.cons))+'</b>');
   return t.join(' · '); }
@@ -460,7 +462,7 @@ function ehubMarkup(C,tt){
   return '<g class="ehaus"><circle class="ehub" cx="'+C+'" cy="'+C+'" r="50"/>'+
     '<g class="eic haus" transform="translate('+(C-12)+','+(C-38)+')">'+EICONS.haus+'</g>'+
     '<text class="ehv" data-hv="1" x="'+C+'" y="'+(C+9)+'">'+esc(fmtPower(tt.cons))+'</text>'+
-    '<text class="ehl" x="'+C+'" y="'+(C+27)+'">Haus</text></g>';
+    '<text class="ehl" x="'+C+'" y="'+(C+27)+'">'+esc(tt.hubLabel||'Haus')+'</text></g>';
 }
 // Baut das Radial als HTML-String (fuer Pane UND Detailansicht). Knoten tragen
 // data-Attribute, damit updateEnergyPane() nur Werte/Farben aendert und die
@@ -476,23 +478,29 @@ function energyInner(d){
     spokes.push('<line class="spoke" x1="'+C+'" y1="'+C+'" x2="'+tx+'" y2="'+ty+'"/>');
     const dx=((nx-C)*0.72).toFixed(1), dy=((ny-C)*0.72).toFixed(1);
     for(let k=0;k<2;k++) dots.push('<circle data-nd="'+i+'-'+k+'" class="edot '+col+dir+'" cx="'+C+'" cy="'+C+'" r="4.5" style="--dx:'+dx+'px;--dy:'+dy+'px;animation-delay:'+(k*1.3)+'s'+(n.flow?'':';display:none')+'"/>');
-    ng.push('<g transform="translate('+tx+','+ty+')"><circle class="ering '+col+'" data-ri="'+i+'" r="'+rn+'"/>'+eIconMarkup(n,col,i)+'</g>');
+    const drill=(n.kids&&n.kids.length&&n.id) ? ' class="edrill" data-ek="'+esc(n.id)+'"' : '';   // Gruppe: Antippen zeigt ihre Kinder
+    ng.push('<g transform="translate('+tx+','+ty+')"'+drill+'><circle class="ering '+col+'" data-ri="'+i+'" r="'+rn+'"/>'+eIconMarkup(n,col,i)+
+      (drill?'<circle class="ehit" r="'+rn+'"/>':'')+'</g>');
     const above=ny<C-4, nm=esc(nodeLabel(n));
     const val=esc(n.flow?fmtPower(n.w):'0 W'), vcls='enval'+(col==='idle'?' idle':'');
+    const soc=socText(n), sc=soc ? (yy=>'<text class="ensoc" data-vs="'+i+'" x="'+tx+'" y="'+yy.toFixed(1)+'">'+esc(soc)+'</text>') : null;
+    // Mit Ladestand: Name, Leistung, Ladestand untereinander (Ladestand unter der Leistung)
     txts.push(above
-      ? '<text class="'+vcls+'" data-vv="'+i+'" x="'+tx+'" y="'+(ny-74).toFixed(1)+'">'+val+'</text><text class="enlab" data-vl="'+i+'" x="'+tx+'" y="'+(ny-56).toFixed(1)+'">'+nm+'</text>'
-      : '<text class="enlab" data-vl="'+i+'" x="'+tx+'" y="'+(ny+56).toFixed(1)+'">'+nm+'</text><text class="'+vcls+'" data-vv="'+i+'" x="'+tx+'" y="'+(ny+76).toFixed(1)+'">'+val+'</text>');
+      ? (sc ? '<text class="enlab" data-vl="'+i+'" x="'+tx+'" y="'+(ny-92).toFixed(1)+'">'+nm+'</text><text class="'+vcls+'" data-vv="'+i+'" x="'+tx+'" y="'+(ny-74).toFixed(1)+'">'+val+'</text>'+sc(ny-57)
+            : '<text class="'+vcls+'" data-vv="'+i+'" x="'+tx+'" y="'+(ny-74).toFixed(1)+'">'+val+'</text><text class="enlab" data-vl="'+i+'" x="'+tx+'" y="'+(ny-56).toFixed(1)+'">'+nm+'</text>')
+      : '<text class="enlab" data-vl="'+i+'" x="'+tx+'" y="'+(ny+56).toFixed(1)+'">'+nm+'</text><text class="'+vcls+'" data-vv="'+i+'" x="'+tx+'" y="'+(ny+76).toFixed(1)+'">'+val+'</text>'+(sc?sc(ny+94):''));
   });
   // "dicht": ab sieben Knoten stehen die Ringe so eng (rn 34 statt 40), dass
   // die Beschriftungen der Seitenknoten schon jetzt in die Nachbarringe laufen.
   // Wer die Schrift vergroessert (Screensaver), muss diesen Fall aussparen.
-  return '<div class="epane'+(N>6?' dicht':'')+'"><div class="etop"><span class="ettl">'+esc(d.name||'Energiefluss')+'</span></div>'+
+  return '<div class="epane'+(N>6?' dicht':'')+'"><div class="etop">'+(d.sub?'<button type="button" class="eback" data-eback aria-label="Zurück">‹</button>':'')+'<span class="ettl">'+esc(d.name||'Energiefluss')+'</span></div>'+
     '<div class="ewrap"><svg viewBox="0 0 480 480" preserveAspectRatio="xMidYMid meet">'+
     spokes.join('')+dots.join('')+ehubMarkup(C,d.totals)+ng.join('')+txts.join('')+
     '</svg></div><div class="ebot">'+efooter(d.totals||{})+'</div></div>';
 }
 // Struktur-Signatur: nur bei Aenderung (Knotensatz/Icons) neu zeichnen.
-function energySig(d){ return ((d.nodes||[]).map(n=>(n.name||'')+'§'+(n.icon||'')+'§'+(n.iconUrl||'')).join('¦'))+'#'+((d.nodes||[]).length)+
+function energySig(d){ return ((d.nodes||[]).map(n=>(n.name||'')+'§'+(n.icon||'')+'§'+(n.iconUrl||'')+'§'+(n.soc!=null?'s':'')+'§'+(n.kids&&n.kids.length?n.id:'')).join('¦'))+'#'+((d.nodes||[]).length)+
+  '#'+(d.sub?'g:'+(d.name||''):'')+
   '#'+(d.totals && d.totals.cons!=null ? 'h' : '-'); }   // Haus in der Mitte ja/nein
 function updateEnergyPane(elc,d){
   (d.nodes||[]).slice(0,9).forEach((n,i)=>{
@@ -501,18 +509,45 @@ function updateEnergyPane(elc,d){
     const ic=elc.querySelector('[data-ic="'+i+'"]'); if(ic){ const base=ic.classList.contains('emask')?'emask':'eic'; const w=base+' '+col; if(ic.getAttribute('class')!==w) ic.setAttribute('class',w); }
     const vv=elc.querySelector('[data-vv="'+i+'"]'); if(vv){ const t=n.flow?fmtPower(n.w):'0 W'; if(vv.textContent!==t) vv.textContent=t; const w='enval'+(col==='idle'?' idle':''); if(vv.getAttribute('class')!==w) vv.setAttribute('class',w); }
     const vl=elc.querySelector('[data-vl="'+i+'"]'); if(vl){ const t=nodeLabel(n); if(vl.textContent!==t) vl.textContent=t; }
+    const vs=elc.querySelector('[data-vs="'+i+'"]'); if(vs){ const t=socText(n); if(vs.textContent!==t) vs.textContent=t; }
     for(let k=0;k<2;k++){ const dot=elc.querySelector('.edot[data-nd="'+i+'-'+k+'"]'); if(dot){ const w='edot '+col+dir; if(dot.getAttribute('class')!==w) dot.setAttribute('class',w); const disp=n.flow?'':'none'; if(dot.style.display!==disp) dot.style.display=disp; } }
   });
   const bot=elc.querySelector('.ebot'); if(bot){ const h=efooter(d.totals||{}); if(bot.innerHTML!==h) bot.innerHTML=h; }
   const hv=elc.querySelector('[data-hv]'); if(hv && d.totals && d.totals.cons!=null){ const t=fmtPower(d.totals.cons); if(hv.textContent!==t) hv.textContent=t; }
 }
 // Zeichnet in elc: nur bei Strukturaenderung Neuaufbau, sonst in-place -> Punkte laufen weiter.
+// Drill-down wie in der Loxone-App: Antippen einer Gruppe zeigt ihre Kinder
+// (kids vom Server, dieselbe Form wie die Knoten), "‹" geht eine Ebene zurueck.
+// Der Pfad der geoeffneten Knoten-IDs haengt am Container (Pane, Detailansicht
+// und Screensaver navigieren unabhaengig). Verschwindet eine Gruppe aus den
+// Daten, faellt die Ansicht auf die letzte noch vorhandene Ebene zurueck.
+function eAnsicht(elc,d){
+  const pfad=elc._epath||[]; let nodes=d.nodes||[], hub=null; const titel=[];
+  for(const id of pfad){ const n=nodes.find(x=>x.id===id && x.kids && x.kids.length); if(!n) break;
+    titel.push(n.name||''); nodes=n.kids; hub=n; }
+  if(titel.length<pfad.length) elc._epath=pfad.slice(0,titel.length);
+  if(!hub) return d;
+  return {name:titel.join(' › '), nodes:nodes, sub:true,
+          totals:{prod:null, cons:hub.w, hubLabel:hub.name||'', sub:true}};
+}
+function eKlick(elc){ if(elc._eklick) return; elc._eklick=true;
+  elc.addEventListener('click',ev=>{
+    const t=ev.target; if(!t || !t.closest) return;
+    const back=t.closest('[data-eback]'), g=back?null:t.closest('[data-ek]');
+    if(!back && !g) return;
+    ev.stopPropagation(); ev.preventDefault();
+    const p=(elc._epath||[]).slice();
+    if(back) p.pop(); else p.push(g.getAttribute('data-ek'));
+    elc._epath=p; paintEnergy(elc, elc._edata);
+  });
+}
 function paintEnergy(elc,d){
-  d=d||{};
-  const sig=energySig(d);
-  if(elc._esig===sig && elc.querySelector('.ewrap svg')){ updateEnergyPane(elc,d); return; }
+  d=d||{}; elc._edata=d; eKlick(elc);
+  const v=eAnsicht(elc,d);
+  const sig=energySig(v);
+  if(elc._esig===sig && elc.querySelector('.ewrap svg')){ updateEnergyPane(elc,v); return; }
   elc._esig=sig;
-  elc.innerHTML=energyInner(d);
+  elc.innerHTML=energyInner(v);
 }
 function renderEnergyPane(elc){ if(!elc) return;
   // Energiefluss in denselben gerahmten .fp-page-Block wie Wetter/Kalender (eine Seite).

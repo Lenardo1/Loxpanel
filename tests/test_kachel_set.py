@@ -98,3 +98,107 @@ def test_ohne_vorgaben_gelten_die_groessen_des_sets():
     for var, key in (("--ico-size", "iconSize"), ("--name-size", "nameSize"), ("--sub-size", "subSize")):
         if key in soll:
             assert v[var] == f"{soll[key]}px"
+
+
+# ---- Aufbau, Leiste, Ecken und Rahmen unabhaengig vom Farbschema ----------
+
+ARTEN = [a for a in theme_colors.KACHEL_AUFBAUTEN]
+LEISTEN_ALLE = [l for l in theme_colors.KACHEL_LEISTEN]
+
+
+@pytest.mark.parametrize("name", sorted(KACHEL_SETS))
+def test_eigene_art_des_sets_aendert_nichts(name):
+    e = KACHEL_SETS[name]
+    assert theme_colors.kachel_set(name) == theme_colors.kachel_set(name, aufbau=e["aufbau"], leiste=e["leiste"])
+
+
+def _HEX_OK(h):
+    return isinstance(h, str) and h.startswith("#")
+
+
+def _attr(a):
+    return "" if a in ("neu", "classic") else a
+
+
+@pytest.mark.parametrize("name", sorted(KACHEL_SETS) + ["touch-dunkel"])
+@pytest.mark.parametrize("aufbau", ARTEN)
+@pytest.mark.parametrize("leiste", LEISTEN_ALLE)
+def test_jede_art_mit_jedem_set_lesbar(name, aufbau, leiste):
+    aktiv = "dunkel" if name == "touch-dunkel" else None
+    v = theme_colors.kachel_set(name.split("-")[0], aktiv=aktiv, aufbau=_attr(aufbau),
+                                leiste="" if leiste == "standard" else leiste)
+    for rolle in ("--glow", "--good", "--crit", "--muted"):
+        assert _HEX_OK(v[rolle]), rolle
+    if aufbau == "mitte":
+        an_ink = v.get("--kachel-an-ink", v["--ink"])
+        assert kontrast(an_ink, v["--kachel-an"]) >= AA
+        assert v["--kachel-an"] != v["--tile"]
+    else:
+        assert kontrast(v["--ink"], v["--kachel-an"]) >= AA
+    if leiste in ("pille", "reiter", "links"):
+        assert kontrast(v["--ink"], v["--tabbar"]) >= AA
+
+
+def test_masse_kommen_vom_set_der_art():
+    v = theme_colors.kachel_set("loxone", aufbau="kreis", leiste="oben")
+    assert v["--kreis-d"] == KACHEL_SETS["kreide"]["masse"]["--kreis-d"]
+    assert v["--rahmen-seite"] == KACHEL_SETS["touch"]["masse"]["--rahmen-seite"]
+    assert "--pille-h" not in v                      # die Pille des Sets gilt nicht mehr
+    assert v["--kachel-radius"] == KACHEL_SETS["loxone"]["masse"]["--kachel-radius"]   # die Form bleibt
+
+
+def test_profil_waehlt_art_frei():
+    app = _App({"default": {"ui": {}},
+                "a": {"ui": {"tileSet": "loxone", "tileAufbau": "zeile", "tileLeiste": "links"}},
+                "b": {"ui": {"tileSet": "touch", "tileAufbau": "classic"}},
+                "c": {"ui": {"baseColor": "#3e4468", "tileAufbau": "mitte", "tileLeiste": "pille"}},
+                "d": {"ui": {"tileSet": "kreide", "tileLayout": "classic"}},
+                "e": {"ui": {"tileLayout": "classic"}}})
+    a = app.resolve_profile("a")
+    assert (a["tileSetAufbau"], a["tileSetLeiste"]) == ("zeile", "links")
+    assert a["gridAuto"] > 0
+    b = app.resolve_profile("b")
+    assert (b["tileSetAufbau"], b["tileSetLeiste"], b["tileLayout"]) == ("", "oben", "classic")
+    c = app.resolve_profile("c")
+    assert (c["tileSet"], c["tileSetAufbau"], c["tileSetLeiste"]) == ("", "mitte", "pille")
+    assert c["vars"]["--kachel-an"] and c["vars"]["--pille-h"]
+    # alter Schalter: mit Set gilt weiter der Aufbau des Sets, ohne Set "classic"
+    d = app.resolve_profile("d")
+    assert (d["tileSetAufbau"], d["tileLayout"]) == ("kreis", "")
+    assert app.resolve_profile("e")["tileLayout"] == "classic"
+    dflt = app.resolve_profile("default")
+    assert (dflt["tileSetAufbau"], dflt["tileSetLeiste"]) == ("", "")
+
+
+def test_ecken_und_rahmen():
+    app = _App({"eckig": {"ui": {"tileSet": "loxapp", "tileRadius": 0, "tileBorder": 2}},
+                "ohne": {"ui": {"tileBorder": 0}},
+                "kaputt": {"ui": {"tileRadius": 99, "tileBorder": "3"}}})
+    v = app.resolve_profile("eckig")["vars"]
+    assert v["--kachel-radius"] == "0px" and v["--taste-radius"] == "0px" and v["--ecken"] == "0"
+    assert v["--tile-bw"] == "2px" and v["--kachel-rand"] != "transparent"
+    assert app.resolve_profile("ohne")["vars"]["--kachel-rand"] == "transparent"
+    k = app.resolve_profile("kaputt")["vars"]
+    assert "--kachel-radius" not in k and "--kachel-rand" not in k
+
+
+def test_speichern_prueft_die_neuen_felder():
+    import konfig
+    roh = {"p": {"ui": {"tileAufbau": "kreis", "tileLeiste": "oben", "tileRadius": 0, "tileBorder": 3},
+                 "x": {"ui": {}}},
+           "q": {"ui": {"tileAufbau": "rund", "tileLeiste": 1, "tileRadius": -1, "tileBorder": 7}}}
+    del roh["p"]["x"]
+    ui = konfig._sanitize_panels(roh)["p"]["ui"]
+    assert ui == {"tileAufbau": "kreis", "tileLeiste": "oben", "tileRadius": 0, "tileBorder": 3}
+    q = konfig._sanitize_panels(roh)["q"].get("ui", {})
+    assert not {"tileAufbau", "tileLeiste", "tileRadius", "tileBorder"} & set(q)
+
+
+@pytest.mark.parametrize("grund", [None, "#1c1c1e", "#f7f5ec", "#b0344a", "#3e5240"])
+@pytest.mark.parametrize("aufbau", ARTEN)
+@pytest.mark.parametrize("leiste", LEISTEN_ALLE)
+def test_jede_art_ohne_set(grund, aufbau, leiste):
+    ui = {"tileAufbau": aufbau, "tileLeiste": leiste, **({"baseColor": grund} if grund else {})}
+    v = _App({"p": {"ui": ui}}).resolve_profile("p")["vars"]
+    if aufbau == "mitte":
+        assert kontrast(v["--kachel-an-ink"], v["--kachel-an"]) >= AA

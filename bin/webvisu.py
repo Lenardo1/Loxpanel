@@ -36,7 +36,9 @@ from loxone_ws import LoxoneWS  # noqa: E402
 from audioserver import make_backend, AudioBackend  # noqa: E402
 from audioserver_events import AudioEventClient  # noqa: E402
 import front_info  # noqa: E402  # Kalender (iCal-Abos) + Wetter (Open-Meteo) fuer die Front
+import loxlib  # noqa: E402  # Loxone-Icon-Bibliothek (Plugin, LoxBerry, Miniserver)
 import loxone_secure  # noqa: E402  # verschluesselte Befehle (gesicherte Details der Intercom)
+import zugang  # noqa: E402  # Kennwort des Konfigurators, Schluessel der Plugin-Seite
 import audioserver_auth  # noqa: E402  # Audioserver-Anmeldung; hier nur HAVE_CRYPTO (_fehlende_pakete_melden)
 from intercom_talk import IntercomTalk  # noqa: E402
 from kamerastrom import Kameraverteiler  # noqa: E402  # ein Strom je Kamera fuer /mjpeg
@@ -70,7 +72,8 @@ from routen.konfigurator import (  # noqa: E402
     api_entwurf, api_kachelset, api_meta, api_save_panels, api_save_theme, api_types)
 from routen.einstellungen import (  # noqa: E402
     api_backup, api_grafana_panels, api_grafana_pruefen, api_restore, api_settings, api_settings_audiometa,
-    api_settings_calendar, api_settings_grafana, api_settings_ms, api_settings_night)
+    api_erkennen_audio, api_erkennen_kameras, api_loxberry_erkennen, api_settings_calendar, api_settings_grafana, api_settings_loxberry, api_settings_ms,
+    api_settings_night)
 from routen.intercom import (  # noqa: E402
     api_intercom_geraete, api_intercom_talk_start, api_intercom_talk_status, api_intercom_talk_stop,
     api_settings_intercom, api_sip,
@@ -82,6 +85,8 @@ from routen.geraete import (  # noqa: E402
 from routen.begleiter import api_begleiter, api_begleiter_melden  # noqa: E402
 from routen.medien import bellimg_handler, cover_handler, icon_handler, loxicons_handler, loxlib_handler  # noqa: E402
 from routen.system import api_diagnose, api_health  # noqa: E402
+from routen.schutz import (  # noqa: E402
+    api_zugang, api_zugang_abmelden, api_zugang_anmelden, api_zugang_kennwort, api_zugang_zuruecksetzen, schutz)
 
 log = logging.getLogger("loxpanel.webvisu")
 
@@ -351,6 +356,9 @@ async def on_startup(a: web.Application) -> None:
     # Hintergrund auf (mit Retry) — so ist /settings auch ohne/mit falschen
     # Zugangsdaten erreichbar.
     app: App = a["app"]
+    zugang.plugin_token()   # Schluessel fuer die LoxBerry-Plugin-Seite anlegen (zugang.py)
+    if not zugang.eingerichtet():
+        log.warning("Konfigurator ohne Kennwort: beim naechsten Oeffnen von /config eines festlegen")
     # Benannt, damit /api/health melden kann, welche Aufgabe nicht mehr laeuft.
     # Nur Aufgaben, die nie planmaessig enden: Sonst meldet /api/health 503, und
     # der Waechter der LoxPanel-App startet sie immer wieder neu.
@@ -373,6 +381,7 @@ async def on_cleanup(a: web.Application) -> None:
     sess = a["app"]._drv_session
     if sess is not None and not sess.closed:
         await sess.close()
+    await loxlib.schliessen()
     await a["app"].close()
 
 
@@ -427,7 +436,7 @@ def main() -> None:
     p.add_argument("--port", type=int, default=int(os.environ.get("LOXPANEL_PORT", "8099")))
     args = p.parse_args()
 
-    a = web.Application()
+    a = web.Application(middlewares=[schutz])   # Herkunft und Anmeldung (routen/schutz.py)
     a["app"] = App(_config(), _audio_config(), _audiometa_config())
     a.router.add_get("/", index)
     a.router.add_get("/config", config_index)
@@ -441,6 +450,11 @@ def main() -> None:
     a.router.add_get("/panel/{name}", panel_teil)
     a.router.add_get("/schrift/{name}", schrift)
     a.router.add_get("/install-agent.sh", install_script)
+    a.router.add_get("/api/zugang", api_zugang)
+    a.router.add_post("/api/zugang/anmelden", api_zugang_anmelden)
+    a.router.add_post("/api/zugang/kennwort", api_zugang_kennwort)
+    a.router.add_post("/api/zugang/abmelden", api_zugang_abmelden)
+    a.router.add_post("/api/zugang/zuruecksetzen", api_zugang_zuruecksetzen)
     a.router.add_get("/api/meta", api_meta)
     a.router.add_get("/api/kachelset", api_kachelset)
     a.router.add_post("/api/panels", api_save_panels)
@@ -467,6 +481,10 @@ def main() -> None:
     a.router.add_post("/api/settings/grafana", api_settings_grafana)
     a.router.add_post("/api/grafana/pruefen", api_grafana_pruefen)
     a.router.add_get("/api/grafana/panels", api_grafana_panels)
+    a.router.add_post("/api/settings/loxberry", api_settings_loxberry)
+    a.router.add_post("/api/loxberry/erkennen", api_loxberry_erkennen)
+    a.router.add_get("/api/erkennen/audio", api_erkennen_audio)
+    a.router.add_get("/api/erkennen/kameras", api_erkennen_kameras)
     a.router.add_post("/api/agent/announce", api_agent_announce)
     a.router.add_get("/api/agents", api_agents)
     a.router.add_post("/api/agent/command", api_agent_command)

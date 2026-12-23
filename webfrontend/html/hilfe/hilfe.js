@@ -1,4 +1,5 @@
-/* LoxPanel-Anleitung: laedt den Inhalt (/hilfe/inhalt.html) in eine Flaeche,
+/* LoxPanel-Anleitung: laedt den Inhalt (/hilfe/inhalt.html, englisch
+ * /hilfe/inhalt-en.html) in eine Flaeche,
  * baut daraus die Gliederung und die Suche. Zwei Nutzer:
  *   - der Konfigurator, Reiter "Anleitung" (config.html, kern.js)
  *   - die eigene Seite /hilfe (hilfe.html), fuer LoxBerry-Widget und App
@@ -12,10 +13,21 @@
  *   scroller das Element, das scrollt (Konfigurator: #scroll), sonst window
  *   geheZu   optional: Ziel eines Uebersichts-Kastens (data-goto, z. B.
  *            "pconf:raster"). Ohne: Sprung zum passenden Abschnitt.
- * LoxHilfe.springe(id) zeigt einen Abschnitt, auch waehrend einer Suche. */
+ * LoxHilfe.springe(id) zeigt einen Abschnitt, auch waehrend einer Suche.
+ * Sprache: die des Konfigurators (i18n.js, window.I18N.lang). Deutsch liest
+ * inhalt.html, jede andere Sprache inhalt-en.html (gleiche Anker), notfalls
+ * wieder inhalt.html. Ohne i18n.js bleibt alles deutsch. */
 (function(){
   'use strict';
   var Z=null, geladen=null, ziel=null;
+
+  function tr(s){ return (typeof window.T==='function') ? window.T(s) : s; }
+  function sprache(){ return (window.I18N && window.I18N.lang) || 'de'; }
+  var DE='/hilfe/inhalt.html', EN='/hilfe/inhalt-en.html';
+  function holen(url){
+    return fetch(url, {cache:'no-store'})
+      .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); });
+  }
 
   // Kasten aus der Uebersicht -> Abschnitt der Anleitung (fuer /hilfe ohne Konfigurator)
   var GOTO_ANKER={pconf:'ansicht-', vorgaben:'vorgaben-', settings:'einstellungen-'};
@@ -38,8 +50,9 @@
       a.textContent=(nr?nr.textContent+'. ':'')+[].slice.call(h2.childNodes)
         .filter(function(n){return n!==nr;}).map(function(n){return n.textContent;}).join('');
       toc.appendChild(a); eintraege.push({a:a, el:k});
-      [].slice.call(k.querySelectorAll(':scope > h3[id]')).forEach(function(h){
-        var b=document.createElement('a'); b.href='#'+h.id; b.className='t3'; b.dataset.ziel=h.id;
+      // Unterabschnitte (h3) und deren Unterpunkte (h4) mit Anker, in Lesereihenfolge
+      [].slice.call(k.querySelectorAll(':scope > h3[id], :scope > h4[id]')).forEach(function(h){
+        var b=document.createElement('a'); b.href='#'+h.id; b.className=h.tagName==='H4'?'t4':'t3'; b.dataset.ziel=h.id;
         b.textContent=h.textContent; toc.appendChild(b); eintraege.push({a:b, el:h});
       });
     });
@@ -105,7 +118,7 @@
     Z.kapitel.forEach(function(k){ k.classList.toggle('hl-weg', !sichtbar.has(k)); });
     Z.eintraege.forEach(function(e){ e.a.classList.toggle('hl-weg', !sichtbar.has(e.el)); });
     if(o.treffer){ o.treffer.hidden=false;
-      o.treffer.textContent= anzahl ? (anzahl===1 ? '1 Abschnitt gefunden' : anzahl+' Abschnitte gefunden') : 'Nichts gefunden'; }
+      o.treffer.textContent= anzahl ? (anzahl===1 ? tr('1 Abschnitt gefunden') : tr('{n} Abschnitte gefunden').replace('{n}', anzahl)) : tr('Nichts gefunden'); }
     if(leer) leer.hidden=!!anzahl;
     oben();
   }
@@ -156,8 +169,8 @@
 
   function laden(o){
     if(geladen) return geladen;
-    geladen=fetch('/hilfe/inhalt.html', {cache:'no-store'})
-      .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); })
+    var de=sprache()==='de';
+    geladen=(de ? holen(DE) : holen(EN).catch(function(){ return holen(DE); }))
       .then(function(html){
         o.inhalt.innerHTML=html;
         Z=aufbauen(o); Z.o=o; binden();
@@ -165,7 +178,9 @@
       })
       .catch(function(err){
         geladen=null;
-        o.inhalt.innerHTML='<p class="hl-fehler">Die Anleitung konnte nicht geladen werden ('+String(err.message||err)+').</p>';
+        var p=document.createElement('p'); p.className='hl-fehler';
+        p.textContent=tr('Die Anleitung konnte nicht geladen werden')+' ('+String(err.message||err)+').';
+        o.inhalt.innerHTML=''; o.inhalt.appendChild(p);
       });
     return geladen;
   }

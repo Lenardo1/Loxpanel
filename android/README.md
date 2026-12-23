@@ -119,9 +119,13 @@ läuft, bevor die Anzeige etwas lädt:
   unter *Geräte*.
 
 **Offene Schnittstellen:** Der Weckdienst (`WachDienst`, Port 2971, Display
-an/aus per HTTP) und `/api/begleiter` am Server haben keine Anmeldung. Beides
-ist nur aktiv, wenn man es nutzt, und gehört deshalb nur in ein vertrautes
-Heimnetz.
+an/aus per HTTP) und die Meldung des Begleit-Tablets am Server
+(`/api/begleiter/melden`) haben keine Anmeldung. Beides ist nur aktiv, wenn man
+es nutzt, und gehört deshalb nur in ein vertrautes Heimnetz.
+
+**Konfigurator-Kennwort:** Aus dem Netz fragt der Konfigurator des eingebauten
+Servers nach einem Kennwort. Am Tablet selbst (`http://localhost:8099/config`)
+geht er ohne, so kommt man auch bei vergessenem Kennwort wieder hinein.
 
 Später ändern: auf der Uhr-Seite den Finger drei Sekunden liegen lassen
 (`KioskActivity.LANGER_DRUCK_MS`; das Display wacht dabei wie bei jedem Tippen

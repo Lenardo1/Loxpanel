@@ -255,8 +255,8 @@ async function deviceAction(act, name, ip, panel){
     const n=(j.sent!==undefined)?j.sent:j.reloaded;
     if(act==='switch' && j.ok && j.offline){ flash($('#ag_toast'), '✓ '+T('zugeordnet – {g} zeigt die Ansicht, sobald es verbindet').replace('{g}', name), true); return; }
     const ok=!!j.ok && (n===undefined || n>0);
-    flash($('#ag_toast'), ok?('✓ '+act+(n!==undefined?(' → '+n):'')):('Fehler: '+(j.error||(n===0?T('Gerät nicht erreicht'):('HTTP '+j.status)))), ok);
-  }catch(e){ flash($('#ag_toast'),'Fehler: '+e,false); }
+    flash($('#ag_toast'), ok?('✓ '+act+(n!==undefined?(' → '+n):'')):(T('Fehler')+': '+(j.error||(n===0?T('Gerät nicht erreicht'):('HTTP '+j.status)))), ok);
+  }catch(e){ flash($('#ag_toast'),T('Fehler')+': '+e,false); }
 }
 // Gerät entfernen: seine Einstellungen (Betriebsmodi, Display-Steuerung,
 // Skalierung, Zielkachel, Praesenzmelder) fallen weg, gespeichert wird sofort
@@ -276,22 +276,22 @@ async function devEntfernen(name, online){
   if(OFFEN.has('geraete')){ liste=Object.assign({}, GER_GESPEICHERT); delete liste[name]; }
   try{
     const j=await devSpeichern(liste);
-    if(!j.ok){ DEV[name]=alt; renderDevices(); flash($('#ag_toast'),'Fehler: '+(j.error||''),false); return; }
+    if(!j.ok){ DEV[name]=alt; renderDevices(); flash($('#ag_toast'),T('Fehler')+': '+(j.error||''),false); return; }
     KNOWN_NAMES=KNOWN_NAMES.filter(n=>n!==name);
     renderDevices(); devGespeichert(j, T('✓ Gespeichert'));
     flash($('#ag_toast'), '✓ '+T('Entfernt:')+' '+name, true);
     pollDevices();
-  }catch(e){ DEV[name]=alt; renderDevices(); flash($('#ag_toast'),'Fehler: '+e,false); }
+  }catch(e){ DEV[name]=alt; renderDevices(); flash($('#ag_toast'),T('Fehler')+': '+e,false); }
 }
 async function nameDevice(ip,name,code){
   if(!name){ flash($('#ag_toast'),T('Bitte einen Namen eingeben'),false); return false; }
   try{
     const j=await postJson('/api/device/name', code?{code,name}:{ip,name});   // Code trifft genau ein Geraet
-    flash($('#ag_toast'), j.ok?('✓ '+name):('Fehler: '+(j.error||'')), j.ok);
+    flash($('#ag_toast'), j.ok?('✓ '+name):(T('Fehler')+': '+(j.error||'')), j.ok);
     if(document.activeElement) document.activeElement.blur();
     setTimeout(pollDevices,2500);   // Geraet verbindet sich mit Namen neu
     return !!j.ok;
-  }catch(e){ flash($('#ag_toast'),'Fehler: '+e,false); return false; }
+  }catch(e){ flash($('#ag_toast'),T('Fehler')+': '+e,false); return false; }
 }
 // ---- Neues Geraet gefunden (Einrichtung neu, Schritt 1) ----
 // Ein Geraet ohne Namen (es zeigt seinen Code) oder ein frisch verbundenes
@@ -783,7 +783,7 @@ async function mzApply(){
     const j=await devSpeichern();
     if(j.ok){ mzClose(); devGespeichert(j,T('✓ Betriebsmodus gespeichert')); renderDevices(); }
     else flash($('#dev_toast'),j.error||T('Fehler'),false);
-  }catch(e){ flash($('#dev_toast'),'Fehler: '+e,false); }
+  }catch(e){ flash($('#dev_toast'),T('Fehler')+': '+e,false); }
 }
 { const mo=$('#mzOpenBtn'); if(mo) mo.onclick=mzOpen; }
 // Esc schliesst den offenen Dialog (der Betriebsmodus-Assistent liegt ueber allem).

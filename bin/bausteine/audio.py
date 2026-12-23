@@ -6,10 +6,10 @@ die dieser Familie in der Klasse unten; App erbt sie ueber bausteine.BausteinHel
 from __future__ import annotations
 
 import logging
-from urllib.parse import quote
 
 from bausteine import detail, kachel
 from bausteine.gemeinsam import _clean
+from medien import cover_link
 
 log = logging.getLogger("loxpanel.webvisu")   # derselbe Logger wie der Server: die Methoden gehoeren zu App
 
@@ -174,7 +174,7 @@ class AudioHelfer:
         ua = c.get("uuidAction")
 
         def cover(url):
-            return ("/cover?u=" + quote(url, safe="")) if url else ""
+            return cover_link(url)
         cl, pid = self._audio_client_for(c) if c.get("type") in ("AudioZone", "AudioZoneV2") else (None, None)
         if cl is not None and pid is not None and (cl.paired is False or cl.authed):
             return ([{"label": f["name"], "cmd": {"uuid": ua, "cmd": f"roomfav/play/{f.get('play', f['slot'])}"},
@@ -294,7 +294,7 @@ class AudioHelfer:
                     return dyn   # schon eine fertige /cover-URL
         elif t != "AudioZone":
             return None
-        return ("/cover?u=" + quote(str(cover), safe="")) if cover else None
+        return cover_link(cover) or None
 
     def player_blocks(self, uuid: str, mehr: bool = False):
         """Player-Bloecke (Cover/Titel/Transport/Lautstaerke) einer festen

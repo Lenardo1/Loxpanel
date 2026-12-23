@@ -4,6 +4,8 @@ data
 config/loxpanel.cfg
 config/panels.json
 config/theme.json
+config/zugang.json
+config/plugin-token
 # Sicherungskopien vor dem Ueberschreiben (loxpanel.cfg.bak mit Kennwoertern)
 config/*.bak
 .env

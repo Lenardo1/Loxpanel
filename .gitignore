@@ -14,6 +14,8 @@ config/panels.json.bak
 # Kennwoerter im Klartext.
 config/loxpanel.cfg.bak
 config/theme.json.bak
+config/zugang.json
+config/plugin-token
 
 # Panel-lokale Kiosk-Konfig (Server-IP + Panel-ID, pro Geraet unterschiedlich)
 deploy/loxpanel-kiosk.conf

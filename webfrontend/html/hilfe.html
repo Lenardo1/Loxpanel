@@ -7,42 +7,54 @@
 <!-- Die Anleitung als eigene Seite (/hilfe), fuer das LoxBerry-Widget und die App.
      Gleiches Layout wie der Konfigurator: links Suche und Gliederung, rechts der Text.
      Der Text steht in hilfe/inhalt.html, Suche und Gliederung baut hilfe/hilfe.js;
-     derselbe Inhalt erscheint im Konfigurator unter "Anleitung". -->
+     derselbe Inhalt erscheint im Konfigurator unter "Anleitung".
+     Sprache wie im Konfigurator (i18n.js: gespeicherte Wahl, sonst Browser;
+     ?lang=de|en von der LoxBerry-Plugin-Seite), umschaltbar unten links. -->
 <link rel="stylesheet" href="/config.css">
+<script src="/i18n.js"></script>
 <script src="/hilfe/hilfe.js"></script>
 </head>
 <body>
 <div class="wrap hl-seite">
   <aside class="side" id="side">
-    <div class="brand">LoxPanel<small>Anleitung</small></div>
+    <div class="brand">LoxPanel<small data-i18n>Anleitung</small></div>
     <div class="hl-suche">
-      <input type="text" id="hlSuche" placeholder="Suchen, z. B. Klingelton" autocomplete="off" enterkeyhint="search" aria-label="Anleitung durchsuchen">
+      <input type="text" id="hlSuche" placeholder="Suchen, z. B. Klingelton" autocomplete="off" enterkeyhint="search" aria-label="Anleitung durchsuchen" data-i18n-ph>
       <button type="button" id="hlLeeren" title="Suche leeren" aria-label="Suche leeren" hidden>×</button>
     </div>
     <div class="hl-treffer" id="hlTreffer" hidden></div>
-    <button type="button" class="hl-menu" id="hlMenu" aria-expanded="false">☰ Inhalt</button>
+    <button type="button" class="hl-menu" id="hlMenu" aria-expanded="false" data-i18n>☰ Inhalt</button>
     <nav class="hl-toc" id="hlToc" aria-label="Inhalt"></nav>
     <div class="navacts">
       <a class="navbtn" href="/config">
         <span class="nbico">⚙</span>
-        <span class="nbtx"><span class="nbt">Konfigurator</span><span class="nbs">Ansichten und Geräte einstellen</span></span>
+        <span class="nbtx"><span class="nbt" data-i18n>Konfigurator</span><span class="nbs" data-i18n>Ansichten und Geräte einstellen</span></span>
         <span class="nbarrow">›</span></a>
       <a class="navbtn" href="/">
         <span class="nbico">↗</span>
-        <span class="nbtx"><span class="nbt">Visu öffnen</span><span class="nbs">Visu im Browser anzeigen</span></span>
+        <span class="nbtx"><span class="nbt" data-i18n>Visu öffnen</span><span class="nbs" data-i18n>Visu im Browser anzeigen</span></span>
         <span class="nbarrow">›</span></a>
     </div>
     <div class="ver" id="lpver"></div>
+    <div class="langrow" data-langsel style="margin-top:2px"></div>
   </aside>
   <main class="main">
     <div class="scroll" id="scroll">
-      <div class="hl-text" id="hlText"><p class="hl-treffer">lädt …</p></div>
+      <div class="hl-text" id="hlText"><p class="hl-treffer" data-i18n>lädt …</p></div>
     </div>
   </main>
 </div>
 <script>
 (function(){
   var side=document.getElementById('side'), menu=document.getElementById('hlMenu');
+  // Titel und Vorlese-Texte (apply() in i18n.js deckt nur Text und Platzhalter ab)
+  if(window.I18N){
+    document.title=I18N.t('LoxPanel-Anleitung');
+    [['hlSuche','aria-label'],['hlLeeren','aria-label'],['hlLeeren','title'],['hlToc','aria-label']].forEach(function(a){
+      var el=document.getElementById(a[0]), v=el && el.getAttribute(a[1]);
+      if(v) el.setAttribute(a[1], I18N.t(v));
+    });
+  }
   function zu(){ side.classList.remove('offen'); menu.setAttribute('aria-expanded','false'); }
   menu.addEventListener('click', function(){ var o=side.classList.toggle('offen'); menu.setAttribute('aria-expanded', o?'true':'false'); });
   // Breit scrollt #scroll, schmal (Konfigurator-Layout unter 760 px) die ganze Seite

@@ -439,6 +439,28 @@ def _clean_kachel_set(v):
     return v if isinstance(v, str) and v in theme_colors.KACHEL_SETS else None
 
 
+def _clean_kachel_aufbau(v):
+    """Kachel-Aufbau unabhaengig vom Farbschema (ui.tileAufbau): ein Schluessel
+    aus theme_colors.KACHEL_AUFBAUTEN, sonst None (= der des Sets, ohne Set
+    ui.tileLayout)."""
+    return v if isinstance(v, str) and v in theme_colors.KACHEL_AUFBAUTEN else None
+
+
+def _clean_kachel_leiste(v):
+    """Tab-Leiste unabhaengig vom Farbschema (ui.tileLeiste): ein Schluessel
+    aus theme_colors.KACHEL_LEISTEN, sonst None (= die des Sets, ohne Set die
+    Standardleiste)."""
+    return v if isinstance(v, str) and v in theme_colors.KACHEL_LEISTEN else None
+
+
+def _clean_kachel_px(v, hoechstens: int):
+    """Ecken (ui.tileRadius) bzw. Rahmen (ui.tileBorder) in ganzen px von 0
+    bis `hoechstens`, sonst None (= vom Farbschema bzw. Standard)."""
+    if isinstance(v, bool) or not isinstance(v, (int, float)) or not 0 <= v <= hoechstens:
+        return None
+    return int(round(v))
+
+
 def _clean_kachel_farbton(v):
     """Farbton des Kachel-Sets mit Rechnung (ui.tileHue): ganze Grad 0-359,
     sonst None (= Standard aus theme_colors.KACHEL_SETS)."""
@@ -757,21 +779,9 @@ def _clean_svpane(v) -> str:
     return ""
 
 
-# Loxone-Icon-Bibliothek: SVGs des LoxBerry-Plugins "loxoneicons", read-only in
-# den Container gemountet (docker-compose). Fehlt der Mount/das Plugin, ist der
-# Ordner leer -> die Icon-Quelle erscheint gar nicht. Ueber Env ueberschreibbar.
-LOXLIB_DIR = os.environ.get("LOXPANEL_LOXLIB_DIR", "/app/loxone-icons/filled")
-
-_LOXLIB_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,79}\.svg$")
-
-
-def _loxlib_names() -> list:
-    """Dateinamen der Loxone-Bibliothek (flache .svg im gemounteten Ordner)."""
-    try:
-        return sorted(fn for fn in os.listdir(LOXLIB_DIR)
-                      if _LOXLIB_NAME.match(fn) and ".." not in fn)
-    except OSError:
-        return []
+# Loxone-Icon-Bibliothek: Quellen und Namen stehen in loxlib.py (Plugin-Ordner,
+# Zwischenspeicher, Loxone). Hier nur die Namen, die konfig selbst braucht.
+from loxlib import LOXLIB_DIR, NAME as _LOXLIB_NAME, namen as _loxlib_names  # noqa: E402,F401
 
 
 def _clean_icon(ic):
@@ -1204,6 +1214,18 @@ def _sanitize_panels(panels: dict) -> dict:
         _ks = _clean_kachel_set(ui.get("tileSet"))
         if _ks:
             cui["tileSet"] = _ks            # Kachel-Set (fertiger Look); fehlt = Farben aus der Grundfarbe
+        _kau = _clean_kachel_aufbau(ui.get("tileAufbau"))
+        if _kau:
+            cui["tileAufbau"] = _kau        # Kachel-Aufbau frei gewaehlt; fehlt = der des Sets bzw. tileLayout
+        _kle = _clean_kachel_leiste(ui.get("tileLeiste"))
+        if _kle:
+            cui["tileLeiste"] = _kle        # Tab-Leiste frei gewaehlt; fehlt = die des Sets bzw. Standard
+        _kr = _clean_kachel_px(ui.get("tileRadius"), theme_colors.KACHEL_RADIUS_MAX)
+        if _kr is not None:
+            cui["tileRadius"] = _kr         # Ecken in px (0 = eckig); fehlt = vom Farbschema
+        _kb = _clean_kachel_px(ui.get("tileBorder"), theme_colors.KACHEL_RAHMEN_MAX)
+        if _kb is not None:
+            cui["tileBorder"] = _kb         # Rahmen-Strichstaerke in px (0 = ohne); fehlt = vom Farbschema
         _kh = _clean_kachel_farbton(ui.get("tileHue"))
         if _kh is not None and _kh != PANEL_STANDARD[("ui", "tileHue")]:
             cui["tileHue"] = _kh            # Farbton des Sets mit Rechnung (touch); fehlt = Standard

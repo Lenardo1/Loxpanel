@@ -58,16 +58,24 @@ SPERRE="$DATADIR/.loxpanel-ctl.lock"
 LOCALTIME="${LOXPANEL_CTL_LOCALTIME:-/etc/localtime}"
 TZ_ZIEL="/run/loxberry-localtime"
 ZEITZONE="$CONFIGDIR/docker-compose.zeitzone.yml"
+# Loxone-Icon-Bibliothek des LoxBerry-Plugins "loxoneicons": start blendet den
+# Ordner nur ein, wenn er existiert und SVGs enthaelt (docker-compose.loxoneicons.yml).
+# LOXPANEL_CTL_LOXONEICONS ersetzt den Pfad nur zum Testen ausserhalb eines LoxBerry.
+LOXONEICONS="${LOXPANEL_CTL_LOXONEICONS:-/opt/loxberry/data/plugins/loxoneicons/loxone_icons/svg/filled}"
+ICONDATEI="$CONFIGDIR/docker-compose.loxoneicons.yml"
 # Einstellungen des Plugins (nicht der Visu): PORT=, der Port am LoxBerry, unter
-# dem Oberflaeche und Panels LoxPanel erreichen. Schreibt "port <port>" (Widget),
+# dem Oberflaeche und Panels LoxPanel erreichen, und HOSTNAMEN=, eigene
+# DNS-Namen fuer LOXPANEL_HOSTNAMEN (README: Sicherheit). Schreiben
+# "port <port>" und "hostnamen <namen>" (Widget),
 # Plugin-Updates nehmen die Datei mit (pre-/postroot.sh). Fehlt sie, gilt
 # PORT_STANDARD: der Port, auf dem der Server im Container lauscht
 # (LOXPANEL_PORT im Dockerfile). LOXPANEL_CTL_PORT ersetzt den Standard nur zum
 # Testen ausserhalb eines LoxBerry.
 EINSTELLUNGEN="$CONFIGDIR/loxpanel_plugin.cfg"
 PORT_STANDARD="${LOXPANEL_CTL_PORT:-8099}"
-# Von start geschrieben: der Port fuer ${LOXPANEL_LB_PORT} in der Compose-Datei
-# (docker compose --env-file; ueber sudo kaeme eine Umgebungsvariable nicht an)
+# Von start geschrieben: Port und Host-Namen fuer ${LOXPANEL_LB_PORT} und
+# ${LOXPANEL_HOSTNAMEN} in der Compose-Datei (docker compose --env-file; ueber
+# sudo kaeme eine Umgebungsvariable nicht an)
 PORTDATEI="$CONFIGDIR/docker-compose.port.env"
 
 # Image aus der Compose-Datei lesen (Fallback fest).
@@ -109,6 +117,40 @@ _port() {
 	fi
 }
 
+# Eigene Host-Namen: klein, ohne Leerzeichen, durch Komma getrennt. Nur
+# Buchstaben, Ziffern, Punkt, Bindestrich (landen in einer env-Datei).
+_hostnamen_norm() {
+	local n
+	n=$(printf '%s' "$1" | tr 'A-Z;' 'a-z,' | tr -d ' \t')
+	n=$(printf '%s' "$n" | sed 's/,,*/,/g; s/^,//; s/,$//')
+	[[ "$n" =~ ^[a-z0-9.,-]*$ ]] || return 1
+	printf '%s' "$n"
+}
+
+# Eingestellte Host-Namen (letzte Zeile HOSTNAMEN= in $EINSTELLUNGEN), sonst
+# leer. Ein ungueltiger Eintrag zaehlt nicht (Warnung auf stderr).
+_hostnamen() {
+	local n=""
+	[ -f "$EINSTELLUNGEN" ] && n=$(sed -n 's/^[[:space:]]*HOSTNAMEN[[:space:]]*=\(.*\)$/\1/p' "$EINSTELLUNGEN" | tail -1)
+	_hostnamen_norm "$n" || {
+		echo "Warnung: HOSTNAMEN in $EINSTELLUNGEN enthält ungültige Zeichen – ignoriert." >&2
+		return 0
+	}
+}
+
+# Eine Einstellung (KEY=WERT) setzen, alle anderen Zeilen bleiben erhalten.
+_einstellung_setzen() {
+	local key=$1 wert=$2
+	{
+		printf '%s\n' "# Einstellungen des LoxBerry-Plugins LoxPanel (nicht der Visu), bleiben bei Updates erhalten." \
+			"# PORT: Port am LoxBerry für Oberfläche und Panels (Widget: „Port am LoxBerry“)." \
+			"# HOSTNAMEN: eigene DNS-Namen, durch Komma (Widget: „Eigene Host-Namen“)."
+		[ -f "$EINSTELLUNGEN" ] && grep -v -e '^[[:space:]]*#' -e "^[[:space:]]*$key[[:space:]]*=" "$EINSTELLUNGEN" | grep -v '^[[:space:]]*$'
+		printf '%s=%s\n' "$key" "$wert"
+	} > "$EINSTELLUNGEN.neu" && mv -f "$EINSTELLUNGEN.neu" "$EINSTELLUNGEN" || {
+		rm -f "$EINSTELLUNGEN.neu"; echo "$EINSTELLUNGEN ließ sich nicht schreiben – nichts geändert."; return 1; }
+}
+
 # Nimmt am LoxBerry jemand Verbindungen auf Port $1 an? Nur der Aufbau, es
 # geht nichts hinaus.
 _port_offen() {
@@ -137,6 +179,7 @@ _compose() {
 	[ -f "$PORTDATEI" ] && dateien+=(--env-file "$PORTDATEI")
 	dateien+=(-f "$COMPOSE")
 	[ -f "$ZEITZONE" ] && dateien+=(-f "$ZEITZONE")
+	[ -f "$ICONDATEI" ] && dateien+=(-f "$ICONDATEI")
 	sudo docker compose "${dateien[@]}" "$@" 2>&1
 }
 
@@ -302,6 +345,26 @@ EOF
 	return 1
 }
 
+# Override-Datei fuer die Loxone-Icon-Bibliothek bei jedem start neu schreiben,
+# aber nur, wenn das LoxoneIcons-Plugin seinen Ordner mit SVGs angelegt hat.
+# Sonst die Datei entfernen: Docker legte einen fehlenden Ordner leer als root
+# an, und das Plugin scheiterte danach an seiner eigenen Installation. Ohne
+# Plugin holt LoxPanel die Icons vom Miniserver (bin/loxlib.py).
+_loxoneicons() {
+	if compgen -G "$LOXONEICONS/*.svg" >/dev/null; then
+		cat > "$ICONDATEI" <<EOF && return 0
+# Von loxpanel-ctl.sh start geschrieben, nicht bearbeiten: Icons des LoxoneIcons-Plugins.
+services:
+  loxpanel:
+    volumes:
+      - "$LOXONEICONS:/app/loxone-icons/filled:ro"
+EOF
+		echo "Warnung: $ICONDATEI ließ sich nicht schreiben – die Icons kommen dann vom Miniserver."
+	fi
+	rm -f "$ICONDATEI"
+	return 0
+}
+
 # Port- und Zeitzonendatei schreiben und den Container hochfahren (ohne pull).
 # Ist der Port belegt, gar nicht erst versuchen: docker scheiterte erst nach dem
 # Anlegen, und das Widget erreichte unter dem Port das andere Programm.
@@ -312,10 +375,11 @@ _hochfahren() {
 		echo "Port $p am LoxBerry ist schon belegt ($wer) – LoxPanel startet so nicht. Im LoxBerry-Widget unter „Port am LoxBerry“ einen freien Port einstellen."
 		return 1
 	fi
-	printf '%s\n' "# Von loxpanel-ctl.sh start geschrieben, nicht bearbeiten: Port aus $EINSTELLUNGEN." \
-		"LOXPANEL_LB_PORT=$p" > "$PORTDATEI" || {
+	printf '%s\n' "# Von loxpanel-ctl.sh start geschrieben, nicht bearbeiten: Port und Host-Namen aus $EINSTELLUNGEN." \
+		"LOXPANEL_LB_PORT=$p" "LOXPANEL_HOSTNAMEN=$(_hostnamen)" > "$PORTDATEI" || {
 		echo "$PORTDATEI ließ sich nicht schreiben – LoxPanel nicht gestartet."; return 1; }
 	_zeitzone
+	_loxoneicons
 	[ "$1" = pull ] && _compose pull
 	_compose up -d
 }
@@ -346,16 +410,32 @@ port_setzen() {
 		wer=$(_wer "$neu")
 		echo "Port $neu am LoxBerry ist schon belegt ($wer) – nichts geändert."; return 1
 	fi
-	{ printf '%s\n' "# Einstellungen des LoxBerry-Plugins LoxPanel (nicht der Visu), bleiben bei Updates erhalten." \
-		"# PORT: Port am LoxBerry für Oberfläche und Panels (Widget: „Port am LoxBerry“)." \
-		"PORT=$neu" > "$EINSTELLUNGEN.neu" && mv -f "$EINSTELLUNGEN.neu" "$EINSTELLUNGEN"; } || {
-		rm -f "$EINSTELLUNGEN.neu"; echo "$EINSTELLUNGEN ließ sich nicht schreiben – nichts geändert."; return 1; }
+	_einstellung_setzen PORT "$neu" || return 1
 	echo "Port am LoxBerry: $neu (vorher $alt). Panels und die App erreichen LoxPanel jetzt unter diesem Port."
 	if running; then
 		echo "Starte LoxPanel mit dem neuen Port neu …"
 		_hochfahren
 	elif [ -f "$STOPPED" ]; then
 		echo "Panel ist gestoppt – der Port gilt beim nächsten Start."
+	else
+		start
+	fi
+}
+
+# Eigene Host-Namen einstellen (LOXPANEL_HOSTNAMEN). Ein laufendes Panel
+# faehrt damit neu hoch, ein gestopptes nimmt sie beim naechsten Start.
+hostnamen_setzen() {
+	local neu
+	neu=$(_hostnamen_norm "$1") || {
+		echo "Host-Namen dürfen nur Buchstaben, Ziffern, Punkt und Bindestrich enthalten (mehrere durch Komma) – nichts geändert."; return 1; }
+	[ "$neu" = "$(_hostnamen 2>/dev/null)" ] && { echo "Host-Namen bleiben unverändert."; return 0; }
+	_einstellung_setzen HOSTNAMEN "$neu" || return 1
+	if [ -n "$neu" ]; then echo "Eigene Host-Namen: $neu"; else echo "Keine eigenen Host-Namen mehr."; fi
+	if running; then
+		echo "Starte LoxPanel mit den neuen Host-Namen neu …"
+		_hochfahren
+	elif [ -f "$STOPPED" ]; then
+		echo "Panel ist gestoppt – die Host-Namen gelten beim nächsten Start."
 	else
 		start
 	fi
@@ -406,7 +486,10 @@ case "$1" in
 	port)
 		if [ $# -ge 2 ]; then port_setzen "$2" || exit 1; else _port; fi
 		;;
+	hostnamen)
+		if [ $# -ge 2 ]; then hostnamen_setzen "$2" || exit 1; else _hostnamen; echo; fi
+		;;
 	zustand) zustand ;;
-	*) echo "Nutzung: $0 start|stop|restart|check|boot|backup|restore <datei>|keep|port [<port>]|zustand"; exit 1 ;;
+	*) echo "Nutzung: $0 start|stop|restart|check|boot|backup|restore <datei>|keep|port [<port>]|hostnamen [<namen>]|zustand"; exit 1 ;;
 esac
 exit 0

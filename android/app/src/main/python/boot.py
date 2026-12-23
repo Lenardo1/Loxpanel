@@ -20,6 +20,9 @@ def _start_server(app_dir, port):
     if binp not in sys.path:
         sys.path.insert(0, binp)
     os.environ["LOXPANEL_PORT"] = str(port)
+    # Konfigurator am Tablet selbst (localhost) ohne Anmeldung: so kommt man
+    # bei vergessenem Kennwort wieder hinein (routen/schutz.py, lokal_vertraut)
+    os.environ.setdefault("LOXPANEL_LOKAL_VERTRAUEN", "1")
 
     # Optionale lokale Icon-Bibliothek (falls spaeter mitgeliefert)
     icons = os.path.join(app_dir, "loxone-icons", "filled")
