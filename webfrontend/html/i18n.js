@@ -654,7 +654,7 @@
       'Visu im Browser anzeigen': 'Show the visu in the browser',
       'Anleitung': 'Guide',
       'Hilfe': 'Help',
-      'Anleitung zu diesem Bereich': 'Guide for this section (German)',
+      'Anleitung zu diesem Bereich': 'Guide for this section',
       'Anleitung durchsuchen': 'Search the guide',
       'Erprobte Wandpanels und Tablets:': 'Tested wall panels and tablets:',
       'in der Anleitung': 'in the guide',
@@ -1485,12 +1485,26 @@
         "Loxone Audioservers (Gen 2) deliver cover/title/artist and favorites over their own live channel (audio protocol, port 7091) — just like the Loxone app. LoxPanel subscribes to this channel and puts the info on the matching zone. The Audioserver address is detected <b>automatically</b> from the Loxone structure — no IP entry needed. Works with the original Loxone Audioserver as well as with replicas (Sonn/Audioserver4Home). Music server/MS4H zones are left untouched (they deliver it anyway).",
       "Passwort eingeben": "Enter password",
       "Suche leeren": "Clear search",
+      // --- Anleitung (/hilfe und Reiter „Anleitung“, hilfe/hilfe.js) ---
+      'LoxPanel-Anleitung': 'LoxPanel guide',
+      'Suchen, z. B. Klingelton': 'Search, e.g. doorbell',
+      '☰ Inhalt': '☰ Contents',
+      'Konfigurator': 'Configurator',
+      'Ansichten und Geräte einstellen': 'Set up views and devices',
+      'lädt …': 'loading …',
+      '1 Abschnitt gefunden': '1 section found',
+      '{n} Abschnitte gefunden': '{n} sections found',
+      'Nichts gefunden': 'Nothing found',
+      'Die Anleitung konnte nicht geladen werden': 'The guide could not be loaded',
       "Ohne Vorschlag, nur Kennung": "Without suggestion, identifier only",
       "← Zurück": "← Back"
     }
   };
 
   function detect() {
+    // ?lang=de|en in der Adresse (z. B. Link „Anleitung“ der LoxBerry-Plugin-Seite)
+    // gilt nur fuer diese Seite; die gespeicherte Wahl bleibt unberuehrt.
+    try { var u = new URLSearchParams(location.search).get('lang'); if (u && (u === 'de' || CAT[u])) return u; } catch (e) {}
     try { var s = localStorage.getItem('lp_ui_lang'); if (s && (s === 'de' || CAT[s])) return s; } catch (e) {}
     var n = (navigator.language || 'de').toLowerCase().split('-')[0];
     return (n === 'de' || CAT[n]) ? n : 'de';
@@ -1533,6 +1547,10 @@
     });
     sel.onchange = function () {
       try { localStorage.setItem('lp_ui_lang', sel.value); } catch (e) {}
+      try {                                       // ein ?lang= der Adresse wuerde die Wahl sonst uebergehen
+        var u = new URL(location.href);
+        if (u.searchParams.has('lang')) { u.searchParams.delete('lang'); location.replace(u.href); return; }
+      } catch (e) {}
       location.reload();
     };
     host.appendChild(sel);

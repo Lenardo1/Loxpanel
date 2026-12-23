@@ -31,6 +31,8 @@ my $lbhost  = LoxBerry::System::get_localip() // "localhost";
 # sind fertiges HTML; t() setzt fuer {1}, {2} ... die (schon maskierten)
 # Argumente ein, tjs() zusaetzlich fuer einen JavaScript-Text in '...'.
 my %L = LoxBerry::System::readlanguage(undef, "language.ini");
+# Sprache fuer den Link zur Anleitung: deutsch bleibt deutsch, sonst englisch
+my $hilfe_lang = (LoxBerry::System::lblanguage() // '') eq 'de' ? 'de' : 'en';
 sub t {
     my ($k, @a) = @_;
     my $s = $L{"LP.$k"} // $k;
@@ -319,7 +321,7 @@ my $hn = h($hostnamen // '');
 my $links = defined $port
     ? "<a class=\"lpbtn lpgreen\" href=\"http://$lbhost:$lbport/config\" target=\"_blank\">" . t('LINK_CONFIG') . "</a>\n"
     . "      <a class=\"lpbtn lpgreen\" href=\"http://$lbhost:$lbport/settings\" target=\"_blank\">" . t('LINK_SETTINGS') . "</a>\n"
-    . "      <a class=\"lpbtn lpgrey\" href=\"http://$lbhost:$lbport/hilfe\" target=\"_blank\">" . t('LINK_GUIDE') . "</a>"
+    . "      <a class=\"lpbtn lpgrey\" href=\"http://$lbhost:$lbport/hilfe?lang=$hilfe_lang\" target=\"_blank\">" . t('LINK_GUIDE') . "</a>"
     : "<p style='color:#a94442;margin:0'>" . t('PORT_UNKNOWN', h($ctl)) . "</p>";
 my $zugang_text = !$running ? t('PW_STATE_DOWN') : $zugang_gesetzt ? t('PW_STATE_SET') : t('PW_STATE_NONE');
 my $passph = $haspass ? t('PASS_KEEP') : t('PASS_ENTER');
