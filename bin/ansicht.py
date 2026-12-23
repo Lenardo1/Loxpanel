@@ -14,17 +14,38 @@ from pathlib import Path
 import theme_colors
 from bausteine.gemeinsam import _clean
 from konfig import (
-    _atomic_write, _clean_kachel_aktiv, _clean_kachel_farbton, _clean_kachel_set, _clean_kachelziel,
+    _atomic_write, _clean_kachel_aktiv, _clean_kachel_aufbau, _clean_kachel_farbton, _clean_kachel_leiste,
+    _clean_kachel_px, _clean_kachel_set, _clean_kachelziel,
     _clean_kennung, _clean_pane_spalten, _clean_scale, _clean_svpane, _clean_tabpane,
     _clean_werteleiste, _clean_zielgeraet, DEFAULT_THEME, GESTEN_HINWEIS_STANDARD, GESTEN_STANDARD,
     GROESSEN_STANDARD, HAUS_AUFBAU_STANDARD, HAUS_AUFBAUTEN, _is_tab, KACHEL_ZIEL_STANDARD,
     load_theme, _pane_gross, _pick_tabs, _pin_merken, THEME_UI_KEYS, VALID_TABS)
 
 
+def _kachel_art(ui: dict) -> tuple[str, str]:
+    """(Aufbau, Leiste) einer Ansicht, unabhaengig vom Farbschema: frei
+    gewaehlt (ui.tileAufbau, ui.tileLeiste), sonst die des Kachel-Sets, ohne
+    Set "classic"/"neu" aus ui.tileLayout und die Standardleiste. Aufbau aus
+    theme_colors.KACHEL_AUFBAUTEN, Leiste aus KACHEL_LEISTEN."""
+    ks = _clean_kachel_set(ui.get("tileSet"))
+    set_aufbau, set_leiste = theme_colors.kachel_set_art(ks)
+    aufbau = _clean_kachel_aufbau(ui.get("tileAufbau")) or set_aufbau or \
+        ("classic" if ui.get("tileLayout") == "classic" else "neu")
+    leiste = _clean_kachel_leiste(ui.get("tileLeiste")) or set_leiste or "standard"
+    return aufbau, leiste
+
+
+def _kachel_attr(ui: dict) -> tuple[str, str]:
+    """(Aufbau, Leiste) fuer html[data-kachelset-aufbau|-leiste]: "" fuer die
+    Arten ohne Set-Regeln (neu, classic, standard)."""
+    aufbau, leiste = _kachel_art(ui)
+    return ("" if aufbau in ("neu", "classic") else aufbau), ("" if leiste == "standard" else leiste)
+
+
 def _kachel_klassisch(ui: dict) -> bool:
-    """Bisheriger Kachel-Aufbau (ui.tileLayout "classic")? Nicht mit einem
-    Kachel-Set: das bringt seinen eigenen, neuen Aufbau mit (lx, mitte, kreis)."""
-    return ui.get("tileLayout") == "classic" and not _clean_kachel_set(ui.get("tileSet"))
+    """Bisheriger Kachel-Aufbau? Mit einem Kachel-Set nur, wenn er
+    ausdruecklich gewaehlt ist (ui.tileAufbau)."""
+    return _kachel_art(ui)[0] == "classic"
 
 
 def _ui_mit_vorgaben(vorgaben: dict, eigen: dict) -> dict:
@@ -32,8 +53,8 @@ def _ui_mit_vorgaben(vorgaben: dict, eigen: dict) -> dict:
     mitbringt, gehen dabei vor die der Vorgaben: sein Aufbau ist auf sie
     ausgelegt (Zeilenhoehe, Kreis). Erst eine Groesse am Profil schlaegt sie."""
     ui = {**vorgaben, **eigen}
-    _set = theme_colors.KACHEL_SETS.get(_clean_kachel_set(ui.get("tileSet")) or "") or {}
-    for k in _set.get("groessen") or {}:
+    _gr = theme_colors.kachel_groessen(_clean_kachel_set(ui.get("tileSet")), _kachel_art(ui)[0])
+    for k in _gr:
         if not eigen.get(k):
             ui.pop(k, None)
     return ui
@@ -187,13 +208,17 @@ class Ansicht:
         # es aendert sich nichts gegenueber frueher.
         # Ein Kachel-Set bringt seine Farben fertig mit und ersetzt die Herleitung
         # aus der Grundfarbe; ausdruecklich gewaehlte Zustandsfarben gelten auch dort.
+        _aufbau, _leiste = _kachel_attr(ui)
         _set = theme_colors.kachel_set(_clean_kachel_set(ui.get("tileSet")),
                                        _clean_kachel_farbton(ui.get("tileHue")),
-                                       _clean_kachel_aktiv(ui.get("tileActive")))
+                                       _clean_kachel_aktiv(ui.get("tileActive")), _aufbau, _leiste)
         if _set:
             v = _set
         else:
             v = dict(theme_colors.derive(ui["baseColor"]) or {}) if ui.get("baseColor") else {}
+            # Ohne Set: ein frei gewaehlter Aufbau bzw. eine Leiste bringt
+            # die Masse mit, auf die er ausgelegt ist
+            v.update(theme_colors.art_masse(_aufbau, _leiste))
         # Ausdruecklich eingestellte Zustandsfarben schlagen die Herleitung.
         # Aber: "nicht gesetzt" gibt es bei states gar nicht - load_theme()
         # fuellt sie immer aus DEFAULT_THEME, und theme.example.json liefert
@@ -217,6 +242,12 @@ class Ansicht:
             _wert = _gewaehlt(_key)
             if _wert:
                 v[_var] = _wert
+        if not _set:
+            # Ohne Set: was ein frei gewaehlter Aufbau bzw. eine Leiste an
+            # Farben braucht (aktive Kachel bei "mitte"), mit den Zustandsfarben
+            if _aufbau == "mitte":
+                v.setdefault("--glow", DEFAULT_THEME["states"]["active"])   # wie im Stylesheet
+            theme_colors.aufbau_ergaenzen(v, _aufbau, _leiste)
         if _gewaehlt("good"):
             # Der Akzent zieht mit der OK-Farbe mit, damit aktiver Tab,
             # Energiefluss-Ring und Kalender ("heute") die eingestellte Farbe
@@ -235,8 +266,7 @@ class Ansicht:
         std = GROESSEN_STANDARD["classic" if _kachel_klassisch(ui) else "neu"]
         # ... ein Kachel-Set bringt eigene Standardgroessen mit (KACHEL_SETS "groessen"),
         # sie gehen vor die globalen (_ui_mit_vorgaben)
-        _ks_e = theme_colors.KACHEL_SETS.get(_clean_kachel_set(ui.get("tileSet")) or "") or {}
-        std = {**std, **(_ks_e.get("groessen") or {})}
+        std = {**std, **theme_colors.kachel_groessen(_clean_kachel_set(ui.get("tileSet")), _kachel_art(ui)[0])}
         for _var, _key in (("--ico-size", "iconSize"), ("--name-size", "nameSize"),
                            ("--sub-size", "subSize"), ("--room-size", "roomSize"),
                            ("--big-size", "bigSize")):
@@ -265,6 +295,16 @@ class Ansicht:
             v["--posring-op"] = f"{rop:.3g}"
             v["--posring-trk"] = f"{rtrk:.3g}"
             v["--posring-w"] = f"{rw}"
+        # Ecken und Rahmen der Kacheln, unabhaengig vom Farbschema (ui.tileRadius,
+        # ui.tileBorder). Die Strichstaerke gilt fuer alle Kacheln und schlaegt
+        # die Rahmenbreiten des Aktiv-Overlays; dessen Deckkraft der inaktiven
+        # Kacheln bleibt, wenn sie dort ausdruecklich eingestellt ist.
+        _form = theme_colors.kachel_form(
+            _clean_kachel_px(ui.get("tileRadius"), theme_colors.KACHEL_RADIUS_MAX),
+            _clean_kachel_px(ui.get("tileBorder"), theme_colors.KACHEL_RAHMEN_MAX))
+        if "--kachel-rand" in _form and not (isinstance(ui.get("overlay"), dict) and "ibord" in ui["overlay"]):
+            _form["--tile-bord"] = _form["--kachel-rand"]
+        v.update(_form)
         if ui.get("font"):
             v["--font"] = ui["font"]
         if ui.get("textColor"):
@@ -340,15 +380,16 @@ class Ansicht:
             # Kachel und Tab-Leiste (html[data-kachelset-aufbau|-leiste], dort
             # haengen die Regeln); die Farben und Masse stehen in vars.
             "tileSet": _clean_kachel_set(ui.get("tileSet")) or "",
-            "tileSetAufbau": theme_colors.kachel_set_art(_clean_kachel_set(ui.get("tileSet")))[0],
-            "tileSetLeiste": theme_colors.kachel_set_art(_clean_kachel_set(ui.get("tileSet")))[1],
+            # Aufbau und Leiste sind frei waehlbar (ui.tileAufbau, ui.tileLeiste),
+            # sonst die des Sets (_kachel_attr)
+            "tileSetAufbau": _kachel_attr(ui)[0],
+            "tileSetLeiste": _kachel_attr(ui)[1],
             # Automatisches Raster: Zielgroesse einer Kachel in px; 0 = festes
             # Raster aus cols/rows (4"-Panel und jedes Profil ohne "auto").
             # Ein Kachel-Set mit Aufbau "zeile" rechnet Zeilen und Spalten immer
             # selbst (raster.js autoRaster, Option zeile), auch ohne "auto".
             "gridAuto": ((_clean_kachelziel(ui.get("tileSize")) or KACHEL_ZIEL_STANDARD)
-                         if (ui.get("grid") == "auto" or theme_colors.kachel_set_art(
-                             _clean_kachel_set(ui.get("tileSet")))[0] == "zeile") else 0),
+                         if (ui.get("grid") == "auto" or _kachel_art(ui)[0] == "zeile") else 0),
             # Feste Breite des Widgets im automatischen Raster in Kachelspalten
             # (hochkant Zeilen); 0 = Automatik, rund PANE_ANTEIL der Spalten.
             "paneCols": _clean_pane_spalten(ui.get("paneCols")) or 0,
@@ -403,6 +444,7 @@ class Ansicht:
                        "cols", "rows", "fill", "baseColor",
                        "overlay", "textColor", "bold", "lang", "player", "panes", "split",
                        "svPane", "scale", "catFilter", "tileLayout", "tileSet", "tileHue", "tileActive",
+                       "tileAufbau", "tileLeiste", "tileRadius", "tileBorder",
                        "grid", "tileSize", "pinMerken", "paneGross",
                        "valueBar", "paneCols", "gesten", "gestenRaum", "gestenHinweis",
                        "nightClock", "nightClockBright", "hausAufbau", "schirm", "kopfFrei", "ohneRaum", "saverAus")}

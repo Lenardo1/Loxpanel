@@ -133,7 +133,7 @@
   .screen.widgettab #playerpane .fp-page{flex:0 0 auto;min-height:100%;box-sizing:border-box;
     display:flex;flex-direction:column;gap:10px;padding:16px;
     background:linear-gradient(180deg,var(--tile),rgba(255,255,255,.015));
-    border:var(--tile-bw,1px) solid var(--tile-bord,var(--line));border-radius:16px;
+    border:var(--tile-bw,1px) solid var(--tile-bord,var(--line));border-radius:var(--pane-radius,16px);
     scroll-snap-align:start;scroll-snap-stop:always;}
   .screen.widgettab #frontpane .fp-page.solo,
   .screen.widgettab #playerpane .fp-page.solo{flex:1 1 0;min-height:0;max-height:100%;overflow:hidden;}
@@ -157,7 +157,7 @@
   .screen.split #playerpane .fp-page{flex:0 0 auto;min-height:100%;box-sizing:border-box;
     display:flex;flex-direction:column;gap:10px;padding:16px;
     background:linear-gradient(180deg,var(--tile),rgba(255,255,255,.015));
-    border:var(--tile-bw,1px) solid var(--tile-bord,var(--line));border-radius:16px;
+    border:var(--tile-bw,1px) solid var(--tile-bord,var(--line));border-radius:var(--pane-radius,16px);
     scroll-snap-align:start;scroll-snap-stop:always;}
   /* Einzel-Seite (Energie/Kamera/Audio): genau EINE Pane hoch (480x480), fuellt sie
      exakt statt content-getrieben zu wachsen. Der Inhalt (quadratisches Radial-SVG,
@@ -550,7 +550,7 @@
      76-px-Symbol statt derselben 16/38 wie eine 170-px-Kachel. Die eingestellten
      Groessen (--name-size usw.) gelten als "bei 170-px-Kachel". */
   .tile{background:linear-gradient(180deg,var(--tile),rgba(var(--wash,255,255,255),.015));
-    border:var(--tile-bw,1px) solid var(--tile-bord,var(--line));border-radius:calc(16px * var(--ks,1));padding:calc(16px * var(--ks,1));
+    border:var(--tile-bw,1px) solid var(--tile-bord,var(--line));border-radius:calc(var(--kachel-radius,16px) * var(--ks,1));padding:calc(16px * var(--ks,1));
     display:flex;flex-direction:column;justify-content:space-between;
     cursor:pointer;user-select:none;overflow:hidden;
     transition:background .16s,border-color .16s,transform .07s;}
@@ -774,7 +774,7 @@
   .grid.lx:not(.list) .tile .bigv small{font-size:.5em;font-weight:400;color:var(--muted);letter-spacing:0;}
   .grid.lx:not(.list) .tile>.tctrls{order:3;margin-top:auto;padding-top:calc(10px * var(--ks,1));gap:calc(8px * var(--ks,1));}
   /* Tasten sind Touch-Ziele: sie wachsen mit dem Faktor der Seite, schrumpfen aber nie */
-  .grid.lx:not(.list) .tile>.tctrls .tb{flex:1 1 0;width:auto;height:calc(44px * max(1, var(--ksg,1)));border-radius:calc(12px * var(--ks,1));}
+  .grid.lx:not(.list) .tile>.tctrls .tb{flex:1 1 0;width:auto;height:calc(44px * max(1, var(--ksg,1)));border-radius:calc(var(--taste-radius,12px) * var(--ks,1));}
   .tctrls .tb.an{background:rgba(var(--on-rgb,224,162,77),.32);color:var(--glow);}   /* aktiver Knopf (eigene Version, z. B. Wallbox-Modus) */
   .grid.lx:not(.list) .tile>.tctrls .tb svg{width:calc(19px * max(1, var(--ksg,1)));height:calc(19px * max(1, var(--ksg,1)));}
   /* Breite Kachel mit Tasten (spielerKachel(), etwa Audio): die rechte Haelfte
@@ -799,7 +799,7 @@
   .grid.lx:not(.list) .tile.spieler.spbreit>.body,
   .grid.lx:not(.list) .tile.spieler.spbreit>.tspark{margin-right:calc(var(--spw) + var(--spgap));}
   .grid.lx:not(.list) .tile.spieler .tplay>.tctrls{margin:0;padding:0;gap:calc(8px * var(--ks,1));}
-  .grid.lx:not(.list) .tile.spieler .tplay>.tctrls .tb{flex:1 1 0;width:auto;height:calc(44px * max(1, var(--ksg,1)));border-radius:calc(12px * var(--ks,1));}
+  .grid.lx:not(.list) .tile.spieler .tplay>.tctrls .tb{flex:1 1 0;width:auto;height:calc(44px * max(1, var(--ksg,1)));border-radius:calc(var(--taste-radius,12px) * var(--ks,1));}
   .grid.lx:not(.list) .tile.spieler .tplay>.tctrls .tb svg{width:calc(19px * max(1, var(--ksg,1)));height:calc(19px * max(1, var(--ksg,1)));}
   /* Enge Kachel (etwa 3x3 auf dem 4"-Panel), gemessen in fitTile(): erst steht
      der Text nur noch einzeilig (eng1), reicht das nicht, faellt die Angabe zum
@@ -826,13 +826,16 @@
      in der Schriftfarbe statt in der Kategoriefarbe (eine Farbe aus "Kacheln
      gestalten" bleibt, --ico-fixed), aktive Kachel auf --kachel-an statt
      getoent, Tasten auf --taste. Zustaende good/crit behalten ihre Regeln. */
-  html[data-kachelset-aufbau] .screen{box-shadow:none;
+  /* Die --k-* gelten auch, wenn nur die Leiste frei gewaehlt ist (Aufbau
+     "neu" oder "classic" ohne data-kachelset-aufbau, ui.tileLeiste). */
+  html[data-kachelset-aufbau] .screen{box-shadow:none;}
+  html[data-kachelset-aufbau] .screen,html[data-kachelset-leiste] .screen{
     --k-abstand:var(--kachel-abstand,10px);--k-innen:var(--feld-innen,10px);
     --k-tabs-h:var(--tabs-hoehe,auto);--k-tab-symbol:var(--tab-symbol,28px);--k-pille-h:var(--pille-h,43px);
     --k-zeile-h:var(--zeile-h,72px);
     --k-rahmen-seite:var(--rahmen-seite,0px);--k-rahmen-unten:var(--rahmen-unten,0px);--k-feld-radius:var(--feld-radius,0px);
     --k-rail:var(--rail-breite,0px);--k-kreis:var(--kreis-d,52px);}
-  html[data-kachelset-aufbau] .screen.schmal{
+  html[data-kachelset-aufbau] .screen.schmal,html[data-kachelset-leiste] .screen.schmal{
     --k-abstand:var(--kachel-abstand-schmal,var(--kachel-abstand,10px));--k-innen:var(--feld-innen-schmal,var(--feld-innen,10px));
     --k-tabs-h:var(--tabs-hoehe-schmal,var(--tabs-hoehe,auto));--k-tab-symbol:var(--tab-symbol-schmal,var(--tab-symbol,28px));
     --k-pille-h:var(--pille-h-schmal,var(--pille-h,43px));
@@ -840,13 +843,14 @@
     --k-rahmen-seite:var(--rahmen-seite-schmal,var(--rahmen-seite,0px));--k-rahmen-unten:var(--rahmen-unten-schmal,var(--rahmen-unten,0px));
     --k-feld-radius:var(--feld-radius-schmal,var(--feld-radius,0px));
     --k-rail:var(--rail-breite-schmal,var(--rail-breite,0px));--k-kreis:var(--kreis-d-schmal,var(--kreis-d,52px));}
-  html[data-kachelset-aufbau] .screen.niedrig{
+  html[data-kachelset-aufbau] .screen.niedrig,html[data-kachelset-leiste] .screen.niedrig{
     --k-tabs-h:var(--tabs-hoehe-schmal,var(--tabs-hoehe,auto));--k-tab-symbol:var(--tab-symbol-schmal,var(--tab-symbol,28px));
     --k-pille-h:var(--pille-h-schmal,var(--pille-h,43px));}
   html[data-kachelset-aufbau] .grid{--gap:var(--k-abstand,10px);--pad:var(--k-innen,10px);}
-  html[data-kachelset-aufbau] .tile:not(.on):not(.good):not(.crit){background:var(--tile);border-color:transparent;}
+  /* Rahmen nur mit eigener Strichstaerke (ui.tileBorder: --kachel-rand, --kachel-rand-an) */
+  html[data-kachelset-aufbau] .tile:not(.on):not(.good):not(.crit){background:var(--tile);border-color:var(--kachel-rand,transparent);}
   html[data-kachelset-aufbau] .tile{border-radius:calc(var(--kachel-radius,16px) * var(--ks,1));box-shadow:var(--kachel-schatten,none);}
-  html[data-kachelset-aufbau] .tile.on{background:var(--kachel-an,var(--tile));border-color:transparent;}
+  html[data-kachelset-aufbau] .tile.on{background:var(--kachel-an,var(--tile));border-color:var(--kachel-rand-an,transparent);}
   html[data-kachelset-aufbau] .tile:not(.on):not(.good):not(.crit) .ico,
   html[data-kachelset-aufbau] .tile:not(.on):not(.good):not(.crit) .icowrap,
   html[data-kachelset-aufbau] .kz-w:not(.on):not(.good):not(.crit) .ico,
@@ -1117,7 +1121,8 @@
   /* Symbol 16 px vom Rand, Text 20 px daneben, Tasten 12 px vom rechten Rand - der Rahmen zaehlt mit */
   html[data-kachelset-aufbau="zeile"] .grid.lx:not(.list) .tile{flex-direction:row;align-items:center;justify-content:flex-start;
     gap:20px;padding:0 calc(12px - var(--tile-bw,1px)) 0 calc(16px - var(--tile-bw,1px));}
-  html[data-kachelset-aufbau="zeile"] .grid.lx:not(.list) .tile:not(.crit){background:var(--kachel-flaeche,var(--tile));border-color:transparent;}
+  html[data-kachelset-aufbau="zeile"] .grid.lx:not(.list) .tile:not(.crit){background:var(--kachel-flaeche,var(--tile));border-color:var(--kachel-rand,transparent);}
+  html[data-kachelset-aufbau="zeile"] .grid.lx:not(.list) .tile.on:not(.crit){border-color:var(--kachel-rand-an,transparent);}
   /* gedrueckt hellt die Zeile auf statt zu schrumpfen - nicht, wenn der Finger auf einer Taste liegt */
   html[data-kachelset-aufbau="zeile"] .grid.lx:not(.list) .tile:active{transform:none;}
   html[data-kachelset-aufbau="zeile"] .grid.lx:not(.list) .tile:not(.crit):active:not(:has(.tb:active)){background:rgba(var(--wash,255,255,255),.15);}

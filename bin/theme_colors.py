@@ -738,22 +738,138 @@ def _aktiv(eintrag: dict, wert) -> str:
     return wert if wert in keys else eintrag["aktiv"]["standard"]
 
 
-def kachel_set(name, farbton=None, aktiv=None) -> dict | None:
+# ---- Kachel-Aufbau und Tab-Leiste unabhaengig vom Farbschema --------------
+# Aufbau und Leiste eines Sets sind nur sein Vorschlag: ui.tileAufbau und
+# ui.tileLeiste waehlen sie frei, zu jedem Set und auch ohne Set (Farben aus
+# der Grundfarbe). "neu" und "classic" sind die Aufbauten ohne Set-Regeln
+# (kein html[data-kachelset-aufbau]), "standard" die Leiste ohne Set-Regeln.
+KACHEL_AUFBAUTEN = ("neu", "classic", "lx", "kreis", "mitte", "zeile")
+KACHEL_LEISTEN = ("standard", "pille", "oben", "links", "reiter")
+# Anzeige im Konfigurator (i18n.js uebersetzt sie)
+AUFBAU_LABEL = {"neu": "Neu (Zustand groß)", "classic": "Klassisch", "lx": "Flach (Loxone-App)",
+                "kreis": "Symbol im Kreis", "mitte": "Symbol mittig", "zeile": "Breite Zeilen"}
+LEISTE_LABEL = {"standard": "Standard (unten)", "pille": "Pille unten", "oben": "Nur Symbole oben",
+                "links": "Seitenleiste links", "reiter": "Pille mit Namen"}
+# Masse, die zum Aufbau bzw. zur Leiste gehoeren statt zu den Farben. Waehlt
+# eine Ansicht einen anderen Aufbau oder eine andere Leiste als ihr Set, kommen
+# diese Masse von dem Set, das den Aufbau bzw. die Leiste mitbringt ("Heimat").
+_AUFBAU_MASSE = ("--kreis-", "--zeile-")
+_LEISTE_MASSE = ("--tabs-hoehe", "--pille-", "--leiste-voll-ab", "--tab-symbol", "--tab-schrift",
+                 "--rahmen-seite", "--rahmen-unten", "--feld-radius", "--rail-breite")
+# Ecken (ui.tileRadius, px bei 170-px-Kachel) und Rahmen (ui.tileBorder, px)
+KACHEL_RADIUS_MAX = 40
+KACHEL_RAHMEN_MAX = 6
+# Deckung des Rahmens: inaktiv aus der Auflagefarbe, aktiv aus der Aktiv-Farbe
+RAHMEN_DECKUNG, RAHMEN_AN_DECKUNG = 0.3, 0.75
+
+
+def _heimat(feld: str, wert: str) -> dict:
+    """Erstes Set, das diesen Aufbau bzw. diese Leiste mitbringt, sonst {}."""
+    return next((e for e in KACHEL_SETS.values() if e[feld] == wert), {})
+
+
+def _masse_von(eintrag: dict, praefixe: tuple) -> dict:
+    return {k: w for k, w in (eintrag.get("masse") or {}).items() if k.startswith(praefixe)}
+
+
+def art_masse(aufbau: str = "", leiste: str = "", basis: dict | None = None,
+              set_aufbau: str = "", set_leiste: str = "") -> dict:
+    """Masse aus `basis` (Masse des Sets), dazu die von Aufbau und Leiste, wo
+    die gewaehlten nicht die des Sets sind: deren Masse kommen dann vom Set,
+    das sie mitbringt."""
+    m = dict(basis or {})
+    for wert, eigen, feld, praefixe in ((aufbau, set_aufbau, "aufbau", _AUFBAU_MASSE),
+                                        (leiste, set_leiste, "leiste", _LEISTE_MASSE)):
+        if wert == eigen:
+            continue
+        for k in [k for k in m if k.startswith(praefixe)]:
+            del m[k]
+        if wert:
+            m.update(_masse_von(_heimat(feld, wert), praefixe))
+    return m
+
+
+def kachel_groessen(name, aufbau: str | None = None) -> dict:
+    """Standardgroessen, die Set und Aufbau mitbringen: die des Sets, wenn
+    sein eigener Aufbau gilt, sonst die des Sets, das den Aufbau mitbringt."""
+    e = KACHEL_SETS.get(name) if isinstance(name, str) else None
+    if e and (aufbau is None or aufbau == e["aufbau"]):
+        return dict(e.get("groessen") or {})
+    if aufbau in ("lx", "kreis", "mitte", "zeile"):
+        return dict(_heimat("aufbau", aufbau).get("groessen") or {})
+    return {}
+
+
+def aufbau_ergaenzen(v: dict, aufbau: str, leiste: str = "") -> dict:
+    """Farben, die ein frei gewaehlter Aufbau bzw. eine Leiste braucht und die
+    das Farbschema nicht fuer ihn gerechnet hat.
+
+    "mitte" kippt die aktive Kachel ganz um. Rechnet das Schema dafuer keine
+    eigene Schrift (--kachel-an-ink), wird die aktive Kachel die Aktiv-Farbe
+    mit ihrer Gegenschrift. Jeder
+    andere Aufbau schreibt --ink auf die aktive Kachel: traegt sie die nicht
+    (aktive Kachel "dunkel" des Touch-Sets), bleibt sie auf --tile.
+    Leisten mit Flaeche (pille, reiter, links) brauchen --ink auf --tabbar."""
+    if aufbau == "mitte":
+        if "--kachel-an-ink" not in v and _HEX.match(v.get("--glow", "")):
+            an = v["--glow"]
+            schrift = schrift_auf(an)
+            deckung = 0.7
+            while kontrast(ueber(schrift, an, deckung), an) < AA and deckung < 1:
+                deckung = min(1, deckung + 0.05)
+            v["--kachel-an"], v["--kachel-an-ink"] = an, schrift
+            v["--kachel-an-muted"] = ueber(schrift, an, deckung)
+    elif _HEX.match(v.get("--kachel-an", "")) and _HEX.match(v.get("--ink", "")) \
+            and kontrast(v["--ink"], v["--kachel-an"]) < AA and v.get("--tile"):
+        v["--kachel-an"] = v["--tile"]
+    if leiste in ("pille", "reiter", "links") and _HEX.match(v.get("--tabbar", "")) \
+            and _HEX.match(v.get("--ink", "")) and kontrast(v["--ink"], v["--tabbar"]) < AA and v.get("--tile"):
+        v["--tabbar"] = v["--tile"]
+    return v
+
+
+def kachel_form(radius=None, rahmen=None) -> dict:
+    """CSS-Variablen fuer Ecken und Rahmen der Kacheln, unabhaengig vom
+    Farbschema. radius in px (0 = eckig), rahmen Strichstaerke in px (0 =
+    ohne); None laesst Schema bzw. Standard stehen."""
+    v = {}
+    if radius is not None:
+        v["--kachel-radius"] = f"{radius}px"
+        v["--taste-radius"] = f"{round(radius * 0.6)}px"
+        v["--pane-radius"] = f"{radius}px"
+    if rahmen is not None:
+        v["--tile-bw"] = f"{rahmen}px"
+        v["--ov-bw"] = f"{rahmen}px"
+        v["--kachel-rand"] = f"rgba(var(--wash,255,255,255),{RAHMEN_DECKUNG:g})" if rahmen else "transparent"
+        v["--kachel-rand-an"] = f"rgba(var(--on-rgb,224,162,77),{RAHMEN_AN_DECKUNG:g})" if rahmen else "transparent"
+    return v
+
+
+def kachel_set(name, farbton=None, aktiv=None, aufbau=None, leiste=None) -> dict | None:
     """CSS-Variablen eines Kachel-Sets (Farben und Masse), None bei unbekanntem
     Namen. farbton und aktiv gelten fuer ein Set mit Rechnung (satz), ungueltig
-    oder fehlend gilt dessen Standard. Jedes Mal ein eigenes dict (der Aufrufer
-    ergaenzt es)."""
+    oder fehlend gilt dessen Standard. aufbau und leiste: frei gewaehlte Art
+    (html[data-kachelset-aufbau|-leiste], "" = ohne Set-Regeln), None = die des
+    Sets. Jedes Mal ein eigenes dict (der Aufrufer ergaenzt es)."""
     eintrag = KACHEL_SETS.get(name) if isinstance(name, str) else None
     if not eintrag:
         return None
+    aufbau = eintrag["aufbau"] if aufbau is None else aufbau
+    leiste = eintrag["leiste"] if leiste is None else leiste
     v = dict(eintrag.get("farben") or {})
     if "satz" in eintrag:
         v.update(touch_satz(_farbton(eintrag, farbton), _aktiv(eintrag, aktiv) == "hell"))
-    _ergaenzen(v, kippt=eintrag["aufbau"] == "mitte")
+    if aufbau != "mitte" and _HEX.match(v.get("--kachel-an", "")) and kontrast(v["--ink"], v["--kachel-an"]) < AA:
+        # Die aktive Kachel kippt nur bei "mitte" um; sonst steht --ink auf
+        # ihr, und das traegt eine dunkle aktive Kachel des Touch-Sets nicht
+        for k in ("--kachel-an", "--kachel-an-ink", "--kachel-an-muted"):
+            v.pop(k, None)
+    _ergaenzen(v, kippt=aufbau == "mitte")
+    aufbau_ergaenzen(v, aufbau, leiste)
     for rolle, tripel in _SET_TRIPEL.items():
         if _HEX.match(v.get(rolle, "")):
             v[tripel] = "%d,%d,%d" % _rgb(v[rolle])
-    v.update(eintrag.get("masse") or {})
+    v.update(art_masse(aufbau, leiste, eintrag.get("masse"), eintrag["aufbau"], eintrag["leiste"]))
     return v
 
 
@@ -819,3 +935,19 @@ def kachel_set_liste() -> list[dict]:
             eintrag["aktiv"] = e["aktiv"]
         liste.append(eintrag)
     return liste
+
+
+def kachel_arten() -> dict:
+    """Auswahl von Kachel-Aufbau und Tab-Leiste fuer den Konfigurator, je mit
+    den Massen, die sie mitbringen (fuer die Rasterrechnung) und beim Aufbau
+    seinen Standardgroessen: {aufbauten: [{key, label, masse, groessen}],
+    leisten: [{key, label, masse}], radiusMax, rahmenMax}."""
+    return {
+        "aufbauten": [{"key": k, "label": AUFBAU_LABEL[k],
+                       "masse": _masse_von(_heimat("aufbau", k), _AUFBAU_MASSE),
+                       "groessen": kachel_groessen(None, k)} for k in KACHEL_AUFBAUTEN],
+        "leisten": [{"key": k, "label": LEISTE_LABEL[k],
+                     "masse": _masse_von(_heimat("leiste", k), _LEISTE_MASSE)} for k in KACHEL_LEISTEN],
+        "aufbauPraefixe": list(_AUFBAU_MASSE), "leistePraefixe": list(_LEISTE_MASSE),
+        "radiusMax": KACHEL_RADIUS_MAX, "rahmenMax": KACHEL_RAHMEN_MAX,
+    }

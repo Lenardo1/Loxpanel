@@ -139,6 +139,73 @@ const BASE_COLORS = [
   {v:'#cedcdd',n:'Eisblau'},   {v:'#3e4468',n:'Marineblau'}, {v:'#3e5240',n:'Tannengrün'},
   {v:'#a8ad93',n:'Salbei'},    {v:'#ec9a80',n:'Lachs'},      {v:'#7a3f1e',n:'Nussbraun'}
 ];
+// ---- Kachel-Aufbau und Tab-Leiste unabhaengig vom Farbschema ----
+// (ui.tileAufbau, ui.tileLeiste; theme_colors.kachel_arten ueber /api/meta
+// kachelArten). Wie ansicht.py _kachel_art: frei gewaehlt, sonst die des Sets,
+// ohne Set "classic"/"neu" aus ui.tileLayout und die Standardleiste.
+function kachelArten(){ return (META&&META.kachelArten)||{aufbauten:[], leisten:[], aufbauPraefixe:[], leistePraefixe:[]}; }
+function kachelArtMeta(feld, key){ return (kachelArten()[feld]||[]).find(x=>x.key===key)||null; }
+function kachelArtWahl(tileSet, layout, aufbau, leiste){
+  const s=kachelSetMeta(tileSet);
+  const a=kachelArtMeta('aufbauten', aufbau) ? aufbau : (s ? s.aufbau : (layout==='classic' ? 'classic' : 'neu'));
+  const l=kachelArtMeta('leisten', leiste) ? leiste : (s ? s.leiste : 'standard');
+  return {aufbau:a, leiste:l};
+}
+function kachelArtUi(ui){ ui=ui||{}; return kachelArtWahl(ui.tileSet, ui.tileLayout, ui.tileAufbau, ui.tileLeiste); }
+// Masse wie theme_colors.art_masse: die des Sets, Aufbau- und Leisten-Masse
+// von der gewaehlten Art, wo sie nicht die des Sets ist.
+function kachelArtMasse(tileSet, aufbau, leiste){
+  const s=kachelSetMeta(tileSet), m=Object.assign({}, (s&&s.masse)||{}), A=kachelArten();
+  [['aufbauten', aufbau, s&&s.aufbau, A.aufbauPraefixe||[]], ['leisten', leiste, s&&s.leiste, A.leistePraefixe||[]]].forEach(([feld, wert, eigen, pr])=>{
+    const meta=kachelArtMeta(feld, wert); if(!meta || wert===eigen) return;
+    Object.keys(m).forEach(k=>{ if(pr.some(p=>k.indexOf(p)===0)) delete m[k]; });
+    Object.assign(m, meta.masse||{}); });
+  return m;
+}
+// Standardgroessen von Set und Aufbau wie theme_colors.kachel_groessen
+function kachelArtGroessen(tileSet, aufbau){
+  const s=kachelSetMeta(tileSet);
+  if(s && (!aufbau || aufbau===s.aufbau)) return s.groessen||{};
+  const a=kachelArtMeta('aufbauten', aufbau); return (a&&a.groessen)||{};
+}
+// Ecken (ui.tileRadius) und Rahmen (ui.tileBorder): leer = vom Farbschema
+const KACHEL_ECKEN=[{v:0,n:'Eckig'},{v:4,n:'Kaum gerundet'},{v:10,n:'Leicht gerundet'},{v:16,n:'Gerundet'},{v:24,n:'Stark gerundet'},{v:32,n:'Sehr rund'}];
+function kachelGestaltungFelder(ui){
+  ui=ui||{}; const s=kachelSetMeta(ui.tileSet), A=kachelArten();
+  const vom=s ? T('Wie Farbschema') : T('Standard');
+  const sel=(id, wert, opts)=>'<select id="'+id+'" style="width:100%;max-width:none">'+opts.map(o=>
+    '<option value="'+esc(String(o.v))+'"'+(String(o.v)===String(wert==null?'':wert)?' selected':'')+'>'+esc(o.n)+'</option>').join('')+'</select>';
+  const feld=(lbl, inhalt)=>'<div class="field" style="max-width:none;min-width:240px"><label class="lbl">'+lbl+'</label>'+inhalt+'</div>';
+  const setArt=s ? kachelArtWahl(ui.tileSet, '', '', '') : null;
+  const aufbauStd=s ? vom+' ('+T((kachelArtMeta('aufbauten', setArt.aufbau)||{}).label||'')+')' : vom+' ('+T(ui.tileLayout==='classic'?'Klassisch':'Neu (Zustand groß)')+')';
+  const leisteStd=s ? vom+' ('+T((kachelArtMeta('leisten', setArt.leiste)||{}).label||'')+')' : vom+' ('+T('Standard (unten)')+')';
+  const rMax=A.radiusMax||40, bMax=A.rahmenMax||6;
+  return '<div class="sizes">'+
+    feld(T('Kachel-Aufbau'), sel('fTileAufbau', ui.tileAufbau||'', [{v:'',n:aufbauStd}].concat((A.aufbauten||[]).map(a=>({v:a.key,n:T(a.label)})))))+
+    feld(T('Tab-Leiste'), sel('fTileLeiste', ui.tileLeiste||'', [{v:'',n:leisteStd}].concat((A.leisten||[]).map(a=>({v:a.key,n:T(a.label)})))))+
+    feld(T('Ecken'), sel('fTileRadius', ui.tileRadius, [{v:'',n:vom}].concat(KACHEL_ECKEN.filter(e=>e.v<=rMax).map(e=>({v:e.v,n:T(e.n)+' ('+e.v+' px)'})))))+
+    feld(T('Rahmen (Strichstärke)'), sel('fTileBorder', ui.tileBorder, [{v:'',n:vom},{v:0,n:T('Ohne Rahmen')}].concat(
+      Array.from({length:bMax}, (_, i)=>({v:i+1, n:(i+1)+' px'})))))+
+  '</div>';
+}
+// Erste Zeile der Auswahl nach einem Wechsel des Sets neu beschriften
+function kachelGestaltungStd(ui){
+  const tmp=document.createElement('div'); tmp.innerHTML=kachelGestaltungFelder(ui);
+  ['fTileAufbau','fTileLeiste','fTileRadius','fTileBorder'].forEach(id=>{
+    const alt=document.getElementById(id), neu=tmp.querySelector('#'+id);
+    if(alt && neu && alt.options[0] && neu.options[0]) alt.options[0].textContent=neu.options[0].textContent; });
+}
+// Bindet die Felder: ui() ist das ui-Objekt, fertig() laeuft nach jeder Aenderung
+function kachelGestaltungBinden(ui, fertig){
+  const zahl=(id, key)=>{ const el=document.getElementById(id); if(!el) return;
+    el.onchange=()=>{ const u=ui(); if(el.value==='') delete u[key]; else u[key]=Number(el.value); fertig(); }; };
+  const text=(id, key)=>{ const el=document.getElementById(id); if(!el) return;
+    el.onchange=()=>{ const u=ui(); if(el.value) u[key]=el.value; else delete u[key];
+      if(key==='tileAufbau') delete u.tileLayout;   // ersetzt den alten Schalter Neu/Klassisch
+      fertig(); }; };
+  text('fTileAufbau','tileAufbau'); text('fTileLeiste','tileLeiste');
+  zahl('fTileRadius','tileRadius'); zahl('fTileBorder','tileBorder');
+}
 // ---- Kachel-Set (ui.tileSet; theme_colors.KACHEL_SETS ueber /api/meta) ----
 function kachelSetMeta(k){ return ((META&&META.kachelSets)||[]).find(x=>x.key===k)||null; }
 function ksFarbton(ui, s){ const v=parseInt(ui.tileHue); return (v>=0 && v<360) ? v : s.farbton.standard; }
@@ -158,7 +225,7 @@ function kachelSetKarten(ui){
     mini+'<b>'+esc(label)+'</b><span class="ks-info">'+esc(info)+'</span></button>';
   const grund='<span class="ks-mini grund">'+BASE_COLORS.slice(0,4).map(c=>'<i style="background:'+esc(c.v)+'"></i>').join('')+'</span>';
   return '<div class="ks-karten" role="group" aria-label="'+esc(T('Kachel-Set'))+'">'+
-    karte('', T('Eigene Farben'), T('Ohne Set: Farben aus der Grundfarbe, Kachel-Aufbau frei wählbar.'), grund)+
+    karte('', T('Eigene Farben'), T('Ohne Set: Farben aus der Grundfarbe.'), grund)+
     ((META&&META.kachelSets)||[]).map(ks=>karte(ks.key, T(ks.label), T(ks.info), kachelSetMini(ks.vorschau))).join('')+'</div>';
 }
 // Karten nach einer Wahl umstellen (ohne neu zu zeichnen)
@@ -229,9 +296,11 @@ function kachelSetExtraBinden(host, ui, fertig){
 // Breite (railW) statt Hoehe, "oben" steht die Leiste ueber dem Raster und
 // ein Rahmen geht ab (rahmenX links und rechts, rahmenY unten), dazu Abstand
 // und Innenrand des Rasters. Ohne Set die Masse der Visu (VISU_MASSE).
-function leisteMasse(setKey, vw, vh){
-  const s=kachelSetMeta(setKey), M=LoxRaster.VISU_MASSE, art=(s&&s.leiste)||'';
-  const mass=(n,r)=>LoxRaster.leisteMass((s&&s.masse)||{}, n, vw, vh, r);
+// leiste: frei gewaehlte Leiste (ui.tileLeiste), sonst die des Sets.
+function leisteMasse(setKey, vw, vh, leiste){
+  const s=kachelSetMeta(setKey), M=LoxRaster.VISU_MASSE, art=kachelArtWahl(setKey, '', '', leiste).leiste;
+  const masse=kachelArtMasse(setKey, '', leiste);
+  const mass=(n,r)=>LoxRaster.leisteMass(masse, n, vw, vh, r);
   const lm={art:art, gap:mass('--kachel-abstand',M.gap), pad:mass('--feld-innen',M.pad),
             tabsH:mass('--tabs-hoehe',M.tabsH), railW:0, rahmenX:0, rahmenY:0};
   if(art==='links'){ lm.railW=mass('--rail-breite',0); lm.tabsH=0; }
