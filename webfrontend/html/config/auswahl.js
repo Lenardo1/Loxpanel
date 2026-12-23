@@ -17,7 +17,7 @@ const BAUSTEIN_ART={
   Radio:'Radio', Wallbox2:'Wallbox', PoolController:'Pool', Sauna:'Sauna', Ventilation:'Lüftung', Hourcounter:'Betriebsstunden',
   MailBox:'Briefkasten', AalSmartAlarm:'Notruf', Tracker:'Protokoll', LoadManager:'Lastmanager', Daytimer:'Schaltuhr'
 };
-function bausteinArt(c){ return BAUSTEIN_ART[c.type] || ((META.cats||[]).find(k=>k.uuid===c.cat)||{}).name || c.type || ''; }
+function bausteinArt(c){ return (BAUSTEIN_ART[c.type] && T(BAUSTEIN_ART[c.type])) || ((META.cats||[]).find(k=>k.uuid===c.cat)||{}).name || c.type || ''; }
 function bausteinSymbol(c){ return (c&&c.iconUrl) ? '<span class="tico" style="--u:url(\''+esc(c.iconUrl)+'\')"></span>' : '<span class="tico gen"></span>'; }
 
 (function(){

@@ -14,9 +14,9 @@ $('#at_send').onclick=async()=>{
   try{
     const r=await fetch('/api/testtone',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({panel})});
     const j=await r.json();
-    if(j.ok){ flash($('#at_toast'), j.sent? ('✓ an '+j.sent+' '+(j.sent>1?'Geräte':'Gerät')+' gesendet') : 'Kein Gerät verbunden (Kiosk offen?)', j.sent>0); }
-    else flash($('#at_toast'), j.error||'Fehler', false);
-  }catch(e){ flash($('#at_toast'),'Fehler: '+e,false); }
+    if(j.ok){ flash($('#at_toast'), j.sent? ('✓ '+T('an {n} gesendet').replace('{n}', j.sent+' '+(j.sent>1?T('Geräte'):T('Gerät')))) : T('Kein Gerät verbunden (Kiosk offen?)'), j.sent>0); }
+    else flash($('#at_toast'), j.error||T('Fehler'), false);
+  }catch(e){ flash($('#at_toast'),T('Fehler')+': '+e,false); }
   $('#at_send').disabled=false;
 };
 

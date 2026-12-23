@@ -749,7 +749,7 @@ function renderTileEditor(){
       '<div class="ipick" id="ipick"></div>'+
       '<div class="frow" style="margin-top:8px"><label class="lbl">Aktiv-Overlay</label>'+
         '<span class="tgl'+(ov.overlay?' on':'')+'" id="tOvOn" title="Für diese Kachel abweichend">◐</span>'+
-        '<span style="color:var(--muted);font-size:12.5px">abweichend von der Ansicht</span></div>'+
+        '<span style="color:var(--muted);font-size:12.5px">'+T('abweichend von der Ansicht')+'</span></div>'+
       '<div class="ovwrap" id="tOvBox"'+(ov.overlay?'':' style="display:none"')+'>'+
         '<div class="ovprev"><div class="ovtile on" id="tovPrev">An</div>'+
           '<div class="ovtile off" id="tovPrevOff">Aus</div></div>'+
