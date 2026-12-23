@@ -175,8 +175,21 @@ async def test_dns_rebinding_host(client, monkeypatch):
         assert (await client.get("/api/mode/x", headers={"Host": host})).status == 200, host
     monkeypatch.setenv("LOXPANEL_HOSTNAMEN", "lox.example.de, x.y")
     assert (await client.get("/api/mode/x", headers={"Host": "lox.example.de:8099"})).status == 200
-    # Statische Seiten bleiben erreichbar (nur /api und /ws)
-    assert (await client.get("/", headers={"Host": "evil.example"})).status == 200
+    # Seiten unter fremdem Namen: Erklaerung im Browser statt stummer Visu
+    r = await client.get("/", headers={"Host": "evil.example"})
+    assert r.status == 403 and "LOXPANEL_HOSTNAMEN" in await r.text()
+    assert "&lt;b&gt;" in await (await client.get("/", headers={"Host": "<b>.example"})).text()
+    assert (await client.get("/", headers={"Host": "lox.example.de"})).status == 200
+    # .box ist eine oeffentliche Endung, .fritz.box bleibt Heimnetz
+    assert not S.zulaessiger_host("angreifer.box") and S.zulaessiger_host("loxberry.fritz.box")
+
+
+async def test_rebinding_hinter_proxy(client):
+    """Proxy schreibt Host um, der Name aus dem Browser steht in X-Forwarded-Host."""
+    kopf = {"Host": "127.0.0.1:8099", "X-Forwarded-Host": "evil.example", "Origin": "http://evil.example"}
+    assert (await client.get("/api/mode/x", headers=kopf)).status == 403
+    kopf = {"Host": "127.0.0.1:8099", "X-Forwarded-Host": "panel.lan", "Origin": "http://panel.lan"}
+    assert (await client.get("/api/mode/x", headers=kopf)).status == 200
 
 
 def test_gleiche_herkunft_hinter_proxy():

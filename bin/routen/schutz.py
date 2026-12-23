@@ -16,6 +16,7 @@ Drei Arten von Routen:
 Die Middleware haengt main() in webvisu.py an."""
 from __future__ import annotations
 
+import html
 import ipaddress
 import logging
 import os
@@ -44,8 +45,9 @@ OFFEN_PRAEFIX = ("/api/mode/",)
 # Host-Namen, die im Heimnetz ueblich sind. Andere Namen sieht der Server bei
 # DNS-Rebinding (eine fremde Seite loest ihren Namen auf die LAN-Adresse auf);
 # eigene Namen traegt LOXPANEL_HOSTNAMEN ein (durch Komma getrennt).
+# Nicht ".box": das ist eine oeffentliche Endung, ".fritz.box" reicht.
 HEIM_ENDUNGEN = (".local", ".lan", ".home", ".internal", ".intranet", ".localdomain",
-                 ".home.arpa", ".fritz.box", ".box", ".router", ".corp", ".private")
+                 ".home.arpa", ".fritz.box", ".router", ".corp", ".private")
 
 _gewarnt: set[str] = set()
 
@@ -100,15 +102,26 @@ def _gleiche_herkunft(origin: str, host: str) -> bool:
     return o.hostname.lower() == hname and port == hport
 
 
+def host_fehler(request: web.Request) -> str | None:
+    """Host-Name nicht freigegeben -> der Name, sonst None. Hinter einem Reverse
+    Proxy steht der Name aus dem Browser in X-Forwarded-Host: der muss auch passen."""
+    for host in (request.headers.get("Host", ""),
+                 request.headers.get("X-Forwarded-Host", "").split(",")[0]):
+        if host and not zulaessiger_host(host):
+            name = _hostname(host)
+            if name not in _gewarnt:
+                _gewarnt.add(name)
+                log.warning("Aufruf mit Host-Namen %r abgewiesen (moegliches DNS-Rebinding). "
+                            "Eigene Namen in LOXPANEL_HOSTNAMEN eintragen.", name)
+            return name
+    return None
+
+
 def herkunft_fehler(request: web.Request) -> str | None:
     """Warum dieser Aufruf von woanders kommt -> Text, sonst None."""
     host = request.headers.get("Host", "")
-    if not zulaessiger_host(host):
-        name = _hostname(host)
-        if name not in _gewarnt:
-            _gewarnt.add(name)
-            log.warning("Aufruf mit Host-Namen %r abgewiesen (moegliches DNS-Rebinding). "
-                        "Eigene Namen in LOXPANEL_HOSTNAMEN eintragen.", name)
+    name = host_fehler(request)
+    if name is not None:
         return f"Host-Name {name!r} ist nicht freigegeben (LOXPANEL_HOSTNAMEN)"
     if request.headers.get("Sec-Fetch-Site", "").lower() == "cross-site":
         return "Aufruf von einer fremden Webseite"
@@ -144,10 +157,37 @@ def _abgewiesen(status: int, text: str, **mehr) -> web.Response:
     return web.json_response({"ok": False, "error": text, **mehr}, status=status)
 
 
+def _host_seite(name: str) -> web.Response:
+    """Erklaerung im Browser statt einer Visu, die sich nie verbindet."""
+    n = html.escape(name)
+    text = (
+        "<!DOCTYPE html><html lang='de'><head><meta charset='utf-8'>"
+        "<meta name='viewport' content='width=device-width,initial-scale=1'>"
+        "<title>LoxPanel: Host-Name nicht freigegeben</title></head>"
+        "<body style='font-family:system-ui,sans-serif;max-width:40em;margin:3em auto;padding:0 1em;line-height:1.5'>"
+        f"<h1>Host-Name „{n}“ ist nicht freigegeben</h1>"
+        "<p>LoxPanel antwortet nur unter IP-Adressen, Namen ohne Punkt, Heimnetz-Namen "
+        "(z.&nbsp;B. <code>.local</code>, <code>.lan</code>, <code>.fritz.box</code>) und eigens "
+        "freigegebenen Namen. Das schützt vor Webseiten, die ihren Namen auf die Adresse im "
+        "Heimnetz umbiegen (DNS-Rebinding).</p>"
+        f"<p>Um LoxPanel unter <code>{n}</code> zu öffnen, den Namen freigeben:</p><ul>"
+        "<li>LoxBerry: im Plugin LoxPanel unter „Eigene Host-Namen“ eintragen.</li>"
+        "<li>Docker: Umgebungsvariable <code>LOXPANEL_HOSTNAMEN</code> setzen (mehrere durch Komma) "
+        "und den Container neu starten.</li></ul>"
+        "<p>Oder LoxPanel über die IP-Adresse öffnen.</p></body></html>")
+    return web.Response(status=403, text=text, content_type="text/html",
+                        headers={"Cache-Control": "no-store"})
+
+
 @web.middleware
 async def schutz(request: web.Request, handler):
     pfad = request.path
-    if pfad.startswith("/api/") or pfad == "/ws":
+    if not (pfad.startswith("/api/") or pfad == "/ws"):
+        # Seiten und Bilder: bei fremdem Host-Namen gleich erklaeren, woran es liegt
+        name = host_fehler(request)
+        if name is not None:
+            return _host_seite(name)
+    else:
         grund = herkunft_fehler(request)
         if grund:
             return _abgewiesen(403, grund)
