@@ -599,8 +599,8 @@ volumes:
     <!-- ================================================================ -->
     <section class="kap" id="schnittstellen">
       <h2><span class="nr">10</span>Schnittstellen für Loxone</h2>
-      <p>Diese Adressen lassen sich aus Loxone Config als virtueller HTTP-Ausgang aufrufen. Ohne <code>panel=</code> oder <code>device=</code> gelten sie für alle offenen Geräte. Sie brauchen kein Kennwort, nehmen aber keine Aufrufe von fremden Webseiten an.</p>
-      <div class="tipp"><p><b>Kennwort und Host-Namen:</b> Der Konfigurator und alle Einstellungen sind durch ein Kennwort geschützt, das beim ersten Öffnen festgelegt wird (ändern unter Einstellungen → Zugang). Wer den Server über einen eigenen DNS-Namen aufruft, der nicht auf <code>.local</code>, <code>.lan</code>, <code>.home</code>, <code>.fritz.box</code> o. ä. endet, trägt ihn in die Umgebungsvariable <code>LOXPANEL_HOSTNAMEN</code> ein (mehrere durch Komma); IP-Adressen und Namen ohne Punkt gehen immer.</p></div>
+      <p>Diese Adressen lassen sich aus Loxone Config als virtueller HTTP-Ausgang aufrufen. Ohne <code>panel=</code> oder <code>device=</code> gelten sie für alle offenen Geräte. Sie brauchen kein Kennwort. An Einstellungen und Kennwörter kommt man über sie nicht.</p>
+      <div class="tipp"><p><b>Kennwort und Host-Namen:</b> Der Konfigurator und alle Einstellungen sind durch ein Kennwort geschützt, das beim ersten Öffnen festgelegt wird (ändern unter Einstellungen → Zugang). Wer den Server über einen eigenen DNS-Namen aufruft, der nicht auf <code>.local</code>, <code>.lan</code>, <code>.home</code>, <code>.fritz.box</code> o. ä. endet, gibt ihn frei: auf dem LoxBerry im Plugin-Widget unter „Eigene Host-Namen“, bei Docker in der Umgebungsvariable <code>LOXPANEL_HOSTNAMEN</code> (mehrere durch Komma). IP-Adressen und Namen ohne Punkt gehen immer.</p></div>
       <div class="tab"><table>
         <thead><tr><th>Adresse</th><th>Wirkung</th></tr></thead>
         <tbody>

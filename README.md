@@ -410,13 +410,22 @@ also ohne Änderung weiter.
 | Android-App (eingebauter Server) | am Tablet selbst `http://localhost:8099/config` öffnen, dort geht es ohne Kennwort |
 | Docker, Linux | die Datei `zugang.json` im Config-Ordner löschen, danach fragt der Konfigurator nach einem neuen |
 
-**Aufrufe fremder Webseiten** nimmt LoxPanel nicht an: Ein Browser darf die
-Schnittstellen nur von einer Seite von LoxPanel selbst aus aufrufen. Dazu gehört
-eine Prüfung des Host-Namens. IP-Adressen, Namen ohne Punkt (`loxberry`) und
-übliche Heimnetz-Namen (`.local`, `.lan`, `.home`, `.fritz.box`, `.home.arpa` u. a.)
-gehen immer. Wer LoxPanel über einen eigenen DNS-Namen aufruft (z. B.
-`lox.meinedomain.de`, auch hinter einem Reverse Proxy), trägt ihn in die
-Umgebungsvariable `LOXPANEL_HOSTNAMEN` ein, mehrere durch Komma getrennt.
+**Aufrufe fremder Webseiten:** Einstellungen, Kennwörter und die Verbindung der
+Visu (`/ws`) erreicht ein Browser nur von einer Seite von LoxPanel selbst aus.
+Die offenen Schnittstellen für Loxone (`/api/mode`, `/api/goto`, `/api/notify`,
+`/api/display`, `/api/reload`) sind einfache Adressaufrufe ohne Kennwort. Bei
+`http://` mit IP-Adresse schicken Browser nicht immer mit, von welcher Seite
+ein Aufruf kommt. Eine fremde Webseite, die jemand im Heimnetz öffnet, kann
+diese Adressen deshalb mitunter aufrufen, also etwa den Modus umschalten oder
+eine Meldung einblenden. An Einstellungen und Kennwörter kommt sie so nicht.
+
+**Host-Namen:** LoxPanel antwortet nur unter IP-Adressen, Namen ohne Punkt
+(`loxberry`) und üblichen Heimnetz-Namen (`.local`, `.lan`, `.home`, `.fritz.box`,
+`.home.arpa` u. a.). Wer LoxPanel über einen eigenen DNS-Namen aufruft (z. B.
+`lox.meinedomain.de`, auch hinter einem Reverse Proxy), gibt ihn frei: auf dem
+LoxBerry im Plugin-Widget unter „Eigene Host-Namen“, bei Docker in der
+Umgebungsvariable `LOXPANEL_HOSTNAMEN`, mehrere durch Komma getrennt. Unter einem
+nicht freigegebenen Namen zeigt der Browser eine Seite, die das erklärt.
 
 **Heimnetz.** LoxPanel gehört in ein vertrautes Heimnetz. Bitte keine
 Portfreigabe ins Internet; für den Zugriff von unterwegs ein VPN nutzen.
@@ -526,7 +535,7 @@ und ohne LoxBerry.
 
 Vollständige Release-Notes: [GitHub Releases](https://github.com/Lenardo1/Loxpanel/releases).
 
-- **1.0.4** – **Sicherheitsupdate, bitte einspielen.** Der Konfigurator ist jetzt durch ein **Kennwort** geschützt, das beim ersten Öffnen festgelegt wird (auf dem LoxBerry auch im Plugin-Widget). Displays, Loxone-Schnittstellen und App brauchen keins und laufen ohne Änderung weiter. LoxPanel nimmt keine Aufrufe fremder Webseiten mehr an, gespeicherte Kennwörter gehen nur noch an die Adresse, für die sie eingetragen wurden, und Bilder und Befehle an den Miniserver werden strenger geprüft. Wer LoxPanel über einen eigenen DNS-Namen aufruft, trägt ihn in `LOXPANEL_HOSTNAMEN` ein. Details unter [Sicherheit](#sicherheit).
+- **1.0.4** – **Sicherheitsupdate, bitte einspielen.** Der Konfigurator ist jetzt durch ein **Kennwort** geschützt, das beim ersten Öffnen festgelegt wird (auf dem LoxBerry auch im Plugin-Widget). Displays, Loxone-Schnittstellen und App brauchen keins und laufen ohne Änderung weiter. LoxPanel nimmt keine Aufrufe fremder Webseiten mehr an, gespeicherte Kennwörter gehen nur noch an die Adresse, für die sie eingetragen wurden, und Bilder und Befehle an den Miniserver werden strenger geprüft. Wer LoxPanel über einen eigenen DNS-Namen aufruft, gibt ihn frei (LoxBerry: Plugin-Widget „Eigene Host-Namen“, Docker: `LOXPANEL_HOSTNAMEN`). Details unter [Sicherheit](#sicherheit).
 - **1.0.3** – Neue **Anleitung** mit Suche und Gliederung im Konfigurator (erster Reiter, an Stelle der Übersicht, mit den Gerätegrafiken) und als eigene Seite unter `/hilfe`; „Hilfe“ in der Seitenleiste springt zum Abschnitt des aktuellen Bereichs, „＋ Gerät einrichten“ steht dort statt „＋ Neue Ansicht“. **Kacheln direkt schalten** (von DuettM): Licht per Tipp in eine Stimmung, Tor direkt auf/zu, Schutz durch 1 s Halten. Aus der Sammlung von DuettM außerdem **Loxone-App-Optik**, **Begleit-Tablet**, **BLE-Scanner**, **Standby**, **Kopfzeile** und neue Kachel-Optionen (Warnen, Grenzwerte, Kurzname, nur An, frei, Sammelkachel, Bewohner, Zentral-Licht direkt), alle im Konfigurator einstellbar. Der Konfigurator zeigt bei jeder Bausteinauswahl **Symbol, Art und Raum** mit Suche, das Widget **„Werte“** ist wieder im Seiten-Editor wählbar, und der Seiten-Editor ist unter Inhalt → Eigene Auswahl über einen großen Knopf erreichbar. Jede Kachelseite lässt sich über das Widget groß ziehen. Kameras beenden ihren Strom beim Entfernen wirklich und wählen beim Einrichten die Intercom mit Bild vor. Die Einrichtungskarte erscheint nicht mehr beim nächtlichen Neustart.
 - **1.0.2** – **Widget groß ziehen:** Doppeltipp aufs Widget oder der Pfeil am Rand zieht es im Split über die Kacheln, ein Anlagenschema oder die Türsprechanlage zieht der Gegenpfeil über das Widget; nach einstellbarer Zeit (Konfigurator „Widget groß“, Standard 30 s) geht es von selbst zurück. Klingelt es, wird die **Türsprechanlage automatisch groß**, auf Wunsch mit **Klingelton** (Vorgaben → Verhalten). **Gegensprechen** auch mit einem Server im Netz (LoxBerry/Docker), Displays werden unter Einstellungen → SIP freigegeben. Gestapelte Kameras teilen sich wieder die Höhe des Widgets.
 - **1.0.1** – **Grafana-Sammel-Panels** mit vielen Datenpunkten zeigen bis zu 12 Linien (vorher 6), mit eigenen Farben und knapper Legende. Die **Verlaufs-Pane** zeichnet Diagramme in der echten Pane-Größe, Linien und Schrift werden nicht mehr in die Höhe gezogen oder gestaucht.

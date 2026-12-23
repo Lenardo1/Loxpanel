@@ -10,7 +10,7 @@
 use strict;
 use warnings;
 use CGI;
-use Encode qw(encode_utf8);
+use Encode qw(decode_utf8 encode_utf8);
 use JSON qw(encode_json decode_json);
 use LWP::UserAgent;
 use POSIX qw(strftime);
@@ -156,13 +156,17 @@ sub apply_miniserver {
 # ---- POST verarbeiten (vor jeder Ausgabe) ----
 my $msg = "";
 my $refresh = 0;   # nach einer Aktion die Seite per GET nachladen (Live-Verlauf)
-my $action = $cgi->param('action') // '';
+# Aktionen nur per POST: ein Link (GET) von woanders loest nichts aus
+my $action = ($ENV{REQUEST_METHOD} // '') eq 'POST' ? ($cgi->param('action') // '') : '';
+# Formularwerte kommen als UTF-8-Bytes, encode_json erwartet Zeichen (sonst wird
+# aus "Küche1" doppelt umgewandelt ein anderes Kennwort)
+sub feld { my $v = scalar($cgi->param($_[0])) // ''; return decode_utf8($v); }
 
 if ($action eq 'miniserver') {
     $msg = apply_miniserver({
-        host       => scalar($cgi->param('host')) // '',
-        user       => scalar($cgi->param('user')) // '',
-        pass       => scalar($cgi->param('pass')) // '',
+        host       => feld('host'),
+        user       => feld('user'),
+        pass       => feld('pass'),
         port       => int((scalar($cgi->param('port')) || 443)),
         verify_tls => ($cgi->param('tls') ? JSON::true : JSON::false),
     });
@@ -202,8 +206,8 @@ elsif ($action eq 'zugang' || $action eq 'zugang_reset') {
             ? "<div class='alert alert-success'>Kennwort zur&uuml;ckgesetzt &ndash; der Konfigurator fragt beim n&auml;chsten &Ouml;ffnen nach einem neuen.</div>"
             : "<div class='alert alert-danger'>Zur&uuml;cksetzen fehlgeschlagen.</div>";
     } else {
-        my $pw  = scalar($cgi->param('kennwort'))  // '';
-        my $pw2 = scalar($cgi->param('kennwort2')) // '';
+        my $pw  = feld('kennwort');
+        my $pw2 = feld('kennwort2');
         if ($pw ne $pw2) {
             $msg = "<div class='alert alert-danger'>Die beiden Eingaben sind verschieden.</div>";
         } else {
@@ -233,6 +237,17 @@ elsif ($action eq 'port') {
         $refresh = 1;
     } else {
         $msg = "<div class='alert alert-danger'>&bdquo;" . h($neu) . "&ldquo; ist kein Port &ndash; nur Ziffern (1&ndash;65535).</div>";
+    }
+}
+elsif ($action eq 'hostnamen') {
+    my $neu = scalar($cgi->param('hostnamen')) // '';
+    $neu =~ s/^\s+|\s+$//g;
+    if ($neu =~ /^[A-Za-z0-9.,; \-]*$/) {   # shell-sicher, den Rest prueft loxpanel-ctl.sh
+        launch_bg("Eigene Host-Namen", $ctl, "hostnamen", $neu);
+        $msg = "<div class='alert alert-info'>Host-Namen werden &uuml;bernommen &hellip; ein laufendes LoxPanel startet dabei neu. Verlauf unten.</div>";
+        $refresh = 1;
+    } else {
+        $msg = "<div class='alert alert-danger'>Host-Namen d&uuml;rfen nur Buchstaben, Ziffern, Punkt und Bindestrich enthalten, mehrere durch Komma.</div>";
     }
 }
 elsif ($action eq 'backup') {
@@ -284,8 +299,10 @@ if (!$running && $msg eq '') {
     $msg = "<div class='alert alert-$art'>$text</div>";
 }
 
-my ($hh, $hu, $hp) = (h($mhost), h($muser), h($mport));
+my ($hh, $hu, $hp) = (h(encode_utf8($mhost)), h(encode_utf8($muser)), h($mport));
 my $lbport = h($port // '');
+my ($hostnamen) = ctl_auskunft('hostnamen');
+my $hn = h($hostnamen // '');
 my $links = defined $port
     ? "<a class=\"lpbtn lpgreen\" href=\"http://$lbhost:$lbport/config\" target=\"_blank\">Panels &amp; Kacheln &ouml;ffnen</a>\n"
     . "      <a class=\"lpbtn lpgreen\" href=\"http://$lbhost:$lbport/settings\" target=\"_blank\">Settings &ouml;ffnen</a>\n"
@@ -458,6 +475,17 @@ print <<"HTML";
     <p style="color:#777;font-size:12px;margin:7px 0 8px">Unter diesem Port erreichen Oberfl&auml;che, Panels und die App LoxPanel. Belegt ihn ein anderes Plugin, hier einen freien eintragen; ein laufendes LoxPanel startet damit neu. Der Port bleibt bei Updates erhalten, Panels und App brauchen danach die neue Adresse.</p>
     <div class="lprow" style="margin-top:0">
       <button class="lpbtn lpgrey" type="submit" form="portform">Port &uuml;bernehmen</button>
+    </div>
+    <hr>
+    <form method="post" id="hnform">
+      <input type="hidden" name="action" value="hostnamen">
+      <div class="lpfields">
+        <div class="lpf" style="flex:1"><label>Eigene Host-Namen</label><input class="form-control" name="hostnamen" value="$hn" placeholder="z. B. lox.meinedomain.de"></div>
+      </div>
+    </form>
+    <p style="color:#777;font-size:12px;margin:7px 0 8px">Nur n&ouml;tig, wenn Panels oder Browser LoxPanel &uuml;ber einen eigenen DNS-Namen &ouml;ffnen, der nicht auf <code>.local</code>, <code>.lan</code>, <code>.home</code>, <code>.fritz.box</code> o.&nbsp;&auml;. endet (mehrere durch Komma). IP-Adressen und Namen ohne Punkt gehen immer. Andere Namen weist LoxPanel ab, zum Schutz vor Webseiten, die ihren Namen auf die Adresse im Heimnetz umbiegen.</p>
+    <div class="lprow" style="margin-top:0">
+      <button class="lpbtn lpgrey" type="submit" form="hnform">Host-Namen &uuml;bernehmen</button>
     </div>
   </div>
 </div>

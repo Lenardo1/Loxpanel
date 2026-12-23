@@ -11,6 +11,11 @@ services:
     image: ghcr.io/lenardo1/loxpanel:latest
     hostname: loxpanel
     restart: unless-stopped
+    environment:
+      # Eigene DNS-Namen (README: Sicherheit), eingestellt im Widget ("Eigene
+      # Host-Namen", loxpanel_plugin.cfg), von loxpanel-ctl.sh start in
+      # docker-compose.port.env geschrieben.
+      LOXPANEL_HOSTNAMEN: "${LOXPANEL_HOSTNAMEN:-}"
     ports:
       # Port am LoxBerry : Port im Container (LOXPANEL_PORT im Dockerfile).
       # LOXPANEL_LB_PORT schreibt loxpanel-ctl.sh start in
