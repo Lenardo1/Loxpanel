@@ -107,8 +107,9 @@ im Browser – ganz ohne Programmierung und ohne die Loxone-App.
   Akzentfarbe je Ansicht. In der Gruppe *Anzeige*: ohne Raumnamen, Uhr-Seite
   schwarz (Sparmodus), Kopfzeile ohne Kästen und Schirm-Hinweis bei Regen.
 - **Kachelgestaltung unabhängig vom Farbschema** (unter *Ansicht → Aussehen →
-  Kachelgestaltung*): Kachel-Aufbau (Neu, Klassisch, Flach, Symbol im Kreis,
-  Symbol mittig, Breite Zeilen), Tab-Leiste, Ecken (bis eckig) und ein Rahmen
+  Kachelgestaltung*): Kachel-Aufbau (Status oben, unten, mittig oder seitlich,
+  dazu flach und mit Symbol im Kreis), Tab-Leiste oben, unten oder seitlich,
+  Ecken von rund bis eckig und ein Rahmen
   mit 1–6 px Strichstärke gehen mit jedem Kachel-Set und jeder Grundfarbe.
 - **Kopfzeile:** eine schmale Zeile über den Kacheln mit Uhr, Wetter und frei
   gewählten Werten, statt eines Widgets daneben. Einstellbar unter *Ansicht →

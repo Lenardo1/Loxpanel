@@ -177,8 +177,8 @@ function kachelGestaltungFelder(ui){
     '<option value="'+esc(String(o.v))+'"'+(String(o.v)===String(wert==null?'':wert)?' selected':'')+'>'+esc(o.n)+'</option>').join('')+'</select>';
   const feld=(lbl, inhalt)=>'<div class="field" style="max-width:none;min-width:240px"><label class="lbl">'+lbl+'</label>'+inhalt+'</div>';
   const setArt=s ? kachelArtWahl(ui.tileSet, '', '', '') : null;
-  const aufbauStd=s ? vom+' ('+T((kachelArtMeta('aufbauten', setArt.aufbau)||{}).label||'')+')' : vom+' ('+T(ui.tileLayout==='classic'?'Klassisch':'Neu (Zustand groß)')+')';
-  const leisteStd=s ? vom+' ('+T((kachelArtMeta('leisten', setArt.leiste)||{}).label||'')+')' : vom+' ('+T('Standard (unten)')+')';
+  const aufbauStd=s ? vom+' ('+T((kachelArtMeta('aufbauten', setArt.aufbau)||{}).label||'')+')' : vom+' ('+T(ui.tileLayout==='classic'?'Status unten (unter dem Namen)':'Status oben (groß über dem Namen)')+')';
+  const leisteStd=s ? vom+' ('+T((kachelArtMeta('leisten', setArt.leiste)||{}).label||'')+')' : vom+' ('+T('Leiste unten')+')';
   const rMax=A.radiusMax||40, bMax=A.rahmenMax||6;
   return '<div class="sizes">'+
     feld(T('Kachel-Aufbau'), sel('fTileAufbau', ui.tileAufbau||'', [{v:'',n:aufbauStd}].concat((A.aufbauten||[]).map(a=>({v:a.key,n:T(a.label)})))))+

@@ -746,10 +746,11 @@ def _aktiv(eintrag: dict, wert) -> str:
 KACHEL_AUFBAUTEN = ("neu", "classic", "lx", "kreis", "mitte", "zeile")
 KACHEL_LEISTEN = ("standard", "pille", "oben", "links", "reiter")
 # Anzeige im Konfigurator (i18n.js uebersetzt sie)
-AUFBAU_LABEL = {"neu": "Neu (Zustand groß)", "classic": "Klassisch", "lx": "Flach (Loxone-App)",
-                "kreis": "Symbol im Kreis", "mitte": "Symbol mittig", "zeile": "Breite Zeilen"}
-LEISTE_LABEL = {"standard": "Standard (unten)", "pille": "Pille unten", "oben": "Nur Symbole oben",
-                "links": "Seitenleiste links", "reiter": "Pille mit Namen"}
+AUFBAU_LABEL = {"neu": "Status oben (groß über dem Namen)", "classic": "Status unten (unter dem Namen)",
+                "lx": "Status oben, flach", "kreis": "Status oben, Symbol im Kreis",
+                "mitte": "Status mittig", "zeile": "Status seitlich (breite Zeilen)"}
+LEISTE_LABEL = {"standard": "Leiste unten", "pille": "Leiste unten als Pille", "oben": "Leiste oben (nur Symbole)",
+                "links": "Leiste seitlich links", "reiter": "Leiste unten als Pille mit Namen"}
 # Masse, die zum Aufbau bzw. zur Leiste gehoeren statt zu den Farben. Waehlt
 # eine Ansicht einen anderen Aufbau oder eine andere Leiste als ihr Set, kommen
 # diese Masse von dem Set, das den Aufbau bzw. die Leiste mitbringt ("Heimat").
