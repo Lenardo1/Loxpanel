@@ -198,7 +198,7 @@ function renderEditor(){
   { const ov=$('#openVisu'); if(ov) ov.href = (cur==='default'||cur==='__global__') ? '/' : '/?panel='+encodeURIComponent(cur); }
   if(p.__global){ renderGlobalEditor(p); return; }
   if(!PCONF_TABS.some(t=>t.k===subPconf)) subPconf='inhalt';
-  const urlTxt = cur==='default' ? '/  (Standard, ohne Parameter)' : '/?panel='+cur;
+  const urlTxt = cur==='default' ? '/  ('+T('Standard, ohne Parameter')+')' : '/?panel='+cur;
   $('#phead').innerHTML =
     '<span class="phlead">'+T('Du bearbeitest')+'</span>'+
     '<h2 id="hTitle">'+esc(p.title||cur)+'</h2>'+
@@ -250,7 +250,7 @@ function renderEditor(){
    '<div class="card"><h3>'+T('Widget, Kopfzeile, Werteleiste')+'</h3>'+
      '<div class="field" style="max-width:none" id="paneField"><label class="lbl">'+T('Widget je Standard-Seite')+'</label>'+
        '<div class="cclist" id="panePerTab"></div>'+
-       '<div class="hint" style="padding-top:4px">'+T('Freie Seiten (Eigene Auswahl) stellst du im Seiten-Editor ein.')+' Je Seite ein <b>Widget</b> – quer rechts neben der Visu, hochkant darunter: <b>Audio</b> (Musikzone – Zone daneben wählbar), <b>Kamera</b> (Intercom-Live-Bild – Kamera daneben wählbar, Zugang unter Einstellungen → Intercom), <b>Wetter</b>, <b>Kalender</b>, <b>Energiefluss</b>, <b>Verlauf</b> (Baustein mit Aufzeichnung) oder <b>Werte</b> (frei gewählte Bausteine). <b>Kopfzeile</b> legt stattdessen eine Zeile <b>über</b> die Kacheln: Uhr, Wetter in Kurzform und nach Wahl Werte – nimmt weniger Platz als eine Pane und lässt das Raster ungeteilt. <b>Screen füllen</b> = kein Widget, die Visu weitet sich aus – quer nach rechts (doppelte Spalten), hochkant nach unten (doppelte Zeilen; das Hochformat-Raster 2 × 3 bleibt). „Bildschirm füllen" zoomt alles auf den ganzen Schirm. Wetter/Kalender-Quelle: Einstellungen → Kalender &amp; Wetter. <b>Werte als Leiste</b> nimmt die Anzeige-Bausteine der Seite (Messwerte, Zähler, Texte, Ein/Aus-Anzeigen) aus dem Raster in eine schmale Zeile darüber – das Raster bleibt dem Bedienbaren; bei „Räume" und „Kategorien" gilt es für die Raum- bzw. Kategorie-Seiten darunter. Eine Seite nur aus Werten behält ihre Kacheln.</div></div>'+
+       '<div class="hint" style="padding-top:4px">'+T('Freie Seiten (Eigene Auswahl) stellst du im Seiten-Editor ein.')+' '+T('Je Seite ein <b>Widget</b> – quer rechts neben der Visu, hochkant darunter: <b>Audio</b> (Musikzone – Zone daneben wählbar), <b>Kamera</b> (Intercom-Live-Bild – Kamera daneben wählbar, Zugang unter Einstellungen → Intercom), <b>Wetter</b>, <b>Kalender</b>, <b>Energiefluss</b>, <b>Verlauf</b> (Baustein mit Aufzeichnung) oder <b>Werte</b> (frei gewählte Bausteine). <b>Kopfzeile</b> legt stattdessen eine Zeile <b>über</b> die Kacheln: Uhr, Wetter in Kurzform und nach Wahl Werte – nimmt weniger Platz als eine Pane und lässt das Raster ungeteilt. <b>Screen füllen</b> = kein Widget, die Visu weitet sich aus – quer nach rechts (doppelte Spalten), hochkant nach unten (doppelte Zeilen; das Hochformat-Raster 2 × 3 bleibt). „Bildschirm füllen" zoomt alles auf den ganzen Schirm. Wetter/Kalender-Quelle: Einstellungen → Kalender &amp; Wetter. <b>Werte als Leiste</b> nimmt die Anzeige-Bausteine der Seite (Messwerte, Zähler, Texte, Ein/Aus-Anzeigen) aus dem Raster in eine schmale Zeile darüber – das Raster bleibt dem Bedienbaren; bei „Räume" und „Kategorien" gilt es für die Raum- bzw. Kategorie-Seiten darunter. Eine Seite nur aus Werten behält ihre Kacheln.')+'</div></div>'+
    '</div>'+
    '</section>'+
 
@@ -1042,7 +1042,7 @@ function renderChips(p){
     c.onclick=()=>{ toggleTab(p,t.tab); renderChips(p); renderPanes(p); renderPick(p); markDirty(); };
     box.appendChild(c);
   });
-  const tc=$('#tabcount'); if(tc){ tc.textContent=p.tabs.length+'/4 gewählt'+(full?' (voll)':''); tc.className=full?'full':''; }
+  const tc=$('#tabcount'); if(tc){ tc.textContent=p.tabs.length+'/4 '+T('gewählt')+(full?' ('+T('voll')+')':''); tc.className=full?'full':''; }
   document.querySelectorAll('input[data-ui]').forEach(inp=>{
     inp.oninput=()=>{ p.ui=p.ui||{}; const k=inp.dataset.ui;
       if(inp.value==='') delete p.ui[k]; else p.ui[k]=Number(inp.value); markDirty(); };
@@ -1157,8 +1157,8 @@ function renderChecklist(p,kind){
     box.appendChild(d);
   });
   const cnt=$('#'+(kind==='rooms'?'cntRooms':'cntCats'));
-  if(cnt) cnt.innerHTML = sel.length? ('<b>'+sel.length+'</b> von '+list.length+' ausgewählt')
-                                    : ('<b>alle</b> '+list.length+' sichtbar');
+  if(cnt) cnt.innerHTML = sel.length? ('<b>'+sel.length+'</b> '+T('von {n} ausgewählt').replace('{n}', list.length))
+                                    : ('<b>'+T('alle')+'</b> '+T('{n} sichtbar').replace('{n}', list.length));
 }
 
 function markDirty(){ markieren('ansicht:'+cur); renderList(); entwurfNachziehen(); erbtZeichnen(); }

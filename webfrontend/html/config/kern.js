@@ -81,7 +81,7 @@ async function load(){
   PANELS = JSON.parse(JSON.stringify(META.panels||{}));
   GESPEICHERT = JSON.parse(JSON.stringify(META.panels||{}));
   if(!PANELS.default) PANELS.default = {title:'LoxPanel', tabs:defaultTabs(), rooms:[], cats:[], ui:{}, states:{}};
-  PANELS.__global__ = {title:'Vorgaben (alle Ansichten)', ui: JSON.parse(JSON.stringify((META.theme||{}).ui||{})),
+  PANELS.__global__ = {title:T('Vorgaben (alle Ansichten)'), ui: JSON.parse(JSON.stringify((META.theme||{}).ui||{})),
                        catColors: JSON.parse(JSON.stringify((META.theme||{}).categories||{})), __global:true};
   cur = PANELS.default ? 'default' : Object.keys(PANELS)[0];
   renderList(); setRubric('overview'); verbundenZeigen(); leisteZeigen();

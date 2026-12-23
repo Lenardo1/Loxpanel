@@ -135,7 +135,7 @@ $('#ms_save').onclick=async()=>{
   try{
     const r=await fetch('/api/settings/miniserver',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
     const j=await r.json();
-    if(j.ok){ flash($('#ms_toast'),'✓ Verbunden — '+j.nControls+' Controls',true); $('#ms_pass').value=''; loadSettings(); }
+    if(j.ok){ flash($('#ms_toast'),'✓ '+T('Verbunden')+' — '+j.nControls+' Controls',true); $('#ms_pass').value=''; loadSettings(); }
     else {
       // Fester Text (uebersetzt), der Fehler des Miniservers getrennt dahinter
       EINR_VERSUCH=T(j.error||'Fehler')+(j.fehler?' ('+j.fehler+')':'');

@@ -238,7 +238,7 @@ async function ansichtenSpeichern(){
       if(j.ok) gespeichertSetzen(j, panels);   // steht in der Datei, auch wenn die Vorgaben scheitern
       let okT=true, errT='';
       if(vorgaben){ const j2=await postJson('/api/theme', vorgaben); okT=j2.ok; errT=j2.error||''; }
-      if(!(j.ok&&okT)) return {ok:false, text:'Fehler: '+(j.error||errT||'?')};
+      if(!(j.ok&&okT)) return {ok:false, text:T('Fehler')+': '+(j.error||errT||'?')};
       erledigt(stand); entwurfBeendet();
       // Liste der Ansichten fuer die Geraete-Zuordnung auffrischen (sonst fehlt eine neue
       // Ansicht dort bis zum Reload - PANEL_IDS wird sonst nur beim Start geladen).
@@ -247,9 +247,9 @@ async function ansichtenSpeichern(){
       // es still zu verlieren; die Warnung bleibt stehen.
       const weg=j.verworfen||[];
       return {ok:true, warn:weg.length>0,
-              text:'✓ Gespeichert ('+j.count+' Ansichten) — die Geräte haben automatisch neu geladen'+
+              text:'✓ '+T('Gespeichert ({n} Ansichten) — die Geräte haben automatisch neu geladen').replace('{n}', j.count)+
                    (weg.length? ' · '+T('Nicht übernommen:')+' '+weg.join('; ') : '')};
-    }catch(e){ return {ok:false, text:'Fehler: '+e}; }
+    }catch(e){ return {ok:false, text:T('Fehler')+': '+e}; }
   });
 }
 // Nur die Ansichten und Vorgaben (Geraet einrichten, Tests); die Leiste nimmt speichernAlles()
@@ -262,7 +262,7 @@ async function ansichtLoeschen(id){
       const panels=tiefKopie(GESPEICHERT); delete panels[id];
       let j;
       try{ j=await postJson('/api/panels', {panels}); }catch(e){ j={ok:false, error:String(e)}; }
-      if(!j.ok){ meldungZeigen([{ok:false, text:'Fehler: '+(j.error||'?')}]); return false; }
+      if(!j.ok){ meldungZeigen([{ok:false, text:T('Fehler')+': '+(j.error||'?')}]); return false; }
       gespeichertSetzen(j, panels);
     }
     if(ENTWURF.id===id) entwurfBeendet();

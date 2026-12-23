@@ -10,7 +10,7 @@ function createBlankPanel(){
   let id=prompt(T('Kennung der neuen Ansicht (klein, ohne Leerzeichen), z. B. wohnzimmer:'));
   if(!id) return; id=id.trim().toLowerCase().replace(/[^a-z0-9-]/g,'');
   if(!id){ alert(T('Ungültige ID.')); return; }
-  if(PANELS[id]){ alert('Ansicht „'+id+'" gibt es schon.'); return; }
+  if(PANELS[id]){ alert(T('Ansicht')+' „'+id+'" '+T('gibt es schon.')); return; }
   PANELS[id]={title:id.charAt(0).toUpperCase()+id.slice(1), tabs:defaultTabs(), rooms:[], cats:[], ui:{}, states:{}, tiles:{}};
   cur=id; tileSel=null; renderList(); setRubric('pconf'); markDirty();
 }
@@ -142,14 +142,14 @@ function dupBuild(){
   const p=PANELS[DUP.quelle]; if(!p) return;
   const id=($('#dupId').value||'').trim().toLowerCase().replace(/[^a-z0-9-]/g,'');
   if(!id){ alert(T('Ungültige ID.')); return; }
-  if(PANELS[id]){ alert('Ansicht „'+id+'" '+T('gibt es schon.')); return; }
+  if(PANELS[id]){ alert(T('Ansicht')+' „'+id+'" '+T('gibt es schon.')); return; }
   const von=$('#dupVon').value, nach=$('#dupNach').value;
   const r=(nach && nach!==von) ? profilMitRaumtausch(p, von, nach, META.controls||[])
                                : {profil: JSON.parse(JSON.stringify(p)), fehlend: []};
   r.profil.title=($('#dupTitle').value||'').trim().slice(0,40) || id;
   PANELS[id]=r.profil;
   cur=id; tileSel=null; dupClose(); renderList(); setRubric('pconf'); markDirty();
-  flash($('#toast'), 'Ansicht „'+id+'" '+T('angelegt – Speichern nicht vergessen.')+
+  flash($('#toast'), T('Ansicht')+' „'+id+'" '+T('angelegt – Speichern nicht vergessen.')+
     (r.fehlend.length ? ' '+T('Weggefallen:')+' '+r.fehlend.join(', ') : ''), !r.fehlend.length);
 }
 /* ============================================================
@@ -208,7 +208,7 @@ async function ansichtAmGeraet(id, name, umschalten, ziel){
     try{ const j=await devSpeichern();
       if(!j.ok){ flash(t, j.error||T('Fehler'), false); return; }
       devGespeichert(j, T('✓ Gespeichert')); renderDevices(); }
-    catch(e){ flash(t, 'Fehler: '+e, false); return; }
+    catch(e){ flash(t, T('Fehler')+': '+e, false); return; }
   }
   if(!umschalten) return;
   // Speichern nur, wenn die Ansicht noch nicht (so) auf dem Server steht: es laedt jede Visu neu
@@ -222,7 +222,7 @@ async function ansichtAmGeraet(id, name, umschalten, ziel){
     try{ j=await postJson('/api/device/switch', {device:name, ip:DEVICE_IPS[name]||'', panel:id}); }
     catch(e){ j={ok:false}; }
   }
-  flash(t, j.ok ? ('Ansicht „'+id+'" '+T('gespeichert,')+' '+name+' '+(j.offline ? T('zeigt sie, sobald es verbindet.') : T('schaltet um.')))
+  flash(t, j.ok ? (T('Ansicht')+' „'+id+'" '+T('gespeichert,')+' '+name+' '+(j.offline ? T('zeigt sie, sobald es verbindet.') : T('schaltet um.')))
                : (name+' '+T('ist nicht online – die Ansicht ist gespeichert, umschalten unter Geräte.')), !!j.ok);
 }
 // Widget-Wahl der Seite (weather, calendar, header, audio, energy, camera, chart) -> der

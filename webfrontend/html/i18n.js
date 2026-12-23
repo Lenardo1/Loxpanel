@@ -1282,7 +1282,206 @@
       // Dialoge
       'Kennung der neuen Ansicht (klein, ohne Leerzeichen), z. B. wohnzimmer:':
         'Identifier of the new view (lowercase, no spaces), e.g. livingroom:',
-      'Ungültige ID.': 'Invalid ID.'
+      'Ungültige ID.': 'Invalid ID.',
+      // --- Ergaenzungen 2026-12: bisher fehlende Texte des Konfigurators ---
+      "Farbe für alles, was „an“ ist: Licht an, Fenster offen, Bewohner da, aktive Seite unten.":
+        "Color for everything that is “on”: light on, window open, resident present, active page at the bottom.",
+      "Je Seite ein <b>Widget</b> – quer rechts neben der Visu, hochkant darunter: <b>Audio</b> (Musikzone – Zone daneben wählbar), <b>Kamera</b> (Intercom-Live-Bild – Kamera daneben wählbar, Zugang unter Einstellungen → Intercom), <b>Wetter</b>, <b>Kalender</b>, <b>Energiefluss</b>, <b>Verlauf</b> (Baustein mit Aufzeichnung) oder <b>Werte</b> (frei gewählte Bausteine). <b>Kopfzeile</b> legt stattdessen eine Zeile <b>über</b> die Kacheln: Uhr, Wetter in Kurzform und nach Wahl Werte – nimmt weniger Platz als eine Pane und lässt das Raster ungeteilt. <b>Screen füllen</b> = kein Widget, die Visu weitet sich aus – quer nach rechts (doppelte Spalten), hochkant nach unten (doppelte Zeilen; das Hochformat-Raster 2 × 3 bleibt). „Bildschirm füllen\" zoomt alles auf den ganzen Schirm. Wetter/Kalender-Quelle: Einstellungen → Kalender &amp; Wetter. <b>Werte als Leiste</b> nimmt die Anzeige-Bausteine der Seite (Messwerte, Zähler, Texte, Ein/Aus-Anzeigen) aus dem Raster in eine schmale Zeile darüber – das Raster bleibt dem Bedienbaren; bei „Räume\" und „Kategorien\" gilt es für die Raum- bzw. Kategorie-Seiten darunter. Eine Seite nur aus Werten behält ihre Kacheln.":
+        "One <b>widget</b> per page – to the right of the visu in landscape, below it in portrait: <b>audio</b> (music zone – zone selectable next to it), <b>camera</b> (intercom live image – camera selectable next to it, access under Settings → Intercom), <b>weather</b>, <b>calendar</b>, <b>energy flow</b>, <b>history</b> (block with recording) or <b>values</b> (freely chosen blocks). <b>Header</b> instead places a row <b>above</b> the tiles: clock, short weather and optionally values – takes less space than a pane and keeps the grid whole. <b>Fill screen</b> = no widget, the visu expands – to the right in landscape (double columns), downward in portrait (double rows; the 2 × 3 portrait grid stays). “Fill display” zooms everything to the whole screen. Weather/calendar source: Settings → Calendar &amp; weather. <b>Values as a bar</b> moves the display blocks of the page (readings, meters, texts, on/off indicators) out of the grid into a narrow row above it – the grid stays for what can be operated; on “Rooms” and “Categories” it applies to the room or category pages below. A page made only of values keeps its tiles.",
+      "Standard, ohne Parameter": "default, without parameter",
+      "Akzentfarbe": "Accent color",
+      "Ohne Raumnamen: Kacheln, Kopfzeile und Uhr-Seite nennen nur den Baustein. Uhr-Seite schwarz: statt Uhr und Wetter bleibt der Schirm dunkel (Sparmodus). Kopfzeile ohne Kästen: Werte frei ohne Rahmen. Schirm-Hinweis: regnet es oder ist in den nächsten 6 Stunden Regen angesagt, steht beim Wetter ein Schirm.":
+        "Without room names: tiles, header and clock page name only the block. Clock page black: instead of clock and weather the screen stays dark (saving mode). Header without boxes: values float without a frame. Umbrella hint: if it is raining or rain is forecast within the next 6 hours, an umbrella appears next to the weather.",
+      "Klicke eine Kachel an und ändere <b>Farben, Schrift und Icon nur für diese Kachel</b> (in dieser Ansicht). Farbiger Punkt = schon angepasst. Mit dem <b>Auge</b> rechts blendest du eine Kachel in dieser Ansicht ganz aus.":
+        "Click a tile and change <b>colors, font and icon for this tile only</b> (in this view). Colored dot = already customized. Use the <b>eye</b> on the right to hide a tile entirely in this view.",
+      "gewählt": "selected",
+      "voll": "full",
+      "von {n} ausgewählt": "of {n} selected",
+      "alle": "all",
+      "{n} sichtbar": "{n} visible",
+      "Bildschirm füllen": "Fill display",
+      "Split-Screen": "Split screen",
+      "Bei „Aus\" zeigt das Gerät nur die Visu im Kachel-Layout – keine Pane 2, keine Verdopplung. Für 4″-Wandpanels.":
+        "With “Off” the device shows only the visu in the tile layout – no pane 2, no doubling. For 4″ wall panels.",
+      "Schriftstärke": "Font weight",
+      "Strichstärke": "Stroke width",
+      "Bogen": "Arc",
+      "Spur": "Track",
+      "Zweite Fläche (quer rechts, hochkant unten)": "Second area (right in landscape, bottom in portrait)",
+      "Die Uhr-Startseite hat auf dem Tablet neben bzw. unter der Uhr Platz: im <b>Querformat</b> rechts, <b>hochkant</b> unter Uhr und Wetter. <b>Automatisch</b> zeigt dort die nächsten Termine und, sobald keine anstehen, die Wetter-Details – so bleibt die Fläche nie leer. Als <b>Widget</b> fest wählbar sind <b>Termine</b>, <b>Wetter-Details</b> (Stundenverlauf, Luftfeuchte, Wind, Sonne), <b>Audio</b> (Now Playing), <b>Energiefluss</b>, <b>Kamera</b>, <b>Verlauf</b> oder <b>Werte</b> aus frei gewählten Bausteinen. <b>Nichts</b> rückt Uhr und Wetter auf die volle Breite. Auf dem quadratischen 4″-Wandpanel bleibt es unverändert bei Wetter, Uhr und Terminen. Bedenke bei <b>Kamera</b> und <b>Energiefluss</b>: die Uhr-Seite steht auf einem Wandpanel stundenlang still – ein weitgehend unveränderliches Bild begünstigt Einbrennen. Das Kamerabild läuft nur, solange die Uhr-Seite zu sehen ist.":
+        "On a tablet the clock start page has room next to or below the clock: on the right in <b>landscape</b>, below clock and weather in <b>portrait</b>. <b>Automatic</b> shows the next events there and, once none are coming up, the weather details – so the area is never empty. Fixed <b>widget</b> choices are <b>events</b>, <b>weather details</b> (hourly trend, humidity, wind, sun), <b>audio</b> (now playing), <b>energy flow</b>, <b>camera</b>, <b>history</b> or <b>values</b> from freely chosen blocks. <b>Nothing</b> moves clock and weather to the full width. On the square 4″ wall panel it stays unchanged with weather, clock and events. Keep in mind for <b>camera</b> and <b>energy flow</b>: on a wall panel the clock page stays still for hours – a largely unchanging image encourages burn-in. The camera image only runs while the clock page is visible.",
+      "für alle Ansichten": "for all views",
+      "Aktive Kacheln": "Active tiles",
+      "Inaktive Kacheln &amp; rechte Panes <span class=\"ovgrp-h\">(Rahmen, z. B. für helle Displays)</span>":
+        "Inactive tiles &amp; right panes <span class=\"ovgrp-h\">(border, e.g. for bright displays)</span>",
+      "Positionsring <span class=\"ovgrp-h\">(Rollladen, Tor, Fenster, Dimmer)</span>":
+        "Position ring <span class=\"ovgrp-h\">(shutter, gate, window, dimmer)</span>",
+      "Ohne Raumnamen": "Without room names",
+      "Uhr-Seite schwarz": "Clock page black",
+      "Kopfzeile ohne Kästen": "Header without boxes",
+      "Schirm-Hinweis beim Wetter": "Umbrella hint at the weather",
+      "Automatisch (Termine, sonst Wetter)": "Automatic (events, otherwise weather)",
+      "Nichts (Uhr über volle Breite)": "Nothing (clock across full width)",
+      "3 × 3 (großes Tablet)": "3 × 3 (large tablet)",
+      "Aus (feste Kachelgröße)": "Off (fixed tile size)",
+      "An (füllt große Screens)": "On (fills large screens)",
+      "Aus (4″-Wandpanel – nur Visu)": "Off (4″ wall panel – visu only)",
+      "Vorgaben (alle Ansichten)": "Defaults (all views)",
+      "Zustands-Ampel an/aus": "State traffic light on/off",
+      "Miniserver-Voreinstellung übernehmen": "Use the Miniserver preset",
+      "Diese Kategorie auf neutral zurücksetzen": "Reset this category to neutral",
+      "sichtbar – ausblenden": "visible – hide",
+      "ausgeblendet – wieder einblenden": "hidden – show again",
+      "Für diese Kachel abweichend": "Different for this tile",
+      "abweichend von der Ansicht": "different from the view",
+      "Nachts abdunkeln": "Dim at night",
+      "Aufhellen bei Berührung": "Brighten on touch",
+      "Helligkeit der Nacht-Uhr": "Night clock brightness",
+      "24 h": "24 h",
+      "Kupfer": "Copper",
+      "Gold": "Gold",
+      "Eisblau": "Ice blue",
+      "Warmweiß": "Warm white",
+      "Grün": "Green",
+      "Anthrazit": "Anthracite",
+      "Hellgrau": "Light grey",
+      "Creme": "Cream",
+      "Senfgelb": "Mustard",
+      "Crimson": "Crimson",
+      "Marineblau": "Navy blue",
+      "Tannengrün": "Fir green",
+      "Lachs": "Salmon",
+      "Nussbraun": "Walnut",
+      "Suchen: Name, Raum oder Art …": "Search: name, room or type …",
+      "Baustein wählen …": "Choose block …",
+      "Messwert": "Reading",
+      "Ein/Aus-Anzeige": "On/off indicator",
+      "Text": "Text",
+      "Zähler": "Meter",
+      "Energiemanager": "Energy manager",
+      "Energiemonitor": "Energy monitor",
+      "Raumregelung": "Room controller",
+      "Klima": "Climate",
+      "Lichtsteuerung": "Lighting controller",
+      "Zentral-Licht": "Central lighting",
+      "Dimmer": "Dimmer",
+      "Schalter": "Switch",
+      "Taster": "Push button",
+      "Treppenlicht": "Stairwell light",
+      "Beschattung": "Shading",
+      "Zentral-Beschattung": "Central shading",
+      "Zentral-Tor": "Central gate",
+      "Fenster": "Window",
+      "Fensterüberwachung": "Window monitor",
+      "Alarmanlage": "Burglar alarm",
+      "Brandmelder": "Fire alarm",
+      "Präsenz": "Presence",
+      "Türsprechanlage": "Intercom",
+      "Webseite": "Web page",
+      "Schieberegler": "Slider",
+      "Richtung": "Direction",
+      "Radio": "Radio",
+      "Wallbox": "Wallbox",
+      "Pool": "Pool",
+      "Sauna": "Sauna",
+      "Lüftung": "Ventilation",
+      "Betriebsstunden": "Operating hours",
+      "Briefkasten": "Mailbox",
+      "Notruf": "Emergency call",
+      "Protokoll": "Log",
+      "Lastmanager": "Load manager",
+      "Schaltuhr": "Timer",
+      "Begleit-Tablets": "Companion tablets",
+      "Tablets, auf denen die LoxPanel-App nur im Hintergrund läuft und vorn eine andere App zeigt (z. B. die Loxone-App): Wetter über der App, Display per Bewegungsmelder, BLE-Scanner. Änderungen holt sich das Tablet innerhalb einer Minute.":
+        "Tablets on which the LoxPanel app only runs in the background while another app is in front (e.g. the Loxone app): weather over the app, display via motion sensor, BLE scanner. The tablet picks up changes within a minute.",
+      "hat sich noch nicht gemeldet": "has not reported yet",
+      "gerade eben": "just now",
+      "vor {m} min": "{m} min ago",
+      "vor {h} h": "{h} h ago",
+      "Bedienungshilfe an": "Accessibility service on",
+      "Bedienungshilfe aus": "Accessibility service off",
+      "noch nicht hier gespeichert – Vorschlag aus dem Tablet": "not saved here yet – suggestion from the tablet",
+      "Wetter über der App einblenden": "Show weather over the app",
+      "Weather4Lox-Adresse": "Weather4Lox address",
+      "Miniserver-Adresse (Loxone-Wettersymbole)": "Miniserver address (Loxone weather symbols)",
+      "Farbe des Feldes": "Color of the field",
+      "Schwarz (Loxone-Kopfzeile neutral)": "Black (Loxone header neutral)",
+      "Grün (Loxone-Kopfzeile Highlight)": "Green (Loxone header highlight)",
+      "Lage in Pixeln (−1 = Standard)": "Position in pixels (−1 = default)",
+      "Ausblenden, wenn das Menü der App offen ist": "Hide while the app menu is open",
+      "braucht die Bedienungshilfe „LoxPanel“ am Tablet (Einstellungen → Eingabehilfe → Installierte Apps)":
+        "needs the “LoxPanel” accessibility service on the tablet (Settings → Accessibility → Installed apps)",
+      "Diese App nach dem Hochfahren öffnen": "Open this app after start-up",
+      "App (Paketname)": "App (package name)",
+      "Display per Bewegungsmelder schalten": "Switch the display via motion sensor",
+      "Port 2971, virtueller Ausgang in Loxone": "port 2971, virtual output in Loxone",
+      "BLE-Scanner für BLE Presence": "BLE scanner for BLE Presence",
+      "Name des Scanners im Plugin (leer = wie bisher)": "Name of the scanner in the plugin (empty = as before)",
+      "Schlüssel aus BLE Presence (Shelly-Clients)": "Key from BLE Presence (Shelly clients)",
+      "gesetzt – leer lassen zum Behalten": "set – leave empty to keep",
+      "nicht gesetzt": "not set",
+      "Einstellungen entfernen": "Remove settings",
+      "Gespeicherte Einstellungen für {n} entfernen? Das Tablet behält dann seine eigenen.":
+        "Remove the saved settings for {n}? The tablet then keeps its own.",
+      "gespeichert – das Tablet übernimmt es innerhalb einer Minute": "saved – the tablet applies it within a minute",
+      "Verbunden": "Connected",
+      "wartet auf Bluetooth": "waiting for Bluetooth",
+      "nicht beim Plugin angemeldet": "not registered with the plugin",
+      "läuft": "running",
+      "Gerät bekannt": "device known",
+      "Geräte bekannt": "devices known",
+      "in Reichweite": "in range",
+      "Zuletzt erkannt:": "Last seen:",
+      "Noch kein bekanntes Gerät erkannt.": "No known device seen yet.",
+      "Meldet sich beim Plugin BLE Presence als Scanner": "Registers with the BLE Presence plugin as a scanner",
+      "BLE-Scanner": "BLE scanner",
+      "an {n} gesendet": "sent to {n}",
+      "Kein Gerät verbunden (Kiosk offen?)": "No device connected (kiosk open?)",
+      "Gespeichert ({n} Ansichten) — die Geräte haben automatisch neu geladen":
+        "Saved ({n} views) — the devices have reloaded automatically",
+      "Auf jedem Wandpanel die Visu mit <code>?panel=&lt;id&gt;</code> öffnen.":
+        "Open the visu on each wall panel with <code>?panel=&lt;id&gt;</code>.",
+      "Seiten-Editor öffnen": "Open page editor",
+      "Hier stellst du Name, Icon, Bausteine, Anordnung und Widget der Seite zusammen.":
+        "Here you put together name, icon, blocks, arrangement and widget of the page.",
+      "Werte im Widget": "Values in the widget",
+      "Mehr passt nicht ins Widget.": "No more fit into the widget.",
+      "Bausteine wählen, sie stehen untereinander auf der Widget-Fläche.":
+        "Choose blocks; they are listed one below the other in the widget area.",
+      "Zentral": "Central",
+      "Tipp schaltet alles aus statt Raumliste": "Tap switches everything off instead of the room list",
+      "Suchen…": "Search…",
+      "Keine passenden Bausteine.": "No matching blocks.",
+      "Höchstens 8.": "At most 8.",
+      "Warnen": "Warn",
+      "Rot, wenn": "Red when",
+      "nie (Standard)": "never (default)",
+      "an (z. B. Fenster offen)": "on (e.g. window open)",
+      "aus (z. B. Alarm unscharf)": "off (e.g. alarm disarmed)",
+      "ruhig: „Alles ok“ ohne Grün": "quiet: “All OK” without green",
+      "Grenzwerte": "Limits",
+      "min": "min",
+      "max": "max",
+      "Außerhalb von min … max wird die Kachel rot, z. B. pH oder Chlor.":
+        "Outside min … max the tile turns red, e.g. pH or chlorine.",
+      "Warnen und Grenzwerte gelten in allen Ansichten (Vorgaben).": "Warnings and limits apply in all views (defaults).",
+      "Kopfzeile und Uhr-Seite": "Header and clock page",
+      "Kurzname": "Short name",
+      "Nur zeigen, wenn an (z. B. Müll heute/morgen)": "Only show when on (e.g. waste today/tomorrow)",
+      "Ohne Rahmen, eingebautes Symbol": "Without frame, built-in symbol",
+      "Zusammenfassen": "Combine",
+      "Sammelkachel: weitere Abfall-Texte (Müll)": "Group tile: more waste texts (waste)",
+      "Sammelkachel: weitere Ja/Nein-Bausteine (z. B. Bewohner)": "Group tile: more yes/no blocks (e.g. residents)",
+      "Bewohner an diesem Schalter (z. B. Abwesend)": "Residents at this switch (e.g. absent)",
+      "Sammelkachel: eine Kachel nennt, welche der Bausteine an sind („Anna, Ben da“, „Alle da“); Name = Teil nach dem Doppelpunkt. Bei Abfall-Texten zeigt sie die nächste Abholung.":
+        "Group tile: one tile names which of the blocks are on (“Anna, Ben home”, “All home”); name = part after the colon. For waste texts it shows the next collection.",
+      "Schalten: aus /": "Switch: off /",
+      "Loxone-Audioserver (Gen 2) liefern Cover/Titel/Interpret und Favoriten über einen eigenen Live-Kanal (Audioprotokoll, Port 7091) — genau wie die Loxone-App. LoxPanel abonniert diesen Kanal und legt die Infos über die passende Zone. Die Audioserver-Adresse wird <b>automatisch</b> aus der Loxone-Struktur erkannt — keine IP-Eingabe nötig. Funktioniert mit dem originalen Loxone-Audioserver ebenso wie mit Nachbauten (Sonn/Audioserver4Home). Musikserver-/MS4H-Zonen bleiben unberührt (die liefern es ohnehin).":
+        "Loxone Audioservers (Gen 2) deliver cover/title/artist and favorites over their own live channel (audio protocol, port 7091) — just like the Loxone app. LoxPanel subscribes to this channel and puts the info on the matching zone. The Audioserver address is detected <b>automatically</b> from the Loxone structure — no IP entry needed. Works with the original Loxone Audioserver as well as with replicas (Sonn/Audioserver4Home). Music server/MS4H zones are left untouched (they deliver it anyway).",
+      "Passwort eingeben": "Enter password",
+      "Suche leeren": "Clear search",
+      "Ohne Vorschlag, nur Kennung": "Without suggestion, identifier only",
+      "← Zurück": "← Back"
     }
   };
 
@@ -1339,22 +1538,53 @@
   // angegebenen Chrome-Selektoren und nur, wenn es eine Uebersetzung gibt
   // (sonst bleibt der deutsche Text). Miniserver-Namen sind nicht im Katalog
   // -> bleiben unangetastet. Reagiert per MutationObserver auf Neu-Rendern.
-  var _sel = null, _pending = false;
+  // Selektoren mehrerer autoChrome-Aufrufe werden gesammelt (frueher ersetzte
+  // jeder Aufruf die Liste, z.B. kern.js mit nur '.stab').
+  var _sels = [], _sel = null, _pending = false, _obs = null;
+  // Weitere Chrome-Elemente des Konfigurators, die die Seiten-Skripte nicht nennen
+  var CHROME_EXTRA = ['.ovgrp', '.ovgrp-h', 'label.chk', '.grph', '.chip', '.cval', '.ovtile',
+    '.wzbtn', '.se-w', '.star', '.ccsw', '.bwpop-leer', '.se-leer', '.tabcount', 'legend',
+    'summary b', 'th', '.pill', '.tag', '.ccnm', '.wzhd b'];
+  var ATTRS = ['title', 'placeholder', 'aria-label'];
+
+  function _textKinder(el) {
+    // Element mit Kindern, dessen innerHTML nicht im Katalog steht: die reinen
+    // Textstuecke direkt im Element einzeln uebersetzen (z.B. <label><input> Text</label>)
+    for (var i = 0; i < el.childNodes.length; i++) {
+      var n = el.childNodes[i];
+      if (n.nodeType !== 3) continue;
+      var v = n.nodeValue, k = v.trim();
+      if (!k) continue;
+      var t = T(k);
+      if (t !== k) n.nodeValue = v.replace(k, t);
+    }
+  }
 
   function applyChrome(root) {
-    if (!_sel) return;
-    (root || document).querySelectorAll(_sel).forEach(function (el) {
+    if (!_sel || LANG === 'de') return;
+    root = root || document;
+    root.querySelectorAll(_sel).forEach(function (el) {
       if (el.children.length) {                   // formatierter Text (b/code/span): ueber innerHTML
         var h = (el.innerHTML || '').trim();
         if (!h) return;
         var th = T(h);
         if (th !== h) el.innerHTML = th;          // nur bei echter Uebersetzung schreiben
+        else _textKinder(el);
         return;
       }
       var k = (el.textContent || '').trim();
       if (!k) return;
       var t = T(k);
       if (t !== k) el.textContent = t;            // nur bei echter Uebersetzung schreiben
+    });
+    // Tooltips, Platzhalter und Vorlese-Texte: nur bei genauem Katalog-Treffer
+    root.querySelectorAll('[title],[placeholder],[aria-label]').forEach(function (el) {
+      ATTRS.forEach(function (a) {
+        var v = el.getAttribute(a);
+        if (!v) return;
+        var t = T(v.trim());
+        if (t !== v.trim()) el.setAttribute(a, t);
+      });
     });
   }
 
@@ -1366,11 +1596,16 @@
   }
 
   function autoChrome(selectors) {
-    _sel = selectors;
+    String(selectors || '').split(',').concat(CHROME_EXTRA).forEach(function (s) {
+      s = s.trim();
+      if (s && _sels.indexOf(s) < 0) _sels.push(s);
+    });
+    _sel = _sels.join(', ');
     applyChrome(document);
+    if (_obs) return;                             // ein Beobachter genuegt
     try {
-      new MutationObserver(_schedule).observe(document.body,
-        { childList: true, subtree: true, characterData: true });
+      _obs = new MutationObserver(_schedule);
+      _obs.observe(document.body, { childList: true, subtree: true, characterData: true });
     } catch (e) {}
   }
 
