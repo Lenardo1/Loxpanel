@@ -2,7 +2,7 @@
      (Reiter "Anleitung") und auf der Seite /hilfe. Gestaltung: config.css (.hl-text, .ovw).
      Anker: #ansicht-<reiter>, #vorgaben-<reiter>, #einstellungen-<reiter>, #geraete. -->
     <h1>LoxPanel-Anleitung</h1>
-    <p class="lead">LoxPanel macht aus einem Wandpanel, Tablet oder Handy eine Bedienoberfläche für den Loxone Miniserver. Hier steht, wie man es installiert, einrichtet und bedient. Links suchen oder in der Gliederung springen. Im Konfigurator steht dieselbe Anleitung unter „Anleitung“, und „Hilfe“ in der Seitenleiste springt zum Abschnitt des Bereichs, in dem man gerade ist.</p>
+    <p class="lead">LoxPanel macht aus einem Wandpanel, Tablet oder Handy eine Bedienoberfläche für den Loxone Miniserver. Hier steht, wie man es installiert, einrichtet und bedient. Links suchen oder in der Gliederung springen. Im Konfigurator steht dieselbe Anleitung unter „Anleitung“, und „Hilfe“ in der Seitenleiste springt zum Abschnitt des Bereichs, in dem man gerade ist. Der Konfigurator lässt sich unten in der Seitenleiste auf Englisch umstellen; die Anleitung und die Visu sind noch deutsch.</p>
     <p class="hl-leer" hidden>Nichts gefunden. Andere Wörter probieren, z. B. den Namen eines Reiters im Konfigurator.</p>
 
     <!-- ================================================================ -->
@@ -253,6 +253,9 @@ volumes:
 
       <h3 id="visu-musik">Musik</h3>
       <p>Audiozonen zeigen eine Liste mit Mini-Player und einen Raum-Player mit Cover, Titel, Lautstärke und Radio-Favoriten. Cover und Titel vom Loxone-Audioserver (Gen2) kommen über <a href="#einstellungen-audio">Einstellungen → Audio</a>.</p>
+
+      <h3 id="visu-energie">Energiefluss</h3>
+      <p>Das Widget Energiefluss zeigt die Knoten des Energieflussmonitors rund um das Haus, mit Leistung und Flussrichtung. Ein Speicher zeigt unter der Leistung seinen Ladestand. Eine Gruppe (etwa „Verbraucher“ oder „Heizung“) lässt sich antippen und zeigt dann ihre Verbraucher und Untergruppen, in der Mitte steht die Summe der Gruppe. „‹“ oben links geht eine Ebene zurück.</p>
     </section>
 
     <!-- ================================================================ -->
@@ -679,7 +682,7 @@ volumes:
 <tr><td><code>CentralWindow</code></td><td>Zentral Fenster</td><td align="center">✅</td><td></td></tr>
 <tr><td><code>Window</code></td><td>Fenster (Motor)</td><td align="center">✅</td><td></td></tr>
 <tr><th colspan="4" align="left">Energie</th></tr>
-<tr><td><code>EFM</code></td><td>Energieflussmonitor</td><td align="center">✅</td><td>Erzeugung, Netz, Speicher, Knoten; nur Anzeige</td></tr>
+<tr><td><code>EFM</code></td><td>Energieflussmonitor</td><td align="center">✅</td><td>Erzeugung, Netz, Speicher mit Ladestand, Knoten; Gruppen antippen; nur Anzeige</td></tr>
 <tr><td><code>EnergyManager2</code></td><td>Energiemanager</td><td align="center">✅</td><td>Erzeugung, Netz, Speicher, Verbraucherliste; nur Anzeige</td></tr>
 <tr><td><code>PvProductionForecast</code></td><td>PV-Produktionsvorhersage</td><td align="center">✅</td><td>Heute / Morgen / Zeitraum</td></tr>
 <tr><td><code>Fronius</code></td><td>Fronius Wechselrichter</td><td align="center">✅</td><td></td></tr>
