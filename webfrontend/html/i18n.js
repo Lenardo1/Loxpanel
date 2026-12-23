@@ -599,6 +599,10 @@
       'Kennwort vergessen: auf der LoxBerry-Plugin-Seite zurücksetzen, bei der App am Tablet selbst /config öffnen, sonst die Datei zugang.json im Config-Ordner löschen. Danach fragt der Konfigurator nach einem neuen.':
         'Forgot the password: reset it on the LoxBerry plugin page, with the app open /config on the tablet itself, otherwise delete the file zugang.json in the config folder. The configurator then asks for a new one.',
       'Das Kennwort braucht mindestens 6 Zeichen.': 'The password needs at least 6 characters.',
+      'Noch kein Kennwort festgelegt.': 'No password set yet.',
+      'Zurücksetzen nur über die LoxBerry-Plugin-Seite oder am Gerät selbst.': 'Reset only via the LoxBerry plugin page or on the device itself.',
+      'Zu viele Fehlversuche – bitte {n} s warten.': 'Too many failed attempts – please wait {n} s.',
+      'Anmeldung nötig': 'Login required',
       'Sicherung einspielen': 'Restore backup',
       'Eine ZIP-Datei aus „Einstellungen herunterladen" wählen, auch von einem anderen LoxPanel. Sie ersetzt die Einstellungen dieses Servers; was nicht in der Sicherung steckt, bleibt. Eingetragene Kennwörter bleiben, solange ihr Ziel gleich bleibt (Miniserver: Host und Benutzer, Kamera: Adresse und Benutzer, Display: Host und Treiber); fehlende nennt das Ergebnis.':
         'Choose a ZIP file from “Download settings”, also from another LoxPanel. It replaces the settings of this server; whatever is not in the backup stays. Passwords already entered stay as long as their target stays the same (Miniserver: host and user, camera: address and user, display: host and driver); missing ones are listed in the result.',

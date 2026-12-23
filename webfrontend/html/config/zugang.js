@@ -6,6 +6,11 @@
 
 (function(){
   const T_ = s => (window.T ? window.T(s) : s);
+  // Meldungen des Servers mit Zahl (Wartezeit) ueber ein Muster uebersetzen
+  const meldung = s => {
+    const m = /^Zu viele Fehlversuche – bitte (\d+) s warten\.$/.exec(s || '');
+    return m ? T_('Zu viele Fehlversuche – bitte {n} s warten.').replace('{n}', m[1]) : T_(s || 'Fehler');
+  };
   const e_ = s => (s==null?'':String(s)).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   let offen = null;   // laufender Dialog (Promise)
 
@@ -47,7 +52,7 @@
         const r = await post(einrichten ? '/api/zugang/kennwort' : '/api/zugang/anmelden', {kennwort: pw.value});
         if(r.ok){ ov.remove(); offen = null; fertig(); return; }
         if(r.j.anmelden && einrichten){ ov.remove(); offen = null; dialog(false).then(fertig); return; }   // inzwischen festgelegt
-        err.textContent = T_(r.j.error || 'Fehler') ;
+        err.textContent = meldung(r.j.error);
       };
     });
     return offen;
@@ -79,7 +84,7 @@
     const neu = document.getElementById('zg_neu'), neu2 = document.getElementById('zg_neu2');
     const toast = document.getElementById('zg_toast');
     if(!neu) return;
-    const melde = (text, art) => { toast.textContent = T_(text); toast.className = 'toast show ' + art; };
+    const melde = (text, art) => { toast.textContent = meldung(text); toast.className = 'toast show ' + art; };
     document.getElementById('zg_aendern').onclick = async () => {
       if(neu.value !== neu2.value){ melde('Die beiden Eingaben sind verschieden.', 'err'); return; }
       const r = await post('/api/zugang/kennwort', {kennwort: neu.value});
