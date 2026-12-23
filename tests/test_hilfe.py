@@ -99,3 +99,20 @@ def test_ids_sind_eindeutig():
     alle = re.findall(r'\bid="([^"]+)"', HILFE)
     doppelt = {i for i in alle if alle.count(i) > 1}
     assert not doppelt, doppelt
+
+
+def test_jede_ueberschrift_steht_in_der_gliederung():
+    """Die Gliederung nimmt h3 und h4 direkt im Kapitel auf, wenn sie einen Anker haben;
+    ohne Anker fehlte die Ueberschrift dort und waere nicht verlinkbar."""
+    assert ":scope > h3[id], :scope > h4[id]" in HILFE_JS
+    for kap in re.findall(r'<section class="kap".*?</section>', HILFE, re.S):
+        # Grafiken (.ovw) bringen eigene Zwischentitel mit, die gehoeren nicht dazu
+        ohne_grafik = re.sub(r'<div class="ovw[^"]*">.*?\n      </div>', "", kap, flags=re.S)
+        for tag, attrs, titel in re.findall(r"\n      <(h[34])([^>]*)>(.*?)</h[34]>", ohne_grafik):
+            assert 'id="' in attrs, f"{tag} ohne Anker: {titel}"
+
+
+@pytest.mark.parametrize("ziel", ["betriebsmodus", "praesenz", "display-steuerung", "visu-uhr", "visu-klingel"])
+def test_themen_sind_querverlinkt(ziel):
+    """Haeufig erwaehnte Themen werden von mehreren Stellen aus verlinkt."""
+    assert HILFE.count(f'href="#{ziel}"') >= 2, ziel
