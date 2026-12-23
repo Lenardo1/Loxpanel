@@ -175,7 +175,7 @@ def test_ecken_und_rahmen():
                 "ohne": {"ui": {"tileBorder": 0}},
                 "kaputt": {"ui": {"tileRadius": 99, "tileBorder": "3"}}})
     v = app.resolve_profile("eckig")["vars"]
-    assert v["--kachel-radius"] == "0px" and v["--taste-radius"] == "0px"
+    assert v["--kachel-radius"] == "0px" and v["--taste-radius"] == "0px" and v["--ecken"] == "0"
     assert v["--tile-bw"] == "2px" and v["--kachel-rand"] != "transparent"
     assert app.resolve_profile("ohne")["vars"]["--kachel-rand"] == "transparent"
     k = app.resolve_profile("kaputt")["vars"]

@@ -16,14 +16,14 @@
     /* Bewusst KEINE --wash-Auflage: das Wertschild liegt ueber dem Schemabild,
        nicht ueber dem Panelgrund. Es bringt seinen Hintergrund selbst mit und
        muss hell bleiben, sonst steht die dunkle Schrift auf Schwarz. */
-    color:#12140f;background:rgba(255,255,255,.82);border-radius:6px;
+    color:#12140f;background:rgba(255,255,255,.82);border-radius:calc(6px * var(--ecken,1));
     box-shadow:0 1px 3px rgba(0,0,0,.25);padding:0 4px;overflow:hidden;white-space:nowrap;}
   .schemeval span{overflow:hidden;text-overflow:ellipsis;}
   .schemeval.on{background:rgba(var(--accent-rgb,82,184,129),.9);color:var(--on-accent,#08130c);}
   .schemeval.crit{background:var(--crit-fill,rgba(226,105,95,.92));color:var(--crit-ink,#fff);}
   .schemeval.tap{cursor:pointer;box-shadow:0 0 0 2px var(--accent),0 1px 3px rgba(0,0,0,.25);}
   .schemehint{position:absolute;right:8px;bottom:6px;font-size:11px;color:var(--muted);
-    background:rgba(0,0,0,.35);border-radius:6px;padding:2px 7px;pointer-events:none;}
+    background:rgba(0,0,0,.35);border-radius:calc(6px * var(--ecken,1));padding:2px 7px;pointer-events:none;}
   .hero{display:grid;place-items:center;padding:6px 0 2px;}
   .hero .circle{width:84px;height:84px;border-radius:50%;background:var(--tile);
     border:1px solid var(--line);display:grid;place-items:center;color:var(--muted);}
@@ -41,14 +41,14 @@
   .astat{text-align:center;font-size:30px;font-weight:600;line-height:1.18;letter-spacing:-.01em;padding:0 16px;}
   .astat.crit{color:var(--crit);}
   .astat .astatsub{font-size:15px;font-weight:400;color:var(--muted);margin-top:8px;letter-spacing:0;}
-  .pbar{background:var(--tile);border:1px solid var(--line);border-radius:12px;
+  .pbar{background:var(--tile);border:1px solid var(--line);border-radius:calc(12px * var(--ecken,1));
     padding:15px;text-align:center;font-weight:650;font-size:15px;}
   .pbig{text-align:center;font-size:clamp(56px,15vw,84px);font-weight:600;letter-spacing:-.02em;line-height:1.06;
     padding:8px 8px;word-break:break-word;}
   .pbig.good{color:var(--good);} .pbig.crit{color:var(--crit);}
   .grid.panel.bigpage{justify-content:center;gap:14px;}
   /* Verlaufs-Diagramm (Block k:'chart'). Farben nur ueber Theme-Variablen. */
-  .chart{background:var(--tile);border:1px solid var(--line);border-radius:12px;padding:8px 10px 6px;}
+  .chart{background:var(--tile);border:1px solid var(--line);border-radius:calc(12px * var(--ecken,1));padding:8px 10px 6px;}
   .chrng{display:flex;gap:6px;justify-content:center;margin-bottom:6px;}
   .chrng .chip{font:inherit;font-size:13px;color:var(--muted);background:transparent;
     border:1px solid var(--line);border-radius:999px;padding:4px 12px;cursor:pointer;}
@@ -83,7 +83,7 @@
   .grid.panel.eng .pbig{font-size:clamp(40px,10vw,56px);padding:2px 8px;}
   .grid.panel.anchorbot .panbot{flex:0 0 auto;display:flex;flex-direction:column;gap:10px;padding-top:8px;}
   .brow{display:flex;gap:10px;}
-  .btn{flex:1;background:var(--tile);border:1px solid var(--line);border-radius:12px;
+  .btn{flex:1;background:var(--tile);border:1px solid var(--line);border-radius:calc(12px * var(--ecken,1));
     padding:17px 10px;text-align:center;font-weight:650;font-size:15px;cursor:pointer;
     user-select:none;-webkit-user-select:none;touch-action:none;
     transition:background .12s,transform .06s;}
@@ -104,9 +104,9 @@
   /* Auswahl-Popup (Klima Modus/Fan) */
   .menuov{position:absolute;inset:0;z-index:25;}
   .menubox{position:absolute;background:var(--screen);border:1px solid var(--line);
-    border-radius:12px;padding:4px;min-width:150px;max-height:82%;overflow-y:auto;
+    border-radius:calc(12px * var(--ecken,1));padding:4px;min-width:150px;max-height:82%;overflow-y:auto;
     box-shadow:0 14px 44px rgba(0,0,0,.65);display:flex;flex-direction:column;gap:1px;}
-  .menuitem{padding:7px 16px;border-radius:7px;font-size:15px;line-height:1.15;white-space:nowrap;
+  .menuitem{padding:7px 16px;border-radius:calc(7px * var(--ecken,1));font-size:15px;line-height:1.15;white-space:nowrap;
     cursor:pointer;user-select:none;-webkit-user-select:none;color:var(--ink);}
   .menuitem:active{background:rgba(var(--wash,255,255,255),.13);}
   .menuitem.on{color:var(--an-text,var(--glow));background:rgba(var(--on-rgb,224,162,77),.15);}
@@ -116,15 +116,17 @@
      Displays (4-Zoll 480x480, Shelly X2) Titel/Interpret. */
   .cover{position:relative;display:grid;place-items:center;padding:4px 0 2px;min-height:0;}
   .cover .coverph,.cover img{width:auto;height:auto;
-    max-width:min(60%,210px);max-height:min(44vh,210px);aspect-ratio:1/1;border-radius:12px;}
+    max-width:min(60%,210px);max-height:min(44vh,210px);aspect-ratio:1/1;border-radius:calc(12px * var(--ecken,1));}
   .cover .coverph{position:absolute;width:120px;height:120px;
     background:var(--tile);display:grid;place-items:center;color:var(--muted);}
   .cover .coverph svg{width:44px;height:44px;}
-  .cover img{position:relative;object-fit:cover;opacity:0;transition:opacity .2s;
+  /* Cover und Senderlogos ganz zeigen (contain): ein breites Logo wuerde
+     beim Fuellen (cover) links und rechts abgeschnitten */
+  .cover img{position:relative;object-fit:contain;background:var(--tile);opacity:0;transition:opacity .2s;
     box-shadow:0 8px 24px rgba(0,0,0,.45);}
-  .webframe{width:100%;height:74vh;border-radius:12px;overflow:hidden;background:#000;}
+  .webframe{width:100%;height:74vh;border-radius:calc(12px * var(--ecken,1));overflow:hidden;background:#000;}
   .webframe iframe{width:100%;height:100%;border:0;display:block;}
-  .video{position:relative;width:100%;border-radius:12px;overflow:hidden;background:#000;aspect-ratio:4/3;
+  .video{position:relative;width:100%;border-radius:calc(12px * var(--ecken,1));overflow:hidden;background:#000;aspect-ratio:4/3;
     display:grid;place-items:center;}
   /* Das Bild richtet sich nach dem Feld, nicht umgekehrt: ist das Feld flacher
      als 4:3 (flache Bento-Zelle, Pane 2, Intercom-Seite), wird es eingepasst.
@@ -145,7 +147,7 @@
   .srow .sico svg{width:20px;height:20px;}
   .srow .slbl{flex:0 0 30%;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .srow .sval{font-family:var(--mono);font-size:12px;color:var(--muted);width:28px;text-align:right;}
-  .sbtn{flex:0 0 auto;width:32px;height:32px;border-radius:8px;border:1px solid var(--line);
+  .sbtn{flex:0 0 auto;width:32px;height:32px;border-radius:calc(8px * var(--ecken,1));border:1px solid var(--line);
     background:var(--panel2);color:var(--fg);font-size:20px;line-height:1;display:grid;
     place-items:center;cursor:pointer;user-select:none;-webkit-user-select:none;}
   .sbtn:active{background:var(--glow);color:var(--on-glow,#04121f);}
@@ -215,7 +217,7 @@
      Stoerungskachel (--crit-fill/-ink/-muted, gegen AAA/AA gerechnet); ohne
      Grundfarbe und Set eine Auflage in --crit-rgb auf dem Kasten in --bg. */
   .verbindung{grid-row:1;grid-column:1 / -1;place-self:start stretch;z-index:20;margin:8px;
-    border-radius:12px;overflow:hidden;background:var(--bg);box-shadow:0 6px 18px rgba(0,0,0,.35);}
+    border-radius:calc(12px * var(--ecken,1));overflow:hidden;background:var(--bg);box-shadow:0 6px 18px rgba(0,0,0,.35);}
   .verbindung[hidden]{display:none;}
   .verbindung .vb-flaeche{padding:8px 12px;text-align:center;line-height:1.3;
     background:var(--crit-fill,rgba(var(--crit-rgb,226,107,95),.28));color:var(--crit-ink,var(--ink));}
@@ -229,7 +231,7 @@
      Miniserver hat: ueber der Uhr-Seite (30), unter Meldungen (50); laesst
      Beruehrungen durch. */
   .einrichtung{position:absolute;left:10px;right:10px;bottom:10px;z-index:40;padding:14px 16px;
-    border-radius:12px;border:1px solid var(--line);color:var(--ink);text-align:center;line-height:1.3;
+    border-radius:calc(12px * var(--ecken,1));border:1px solid var(--line);color:var(--ink);text-align:center;line-height:1.3;
     background:linear-gradient(var(--tile),var(--tile)),var(--bg);   /* --tile ist nur ein Schleier */
     box-shadow:0 8px 24px rgba(0,0,0,.45);pointer-events:none;}
   .einrichtung.hidden{display:none;}
@@ -247,7 +249,7 @@
   /* Vorschau eines ungespeicherten Entwurfs (?entwurf=, t:'theme' entwurf): kleines
      Etikett oben links ueber der Visu. Schwebt, nimmt keinen Platz und faengt
      keine Beruehrung ab - das Raster misst sich wie ohne Etikett. */
-  .entwurfmarke{position:fixed;top:6px;left:6px;z-index:60;pointer-events:none;padding:3px 9px;border-radius:10px;
+  .entwurfmarke{position:fixed;top:6px;left:6px;z-index:60;pointer-events:none;padding:3px 9px;border-radius:calc(10px * var(--ecken,1));
     font-size:11px;font-weight:700;letter-spacing:.3px;background:var(--accent);color:var(--on-accent,var(--bg));opacity:.92;}
   .entwurfmarke.hidden{display:none;}
   .entwurfmarke.alt{background:var(--crit,#e2695f);color:#fff;}
@@ -396,7 +398,7 @@
   .sv-wx .now .cond{font-size:15px;font-weight:500;}
   .sv-wx .now .hl{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;}
   .sv-wx .fore{display:grid;grid-template-columns:repeat(var(--fc,4),1fr);gap:8px;}
-  .sv-wx .fc{background:var(--tile);border:1px solid var(--line);border-radius:12px;
+  .sv-wx .fc{background:var(--tile);border:1px solid var(--line);border-radius:calc(12px * var(--ecken,1));
     padding:6px 4px 7px;display:flex;flex-direction:column;align-items:center;gap:3px;}
   .sv-wx .fc .d{font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);}
   .sv-wx .fc .ico{width:22px;height:22px;}
@@ -412,7 +414,7 @@
     color:var(--muted);display:flex;align-items:center;gap:8px;}
   .sv-cal .lbl::after{content:"";flex:1;height:1px;background:var(--line);}
   .sv-ev{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;
-    background:var(--tile);border:1px solid var(--line);border-radius:12px;padding:7px 11px;}
+    background:var(--tile);border:1px solid var(--line);border-radius:calc(12px * var(--ecken,1));padding:7px 11px;}
   .sv-ev .when{display:flex;flex-direction:column;gap:1px;min-width:52px;}
   .sv-ev .when .day{font-size:12px;color:var(--muted);}
   .sv-ev .when .tm{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.1;}
@@ -447,7 +449,7 @@
   /* Audio-Karte (Now Playing) in der Uhr-Spalte: Cover + Titel + Interpret, passiv. */
   .svplayer{align-items:center;text-align:center;justify-content:center;}
   .svplayer .svp-cover{width:100%;flex:1;min-height:0;display:grid;place-items:center;}
-  .svplayer .svp-cover img{max-width:min(100%,220px);max-height:100%;border-radius:12px;object-fit:contain;}
+  .svplayer .svp-cover img{max-width:min(100%,220px);max-height:100%;border-radius:calc(12px * var(--ecken,1));object-fit:contain;}
   .svplayer .svp-cover .coverph{width:88px;height:88px;display:grid;place-items:center;color:var(--muted);}
   .svplayer .svp-cover .coverph svg{width:52px;height:52px;}
   .svplayer .svp-title{font-weight:650;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;}
@@ -467,7 +469,7 @@
   /* Frei gewaehlte Bausteine: Name/Raum links, Wert rechts. Zustandsfarben wie
      auf einer Kachel, damit dasselbe Geraet nicht zweierlei Farbsprache hat. */
   .sv-st{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:11px;
-    background:var(--tile);border:1px solid var(--line);border-radius:12px;padding:7px 11px;}
+    background:var(--tile);border:1px solid var(--line);border-radius:calc(12px * var(--ecken,1));padding:7px 11px;}
   .sv-st .ico{width:22px;height:22px;flex:none;display:grid;place-items:center;color:var(--ico,var(--ink));}
   .sv-st .ico svg{width:100%;height:100%;}
   .sv-st .ico.img{display:inline-block;background-color:var(--ico,var(--ink));
@@ -497,20 +499,20 @@
     .sv-wx .now .cond{font-size:20px;}
     .sv-wx .now .hl{font-size:15px;}
     .sv-wx .fore{gap:12px;}
-    .sv-wx .fc{padding:13px 8px 14px;gap:6px;border-radius:14px;}
+    .sv-wx .fc{padding:13px 8px 14px;gap:6px;border-radius:calc(14px * var(--ecken,1));}
     .sv-wx .fc .d{font-size:13px;}
     .sv-wx .fc .ico{width:32px;height:32px;}
     .sv-wx .fc .tt{font-size:16px;}
     .saver .sv-cal{gap:11px;}
     .sv-cal .lbl{font-size:12px;}
-    .sv-ev{padding:12px 18px;gap:18px;border-radius:14px;}
+    .sv-ev{padding:12px 18px;gap:18px;border-radius:calc(14px * var(--ecken,1));}
     .sv-ev .when{min-width:70px;}
     .sv-ev .when .day{font-size:14px;}
     .sv-ev .when .tm{font-size:19px;}
     .sv-ev .ttl{font-size:18px;}
     .sv-ev .tag{font-size:12px;padding:3px 11px;}
     .saver .sv-box{gap:11px;}
-    .sv-st{padding:12px 18px;gap:16px;border-radius:14px;}
+    .sv-st{padding:12px 18px;gap:16px;border-radius:calc(14px * var(--ecken,1));}
     .sv-st .ico{width:28px;height:28px;}
     .sv-st .nm{font-size:18px;}
     .sv-st .nm .rm{font-size:13px;}
@@ -741,13 +743,13 @@
   .hs-cv{flex:none;display:flex;align-items:center;gap:calc(14px * var(--hk));border-radius:calc(var(--taste-radius,12px) * var(--hk));
     background:var(--taste,rgba(var(--wash,255,255,255),.05));padding:calc(16px * var(--hk));min-width:0;}
   .hs-cv .cvt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
-  .hs-cov{width:calc(72px * var(--hk));height:calc(72px * var(--hk));flex:none;border-radius:calc(14px * var(--hk));object-fit:cover;
+  .hs-cov{width:calc(72px * var(--hk));height:calc(72px * var(--hk));flex:none;border-radius:calc(14px * var(--hk) * var(--ecken,1));object-fit:cover;
     display:grid;place-items:center;background:var(--tile);color:var(--muted);}
   .hs-cov svg{width:46%;height:46%;}
   /* Cover ueber dem Musik-Symbol: laedt es nicht, blendet hsCoverFehlt() es
      aus und das Symbol bleibt (kein Zeichen fuer ein kaputtes Bild) */
   .hs-cov,.hs-f .fc{position:relative;overflow:hidden;}
-  .hs-cov>img,.hs-f .fc>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+  .hs-cov>img,.hs-f .fc>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;}
   .hs-sp .ti{font-size:calc(21px * var(--hk));font-weight:700;line-height:1.2;overflow:hidden;
     display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}
   .hs-sp .w{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
@@ -793,7 +795,7 @@
   .hs-fav{flex:none;display:grid;gap:calc(8px * var(--hk));min-width:0;}
   .hs .btn.hs-b.hs-f{min-width:0;height:auto;flex-direction:column;align-items:center;justify-content:flex-start;gap:calc(6px * var(--hk));
     padding:calc(8px * var(--hk)) calc(6px * var(--hk)) calc(10px * var(--hk));}
-  .hs-f .fc{width:min(100%, calc(72px * var(--hk)));aspect-ratio:1;flex:none;border-radius:calc(12px * var(--hk));object-fit:cover;
+  .hs-f .fc{width:min(100%, calc(72px * var(--hk)));aspect-ratio:1;flex:none;border-radius:calc(12px * var(--hk) * var(--ecken,1));object-fit:cover;
     display:grid;place-items:center;background:var(--tile);color:var(--muted);}
   .hs-sp.leiste .hs-f .fc{width:min(100%, calc(64px * var(--hk)));}
   .hs-f .fc svg{width:46%;height:46%;}
@@ -832,7 +834,7 @@
   .fp-curve .fpx{fill:var(--muted);font-size:11px;}
   .fp-curve .fpt{fill:var(--ink);font-size:11px;font-weight:600;}
   .fp-fore{display:grid;grid-template-columns:repeat(var(--fc,5),1fr);gap:8px;}
-  .fp-fc{background:var(--tile);border:1px solid var(--line);border-radius:12px;
+  .fp-fc{background:var(--tile);border:1px solid var(--line);border-radius:calc(12px * var(--ecken,1));
     padding:10px 4px 11px;display:flex;flex-direction:column;align-items:center;gap:5px;}
   .fp-fc .d{font-size:12px;color:var(--muted);}
   .fp-fc .ico{width:26px;height:26px;display:grid;place-items:center;color:var(--ink);}
@@ -845,34 +847,34 @@
   .fp-cal{display:flex;flex-direction:column;gap:6px;}
   .fp-day{font-size:13px;font-weight:600;color:var(--muted);margin-top:8px;}
   .fp-ev{display:grid;grid-template-columns:70px 1fr;align-items:baseline;gap:12px;
-    background:var(--tile);border:1px solid var(--line);border-radius:10px;padding:8px 12px;}
+    background:var(--tile);border:1px solid var(--line);border-radius:calc(10px * var(--ecken,1));padding:8px 12px;}
   .fp-ev .tm{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink);}
   .fp-ev .tm.all{color:var(--muted);font-weight:500;font-size:12px;}
   .fp-ev .ttl{font-size:15px;overflow:hidden;text-overflow:ellipsis;}
   .fp-empty{color:var(--muted);font-size:14px;padding:6px 0;}
   /* Wetter-Detailkacheln (Luftfeuchte, Wind, Sonne, UV, ...) */
   .fp-det{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
-  .fp-det>div{background:var(--tile);border:1px solid var(--line);border-radius:10px;
+  .fp-det>div{background:var(--tile);border:1px solid var(--line);border-radius:calc(10px * var(--ecken,1));
     padding:8px 11px;display:flex;flex-direction:column;gap:2px;}
   .fp-det>div span{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;}
   .fp-det>div b{font-size:15px;font-variant-numeric:tabular-nums;color:var(--ink);}
   /* Monatsraster im Kalender-Pane — als eigene Karte */
   .fp-mon{display:flex;flex-direction:column;background:var(--tile);
-    border:1px solid var(--line);border-radius:14px;padding:14px 14px 16px;
+    border:1px solid var(--line);border-radius:calc(14px * var(--ecken,1));padding:14px 14px 16px;
     box-shadow:0 1px 4px rgba(0,0,0,.18);}
   .fp-mon-h{display:flex;align-items:center;justify-content:space-between;gap:8px;
     padding-bottom:11px;margin-bottom:9px;border-bottom:1px solid var(--line);}
   .fp-mtitle{font-size:15px;font-weight:700;text-transform:capitalize;color:var(--ink);
     letter-spacing:.01em;text-align:center;flex:1;}
   .fp-mnav{cursor:pointer;user-select:none;color:var(--muted);font-size:22px;line-height:1;
-    width:34px;height:34px;display:grid;place-items:center;border-radius:9px;}
+    width:34px;height:34px;display:grid;place-items:center;border-radius:calc(9px * var(--ecken,1));}
   .fp-mnav:active{background:rgba(var(--wash,255,255,255),.08);}
   .fp-mon-g{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;}
   .fp-mon-wd{font-size:10px;font-weight:600;color:var(--muted);text-align:center;
     text-transform:uppercase;letter-spacing:.06em;padding-bottom:5px;}
   .fp-mon-wd.sun{color:var(--crit,#e2695f);}
   .fp-mon-c{min-height:34px;padding:5px 0;display:grid;place-items:center;font-size:13px;
-    border-radius:9px;font-variant-numeric:tabular-nums;position:relative;color:var(--ink);cursor:pointer;}
+    border-radius:calc(9px * var(--ecken,1));font-variant-numeric:tabular-nums;position:relative;color:var(--ink);cursor:pointer;}
   .fp-mon-c.sat{color:var(--muted);}                 /* Samstag dezent */
   .fp-mon-c.sun{color:var(--crit,#e2695f);}                       /* Sonntag + Feiertag rot */
   .fp-mon-c.holi{font-weight:700;}                    /* Feiertag zusaetzlich fett */
@@ -923,8 +925,8 @@
     gap:12px;padding:16px 0;background:rgba(0,0,0,.6);cursor:pointer;}
   .ghilfe .gh-spalten{display:flex;}
   .ghilfe .gh-sp{box-sizing:border-box;padding:0 8px;display:flex;}
-  .ghilfe .gh-flaeche{flex:1;display:flex;background:var(--screen);border-radius:14px;}
-  .ghilfe .gh-karte,.ghilfe .gh-tipps{flex:1;background:var(--tile);color:var(--ink);border-radius:14px;}
+  .ghilfe .gh-flaeche{flex:1;display:flex;background:var(--screen);border-radius:calc(14px * var(--ecken,1));}
+  .ghilfe .gh-karte,.ghilfe .gh-tipps{flex:1;background:var(--tile);color:var(--ink);border-radius:calc(14px * var(--ecken,1));}
   .ghilfe .gh-karte{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 10px;text-align:center;}
   .ghilfe .gh-karte svg{width:32px;height:32px;}
   .ghilfe .gh-titel{font-weight:650;font-size:17px;}
@@ -976,21 +978,21 @@
   .geste.leise.musik .gs-fuell{background:var(--geste-nacht-musik);}
   .geste.leise .gs-auf,.geste.leise.fehl .gs-wert{color:var(--geste-nacht-ink);}
   @media (prefers-reduced-motion:reduce){ .geste .gs-fuell,.geste .gs-vorhang,.geste .gs-ebene{transition:none;} }
-  .pinbox{background:var(--screen);border:1px solid var(--line);border-radius:16px;padding:20px;width:78%;max-width:300px;
+  .pinbox{background:var(--screen);border:1px solid var(--line);border-radius:calc(16px * var(--ecken,1));padding:20px;width:78%;max-width:300px;
     box-shadow:0 20px 50px rgba(0,0,0,.6);display:flex;flex-direction:column;gap:12px;}
   .pinttl{font-weight:600;font-size:16px;text-align:center;}
-  .pinin{background:var(--bg);border:1px solid var(--line);color:var(--ink);border-radius:10px;
+  .pinin{background:var(--bg);border:1px solid var(--line);color:var(--ink);border-radius:calc(10px * var(--ecken,1));
     padding:12px;font-size:22px;text-align:center;letter-spacing:.3em;outline:none;}
   .pinin:focus{border-color:var(--glow);}
   .pinmsg{color:var(--crit);font-size:13px;text-align:center;min-height:16px;}
   .pinrow{display:flex;gap:10px;}
-  .pinbtn{flex:1;text-align:center;padding:12px;border-radius:10px;cursor:pointer;user-select:none;font-weight:600;border:1px solid var(--line);}
+  .pinbtn{flex:1;text-align:center;padding:12px;border-radius:calc(10px * var(--ecken,1));cursor:pointer;user-select:none;font-weight:600;border:1px solid var(--line);}
   .pinbtn.ok{background:var(--glow);color:var(--on-glow,#181008);border-color:transparent;}
   .pinbtn:active{transform:scale(.97);}
   .pindisp{font-size:26px;text-align:center;letter-spacing:.35em;min-height:38px;padding:8px 6px;
-    border:1px solid var(--line);border-radius:10px;background:var(--bg);}
+    border:1px solid var(--line);border-radius:calc(10px * var(--ecken,1));background:var(--bg);}
   .pinpad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
-  .pinkey{padding:15px 0;text-align:center;font-size:22px;border:1px solid var(--line);border-radius:12px;
+  .pinkey{padding:15px 0;text-align:center;font-size:22px;border:1px solid var(--line);border-radius:calc(12px * var(--ecken,1));
     cursor:pointer;user-select:none;background:var(--tile);}
   .pinkey:active{background:rgba(var(--wash,255,255,255),.14);transform:scale(.97);}
   .pinkey.ok{background:var(--glow);color:var(--on-glow,#181008);border-color:transparent;font-weight:700;}

@@ -838,6 +838,11 @@ def kachel_form(radius=None, rahmen=None) -> dict:
         v["--kachel-radius"] = f"{radius}px"
         v["--taste-radius"] = f"{round(radius * 0.6)}px"
         v["--pane-radius"] = f"{radius}px"
+        # alle uebrigen Rundungen (Uhr-Seite, Widgets, Werte, Detailseiten,
+        # Hausuebersicht) skalieren mit: 16 px ist die Standard-Kachel
+        v["--ecken"] = f"{radius / 16:.3g}"
+        v["--feld-radius"] = f"{round(radius * 22 / 16)}px"           # Feld der Leiste "oben"
+        v["--feld-radius-schmal"] = f"{radius}px"
     if rahmen is not None:
         v["--tile-bw"] = f"{rahmen}px"
         v["--ov-bw"] = f"{rahmen}px"
