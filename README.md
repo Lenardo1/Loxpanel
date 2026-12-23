@@ -31,6 +31,7 @@ im Browser – ganz ohne Programmierung und ohne die Loxone-App.
 - [Updates](#updates)
 - [Sicherung (Backup & Wiederherstellung)](#sicherung-backup--wiederherstellung)
 - [Datenschutz](#datenschutz)
+- [Sicherheit](#sicherheit)
 - [Weitere Installationsarten](#weitere-installationsarten-ohne-loxberry)
 - [Architektur](#architektur)
 - [Roadmap](#roadmap)
@@ -118,8 +119,8 @@ im Browser – ganz ohne Programmierung und ohne die Loxone-App.
   über den Bewegungsmelder und meldet sich beim Plugin „BLE Presence“ als
   Scanner. Den Zustand zeigt der Konfigurator unter *Geräte*. Braucht
   zusätzliche Android-Rechte (Standort, Bluetooth, Bedienungshilfe). Weckdienst
-  und Begleit-Schnittstelle sind im Heimnetz ohne Anmeldung erreichbar, sobald
-  man sie nutzt.
+  und die Meldung des Begleit-Tablets sind im Heimnetz ohne Anmeldung
+  erreichbar, sobald man sie nutzt.
 - **Ein Design für alle Geräte:** dieselbe Oberfläche skaliert auf Wandpanel,
   Tablet und Smartphone.
 - **Display nach Anwesenheit:** auf Android-Panels (LoxPanel-App, Fully Kiosk,
@@ -332,11 +333,15 @@ eintragen, oder mit einem Klick **„Aus LoxBerry übernehmen"**: LoxPanel holt 
 den Zugang aus der **zentralen LoxBerry-Miniserver-Konfiguration**. Anschließend
 lädt es die Struktur automatisch.
 
-**2. Panels & Kacheln gestalten** – über **„Panels & Kacheln öffnen"** landest du
+**2. Kennwort festlegen** – beim ersten Öffnen fragt der Konfigurator nach einem
+Kennwort (auf dem LoxBerry geht das auch im Plugin-Widget unter **„Kennwort für
+den Konfigurator"**). Die Displays brauchen keins, siehe [Sicherheit](#sicherheit).
+
+**3. Panels & Kacheln gestalten** – über **„Panels & Kacheln öffnen"** landest du
 im Konfigurator: Ansichten anlegen, Räume/Kategorien/Tabs je Panel wählen, Kacheln
 ein-/ausblenden, Farben, Icons und Schrift pro Kachel einstellen.
 
-**3. Panels verwalten** – unter **„Settings öffnen"** siehst du alle Wandpanels mit
+**4. Panels verwalten** – unter **„Settings öffnen"** siehst du alle Wandpanels mit
 [installiertem Agent](#der-panel-agent-wandpanel-kiosk), wählst deren Ansicht und
 startest/aktualisierst den Kiosk aus der Ferne.
 
@@ -369,8 +374,8 @@ Archiv lehnt die Wiederherstellung ab, ohne etwas zu ändern.
 Ohne LoxBerry (Docker, Android-App) geht es im Konfigurator unter
 **Settings → Sicherung**, auf dem LoxBerry ebenso: **„Einstellungen
 herunterladen"** liefert eine ZIP-Datei mit Miniserver-Zugang, Kamera, Kalender,
-Panels, Geräten und Design – ohne Kennwörter, weil der Download keine Anmeldung
-braucht. **„ZIP-Datei wählen und einspielen"** spielt sie wieder ein, auch auf
+Panels, Geräten und Design – ohne Kennwörter, damit die Datei gefahrlos
+weitergegeben werden kann. **„ZIP-Datei wählen und einspielen"** spielt sie wieder ein, auch auf
 einem anderen Gerät: erst wird alles geprüft, dann geschrieben (der bisherige
 Stand bleibt als `.bak` daneben), ohne Neustart. Kennwörter, die dort schon
 eingetragen sind, bleiben, solange ihr Ziel gleich bleibt (Miniserver: Host und
@@ -382,6 +387,42 @@ nennt das Ergebnis.
 LoxPanel läuft **vollständig lokal**: Die Verbindung besteht nur zwischen LoxBerry
 und dem Miniserver in deinem Netz. Es gibt **keine Cloud**, kein Konto und keine
 Telemetrie. Zugangsdaten liegen ausschließlich lokal im Daten-Volume.
+
+## Sicherheit
+
+**Kennwort für den Konfigurator.** Der Konfigurator und alle Einstellungen sind
+durch ein Kennwort geschützt. Es wird beim ersten Öffnen festgelegt, bis dahin
+sind die Einstellungen gesperrt. Die Anmeldung gilt 30 Tage je Browser; ändern
+und abmelden unter *Einstellungen → Zugang*. Gespeichert wird nur ein Hash des
+Kennworts (`zugang.json` im Config-Ordner).
+
+**Ohne Kennwort** bleiben alles, was Displays und Loxone brauchen: die Visu, die
+Kamerabilder, die Anleitung, die Schnittstellen für Loxone
+(`/api/mode`, `/api/goto`, `/api/notify`, `/api/display`, `/api/reload`),
+`/api/health`, der Panel-Agent und die App. Nach einem Update laufen die Displays
+also ohne Änderung weiter.
+
+**Kennwort vergessen:**
+
+| Installation | So geht's |
+|---|---|
+| LoxBerry-Plugin | im Plugin-Widget unter „Kennwort für den Konfigurator“ neu festlegen oder zurücksetzen (dort schützt die LoxBerry-Anmeldung) |
+| Android-App (eingebauter Server) | am Tablet selbst `http://localhost:8099/config` öffnen, dort geht es ohne Kennwort |
+| Docker, Linux | die Datei `zugang.json` im Config-Ordner löschen, danach fragt der Konfigurator nach einem neuen |
+
+**Aufrufe fremder Webseiten** nimmt LoxPanel nicht an: Ein Browser darf die
+Schnittstellen nur von einer Seite von LoxPanel selbst aus aufrufen. Dazu gehört
+eine Prüfung des Host-Namens. IP-Adressen, Namen ohne Punkt (`loxberry`) und
+übliche Heimnetz-Namen (`.local`, `.lan`, `.home`, `.fritz.box`, `.home.arpa` u. a.)
+gehen immer. Wer LoxPanel über einen eigenen DNS-Namen aufruft (z. B.
+`lox.meinedomain.de`, auch hinter einem Reverse Proxy), trägt ihn in die
+Umgebungsvariable `LOXPANEL_HOSTNAMEN` ein, mehrere durch Komma getrennt.
+
+**Heimnetz.** LoxPanel gehört in ein vertrautes Heimnetz. Bitte keine
+Portfreigabe ins Internet; für den Zugriff von unterwegs ein VPN nutzen.
+
+**Sicherheitslücken melden:** bitte nicht als öffentliches Issue, sondern privat,
+siehe [SECURITY.md](SECURITY.md).
 
 ## Weitere Installationsarten (ohne LoxBerry)
 
@@ -485,6 +526,7 @@ und ohne LoxBerry.
 
 Vollständige Release-Notes: [GitHub Releases](https://github.com/Lenardo1/Loxpanel/releases).
 
+- **1.0.4** – **Sicherheitsupdate, bitte einspielen.** Der Konfigurator ist jetzt durch ein **Kennwort** geschützt, das beim ersten Öffnen festgelegt wird (auf dem LoxBerry auch im Plugin-Widget). Displays, Loxone-Schnittstellen und App brauchen keins und laufen ohne Änderung weiter. LoxPanel nimmt keine Aufrufe fremder Webseiten mehr an, gespeicherte Kennwörter gehen nur noch an die Adresse, für die sie eingetragen wurden, und Bilder und Befehle an den Miniserver werden strenger geprüft. Wer LoxPanel über einen eigenen DNS-Namen aufruft, trägt ihn in `LOXPANEL_HOSTNAMEN` ein. Details unter [Sicherheit](#sicherheit).
 - **1.0.3** – Neue **Anleitung** mit Suche und Gliederung im Konfigurator (erster Reiter, an Stelle der Übersicht, mit den Gerätegrafiken) und als eigene Seite unter `/hilfe`; „Hilfe“ in der Seitenleiste springt zum Abschnitt des aktuellen Bereichs, „＋ Gerät einrichten“ steht dort statt „＋ Neue Ansicht“. **Kacheln direkt schalten** (von DuettM): Licht per Tipp in eine Stimmung, Tor direkt auf/zu, Schutz durch 1 s Halten. Aus der Sammlung von DuettM außerdem **Loxone-App-Optik**, **Begleit-Tablet**, **BLE-Scanner**, **Standby**, **Kopfzeile** und neue Kachel-Optionen (Warnen, Grenzwerte, Kurzname, nur An, frei, Sammelkachel, Bewohner, Zentral-Licht direkt), alle im Konfigurator einstellbar. Der Konfigurator zeigt bei jeder Bausteinauswahl **Symbol, Art und Raum** mit Suche, das Widget **„Werte“** ist wieder im Seiten-Editor wählbar, und der Seiten-Editor ist unter Inhalt → Eigene Auswahl über einen großen Knopf erreichbar. Jede Kachelseite lässt sich über das Widget groß ziehen. Kameras beenden ihren Strom beim Entfernen wirklich und wählen beim Einrichten die Intercom mit Bild vor. Die Einrichtungskarte erscheint nicht mehr beim nächtlichen Neustart.
 - **1.0.2** – **Widget groß ziehen:** Doppeltipp aufs Widget oder der Pfeil am Rand zieht es im Split über die Kacheln, ein Anlagenschema oder die Türsprechanlage zieht der Gegenpfeil über das Widget; nach einstellbarer Zeit (Konfigurator „Widget groß“, Standard 30 s) geht es von selbst zurück. Klingelt es, wird die **Türsprechanlage automatisch groß**, auf Wunsch mit **Klingelton** (Vorgaben → Verhalten). **Gegensprechen** auch mit einem Server im Netz (LoxBerry/Docker), Displays werden unter Einstellungen → SIP freigegeben. Gestapelte Kameras teilen sich wieder die Höhe des Widgets.
 - **1.0.1** – **Grafana-Sammel-Panels** mit vielen Datenpunkten zeigen bis zu 12 Linien (vorher 6), mit eigenen Farben und knapper Legende. Die **Verlaufs-Pane** zeichnet Diagramme in der echten Pane-Größe, Linien und Schrift werden nicht mehr in die Höhe gezogen oder gestaucht.

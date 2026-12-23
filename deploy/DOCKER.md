@@ -29,6 +29,15 @@ Auf dem Wandpanel in `deploy/loxpanel-kiosk.conf` einfach
 Ein unter Einstellungen gespeicherter Zugang (`loxpanel.cfg` mit `host`) hat Vorrang
 vor den Env-Variablen; die gelten nur, solange dort kein Host steht.
 
+**Kennwort des Konfigurators** — beim ersten Öffnen von `/config` festlegen.
+Vergessen: `config/zugang.json` im Volume löschen, danach fragt der Konfigurator
+nach einem neuen.
+
+**Eigener DNS-Name** — wer LoxPanel über einen Namen wie `lox.meinedomain.de`
+aufruft (auch hinter einem Reverse Proxy), trägt ihn in `.env` als
+`LOXPANEL_HOSTNAMEN` ein. IP-Adressen, Namen ohne Punkt und Heimnetz-Namen
+(`.local`, `.lan`, `.home`, `.fritz.box` …) gehen ohne Eintrag.
+
 **Persistenz:** Der Host-Ordner `./config` ist als Volume unter `/app/config`
 gemountet. Dort liegen/entstehen:
 - `panels.json` — von der `/config`-Seite geschrieben (Panel-Profile, Kachel-Styles).

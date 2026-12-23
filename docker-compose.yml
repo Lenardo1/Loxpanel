@@ -19,6 +19,7 @@ services:
       LOXPANEL_MS_PASS: "${LOXPANEL_MS_PASS}"
       LOXPANEL_MS_PORT: "${LOXPANEL_MS_PORT:-443}"
       LOXPANEL_MS_VERIFY_TLS: "${LOXPANEL_MS_VERIFY_TLS:-false}"
+      LOXPANEL_HOSTNAMEN: "${LOXPANEL_HOSTNAMEN:-}"   # eigene DNS-Namen, durch Komma (README: Sicherheit)
       LOXPANEL_LOG_LEVEL: "${LOXPANEL_LOG_LEVEL:-INFO}"   # DEBUG zeigt auch jede HTTP-Anfrage
       # Zeitzone (aus .env). Ohne sie laeuft der Container in UTC, und die
       # Uhrzeiten der Termine am Panel stehen um den UTC-Abstand verschoben.
