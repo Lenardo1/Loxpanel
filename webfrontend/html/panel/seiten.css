@@ -430,7 +430,7 @@
   .saver .sv-box .fp-page{display:flex;flex-direction:column;gap:10px;padding:12px;
     box-sizing:border-box;min-height:0;
     background:linear-gradient(180deg,var(--tile),rgba(255,255,255,.015));
-    border:var(--tile-bw,1px) solid var(--tile-bord,var(--line));border-radius:14px;}
+    border:var(--tile-bw,1px) solid var(--tile-bord,var(--line));border-radius:var(--pane-radius,14px);}
   .saver .sv-box .fp-page.solo{overflow:hidden;}
   /* Energiefluss und Kamera sind EINE Seite, die eine Hoehe BRAUCHT: am
      Hauptschirm gibt die Pane sie vor, hier die gemessene Hoehe des
@@ -558,8 +558,8 @@
   .hs-c{background:var(--tile);border:var(--tile-bw,1px) solid var(--tile-bord,var(--line));color:var(--ink);
     border-radius:calc(var(--kachel-radius,16px) * var(--hk));box-shadow:var(--kachel-schatten,none);box-sizing:border-box;min-width:0;}
   .hs-c.on{background:rgba(var(--on-rgb,224,162,77),var(--ov-fill,.16));border-color:rgba(var(--on-rgb,224,162,77),var(--ov-bord,.55));}
-  html[data-kachelset-aufbau] .hs-c{border-color:transparent;}
-  html[data-kachelset-aufbau] .hs-c.on{background:var(--kachel-an,var(--tile));}
+  html[data-kachelset-aufbau] .hs-c{border-color:var(--kachel-rand,transparent);}
+  html[data-kachelset-aufbau] .hs-c.on{background:var(--kachel-an,var(--tile));border-color:var(--kachel-rand-an,transparent);}
   button.hs-c{font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;}
   button.hs-c:active{transform:scale(.98);}
   .hs-i{width:calc(30px * var(--hk));height:calc(30px * var(--hk));flex:none;display:grid;place-items:center;color:var(--ink);}
