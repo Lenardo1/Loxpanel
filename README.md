@@ -159,7 +159,7 @@ im Browser – ganz ohne Programmierung und ohne die Loxone-App.
 
 ## Unterstützte Bausteine
 
-LoxPanel erkennt die Bausteine automatisch aus der Miniserver-Struktur (kein manuelles Anlegen von Bedienelementen). Aktueller Stand: **47 voll unterstützt**, **7 teilweise**, **14 geplant**. Welche Typen in der eigenen Anlage vorkommen und wie sie unterstützt werden, zeigt `/api/types?format=text`.
+LoxPanel erkennt die Bausteine automatisch aus der Miniserver-Struktur (kein manuelles Anlegen von Bedienelementen). Aktueller Stand: **52 voll unterstützt**, **5 teilweise**, **13 geplant** (zusammen 57 Typen, die LoxPanel als Kachel zeigt). Welche Typen in der eigenen Anlage vorkommen und wie sie unterstützt werden, zeigt `/api/types?format=text`.
 
 **Legende:** ✅ unterstützt · 🟡 teilweise · ⬜ geplant
 
@@ -176,11 +176,11 @@ LoxPanel erkennt die Bausteine automatisch aus der Miniserver-Struktur (kein man
 <tr><td><code>Pushbutton</code></td><td>Virtueller Taster</td><td align="center">✅</td><td>Puls</td></tr>
 <tr><td><code>Slider</code></td><td>Schieberegler / Analogwert</td><td align="center">✅</td><td></td></tr>
 <tr><td><code>Switch</code></td><td>Schalter</td><td align="center">✅</td><td>Ein/Aus</td></tr>
-<tr><td><code>ColorPicker</code></td><td>Farbauswahl (alt)</td><td align="center">✅</td><td></td></tr>
+<tr><td><code>ColorPicker</code></td><td>Farbauswahl (alt)</td><td align="center">⬜</td><td>als eigene Kachel; in der Lichtsteuerung Gen 1 nur über deren Szenen</td></tr>
 <tr><td><code>MoodSwitch</code></td><td>Stimmungsschalter</td><td align="center">⬜</td><td></td></tr>
 <tr><td><code>Remote</code></td><td>Fernbedienung</td><td align="center">⬜</td><td></td></tr>
 <tr><td><code>TextInput</code></td><td>Texteingabe</td><td align="center">🟡</td><td></td></tr>
-<tr><td><code>UpDownAnalog</code></td><td>Auf/Ab (analog)</td><td align="center">🟡</td><td></td></tr>
+<tr><td><code>UpDownAnalog</code></td><td>Auf/Ab (analog)</td><td align="center">✅</td><td>Wert, −/+ und Schieber</td></tr>
 <tr><td><code>UpDownDigital</code></td><td>Auf/Ab-Taster (digital)</td><td align="center">✅</td><td></td></tr>
 <tr><td><code>ValueSelector</code></td><td>Wertselektor</td><td align="center">✅</td><td></td></tr>
 <tr><th colspan="4" align="left">Beleuchtung</th></tr>
@@ -204,7 +204,7 @@ LoxPanel erkennt die Bausteine automatisch aus der Miniserver-Struktur (kein man
 <tr><td><code>Fronius</code></td><td>Fronius Wechselrichter</td><td align="center">✅</td><td></td></tr>
 <tr><td><code>LoadManager</code></td><td>Lastmanager</td><td align="center">⬜</td><td></td></tr>
 <tr><td><code>SolarPumpController</code></td><td>Solarpumpen-Steuerung</td><td align="center">⬜</td><td></td></tr>
-<tr><td><code>SpotPriceOptimizer</code></td><td>Strompreis-Optimierer</td><td align="center">⬜</td><td></td></tr>
+<tr><td><code>SpotPriceOptimizer</code></td><td>Strompreis-Optimierer</td><td align="center">✅</td><td>Preis, Prognose, eingeplante Zeiten; Zyklus starten/abbrechen</td></tr>
 <tr><td><code>Wallbox</code></td><td>Wallbox / Ladestation</td><td align="center">⬜</td><td></td></tr>
 <tr><td><code>Wallbox2</code></td><td>Wallbox (Gen. 2)</td><td align="center">✅</td><td>Kachel und Detailseite</td></tr>
 <tr><th colspan="4" align="left">Klima / Heizung</th></tr>
@@ -234,17 +234,18 @@ LoxPanel erkennt die Bausteine automatisch aus der Miniserver-Struktur (kein man
 <tr><td><code>PoolController</code></td><td>Pool-Steuerung</td><td align="center">⬜</td><td></td></tr>
 <tr><td><code>Sequential</code></td><td>Sequenzer</td><td align="center">⬜</td><td></td></tr>
 <tr><td><code>Webpage</code></td><td>Webseite (eingebettet)</td><td align="center">✅</td><td></td></tr>
-<tr><td><code>Irrigation</code></td><td>Bewässerung</td><td align="center">🟡</td><td>Zustand, Zonen, Niederschlag; Start/Stopp/Erzwingen, alle Zonen an/aus (Einzelzonen folgen)</td></tr>
+<tr><td><code>Irrigation</code></td><td>Bewässerung</td><td align="center">✅</td><td>Zustand, Zonen, Niederschlag; Start/Stopp/Erzwingen, alle Zonen an/aus, Einzelzonen mit Laufzeit</td></tr>
 <tr><td><code>MailBox</code></td><td>Briefkasten</td><td align="center">✅</td><td>Post / Paket da</td></tr>
 <tr><td><code>SteakThermo</code></td><td>Grillthermometer (Touch &amp; Grill)</td><td align="center">✅</td><td>Fühler, Zielwerte, Akku; nur Anzeige</td></tr>
 <tr><th colspan="4" align="left">Tor / Zutritt</th></tr>
 <tr><td><code>CentralGate</code></td><td>Zentral Tor</td><td align="center">✅</td><td></td></tr>
 <tr><td><code>Gate</code></td><td>Tor / Garagentor</td><td align="center">✅</td><td>Position, Auf/Zu</td></tr>
-<tr><td><code>Intercom</code></td><td>Tuersprechanlage</td><td align="center">🟡</td><td>Kamera, Live-Klingelanzeige, Tür/Ausgänge öffnen; SIP folgt</td></tr>
+<tr><td><code>Intercom</code></td><td>Tuersprechanlage</td><td align="center">🟡</td><td>Kamera, Live-Klingelanzeige, Tür/Ausgänge öffnen, Gegensprechen per SIP</td></tr>
 <tr><td><code>NfcCodeTouch</code></td><td>NFC Code Touch</td><td align="center">⬜</td><td></td></tr>
+<tr><td><code>IntercomV2</code></td><td>Intercom (Gen 2)</td><td align="center">🟡</td><td>Kamera, Klingelanzeige, Tür/Ausgänge öffnen, Antworten abspielen, stumm; Gegensprechen nur Gen 1</td></tr>
 <tr><th colspan="4" align="left">Zeit / Automatik</th></tr>
 <tr><td><code>TimedSwitch</code></td><td>Treppenhaus-/Zeitschalter</td><td align="center">✅</td><td>Restzeit, pulse/off</td></tr>
-<tr><td><code>AlarmClock</code></td><td>Wecker</td><td align="center">🟡</td><td>Anzeige + Weckton, Schlummer/Aus beim Klingeln; Weckzeiten bearbeiten folgt</td></tr>
+<tr><td><code>AlarmClock</code></td><td>Wecker</td><td align="center">✅</td><td>Anzeige + Weckton, Schlummer/Aus beim Klingeln, Weckzeiten anlegen und bearbeiten</td></tr>
 <tr><td><code>Daytimer</code></td><td>Wochenuhr / Zeitplan</td><td align="center">✅</td><td></td></tr>
 </tbody>
 </table>
