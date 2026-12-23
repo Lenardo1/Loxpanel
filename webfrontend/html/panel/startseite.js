@@ -102,7 +102,7 @@ function showNotify(text, level, secs){
   let n=s.querySelector('.lpnotify');
   if(!n){ n=document.createElement('div'); n.className='lpnotify';
     n.style.cssText='position:absolute;left:10px;right:10px;top:10px;z-index:50;padding:12px 14px;'+
-      'border-radius:12px;font-size:15px;font-weight:600;line-height:1.25;text-align:center;'+
+      'border-radius:calc(12px * var(--ecken,1));font-size:15px;font-weight:600;line-height:1.25;text-align:center;'+
       'box-shadow:0 8px 24px rgba(0,0,0,.45);pointer-events:none;word-break:break-word;';
     s.appendChild(n); }
   const col = level==='crit' ? '226,107,95' : (level==='warn' ? '224,162,77' : '82,184,129');

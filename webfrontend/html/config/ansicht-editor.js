@@ -16,7 +16,7 @@ function gesetzt(v){ return v!==undefined && v!==null && v!==''; }
 const GERAET_SCHLUESSEL={scale:'scale', tileSize:'tileTarget', dpmsOff:'dpmsOff', nightDim:'nightDim', nightWake:'nightWake'};
 // Was ganz ohne Eintrag gilt; null = das Standard-Aussehen (Schrift, Farben, Sprache)
 function standardWert(k, ui){
-  if(SIZE_KEYS.indexOf(k)>=0) return sizeStd((ui||{}).tileLayout,false,(ui||{}).tileSet)[k];
+  if(SIZE_KEYS.indexOf(k)>=0) return sizeStd((ui||{}).tileLayout,false,(ui||{}).tileSet,(ui||{}).tileAufbau)[k];
   if(k==='nightDim'||k==='nightWake') return ((META||{}).nightDefaults||{})[k];
   if(k==='scale') return 'off';
   if(k==='tileSize') return kachelZiel().std;
@@ -53,7 +53,7 @@ function ansichtName(id){ return (PANELS[id]||{}).title||id; }
 // Was in einer Ansicht ohne ihren eigenen Eintrag gilt: Vorgabe, sonst Standard
 function wasGiltOhneEigenen(k, ui){
   const g=((PANELS.__global__||{}).ui)||{};
-  if(setGroesse(k,(ui||{}).tileSet)!=null) return {v:setGroesse(k,ui.tileSet), quelle:T('vom Kachel-Set')};
+  if(setGroesse(k,(ui||{}).tileSet,(ui||{}).tileAufbau)!=null) return {v:setGroesse(k,ui.tileSet,ui.tileAufbau), quelle:T('vom Kachel-Set')};
   if(hatVorgabe(k) && gesetzt(g[k])) return {v:g[k], quelle:T('aus den Vorgaben')};
   return {v:standardWert(k,ui), quelle:T('Standard')};
 }
@@ -100,7 +100,7 @@ function erbtZeichnen(){
     let knopf='';
     if(p.__global){
       const ids=ansichtIds(), eigene=ids.filter(id=>gesetzt(((PANELS[id]||{}).ui||{})[k]));
-      const vomSet=ids.filter(id=>eigene.indexOf(id)<0 && setGroesse(k,((PANELS[id]||{}).ui||{}).tileSet)!=null);
+      const vomSet=ids.filter(id=>eigene.indexOf(id)<0 && setGroesse(k,((PANELS[id]||{}).ui||{}).tileSet,((PANELS[id]||{}).ui||{}).tileAufbau)!=null);
       const std=giltText(k,{v:standardWert(k,{}), quelle:T('Standard')});
       if(gesetzt(ui[k])) knopf=zurueckKnopf('data-erbt-zurueck',k,std);
       else teile.push(std);
@@ -307,23 +307,21 @@ function renderEditor(){
      '<p class="note">'+T('Überschreibt die Vorgaben nur für diese Ansicht. Leer = Vorgabe.')+'</p>'+
      aussehenGruppe(T('Kachel-Set'), kachelSetKarten(p.ui||{})+'<div id="fKsExtra">'+kachelSetExtraHtml(p.ui||{})+'</div>')+
      aussehenGruppe(T('Akzentfarbe'), akzentField(p))+
-     aussehenGruppe(T('Farbe und Aufbau'), baseField(p.ui||{})+
-       '<div class="sizes"><div class="field" style="max-width:none;min-width:280px"><label class="lbl">'+T('Kachel-Aufbau')+'</label>'+
-         '<select id="fTileLayout" style="width:100%;max-width:none"'+((p.ui||{}).tileSet?' disabled':'')+'>'+
-           '<option value=""'+(((p.ui||{}).tileLayout==='classic')?'':' selected')+'>'+T('Neu (wie die Loxone-App)')+'</option>'+
-           '<option value="classic"'+(((p.ui||{}).tileLayout==='classic')?' selected':'')+'>'+T('Klassisch')+'</option>'+
-         '</select></div></div>',
-       T('Kachel-Aufbau „Neu“: Raum klein oben rechts, der Zustand groß und der Name darunter, Temperaturen groß an Stelle des Symbols, Tasten als Leiste unten. „Klassisch“ ist der bisherige Aufbau. Das Kachel-Layout bleibt in beiden gleich.'),
+     aussehenGruppe(T('Grundfarbe'), baseField(p.ui||{}), '',
        null, ' id="fAgFarbe"'+((p.ui||{}).tileSet?' hidden':''))+
-     aussehenGruppe(T('Farbe und Aufbau'), '',
-       T('Grundfarbe und Kachel-Aufbau kommen aus dem gewählten Set.')+' '+T('Eigene Zustandsfarben und Farben aus „Kacheln gestalten“ gelten weiter.'),
+     aussehenGruppe(T('Grundfarbe'), '',
+       T('Die Farben kommen aus dem gewählten Set.')+' '+T('Eigene Zustandsfarben und Farben aus „Kacheln gestalten“ gelten weiter.'),
        null, ' id="fAgAusSet"'+((p.ui||{}).tileSet?'':' hidden'))+
+     aussehenGruppe(T('Kachelgestaltung'), kachelGestaltungFelder(p.ui||{}),
+       T('Aufbau, Tab-Leiste, Ecken und Rahmen gehen mit jedem Farbschema. „Wie Farbschema“ nimmt, was das gewählte Set mitbringt.'),
+       [T('Was bedeuten die Aufbauten?'), T('„Status oben“: der Zustand groß, der Name darunter, Raum klein oben rechts, Tasten als Leiste unten. „Status unten“: der Name groß, der Zustand darunter (der bisherige klassische Aufbau). „Status oben, flach“: flache Kacheln mit einfarbigen Symbolen wie in der Loxone-App, „… Symbol im Kreis“ dazu das Symbol in einem Kreis, der sich aktiv füllt. „Status mittig“: Symbol und Text mittig, die aktive Kachel kippt ganz um. „Status seitlich“: breite Zeilen, Symbol links, Zustand und Name daneben, Tasten rechts; das Raster rechnet sich dann selbst. Ecken und Rahmen gehen mit jedem Aufbau, also z. B. „Status oben“ rund oder eckig. Der Rahmen gilt für alle Kacheln und geht vor die Rahmenbreiten im Aktiv-Overlay.')],
+       ' id="fAgGestaltung"')+
      aussehenGruppe(T('Schrift'), schriftFelder(p.ui||{}))+
      aussehenGruppe(T('Hausübersicht'), hausAufbauFeld(p.ui||{}),
        T('Wie die Hausübersicht dieser Ansicht aufgebaut ist. „Status zuerst“: oben, was gerade an ist, mit Aus-Taste. „Räume direkt“: jede Raumkarte schaltet Licht, Musik und Co. mit runden Tasten. „Spalte links“: Uhr, Energie, „Auf einen Blick“ und die Schnellaktionen in einer Spalte links, für breite Schirme; wo sie nicht passt (hochkant, schmal), zeigt das Gerät „Status zuerst“.'))+
      aussehenGruppe(T('Anzeige'), anzeigeOptionen(p.ui||{}),
        T('Ohne Raumnamen: Kacheln, Kopfzeile und Uhr-Seite nennen nur den Baustein. Uhr-Seite schwarz: statt Uhr und Wetter bleibt der Schirm dunkel (Sparmodus). Kopfzeile ohne Kästen: Werte frei ohne Rahmen. Schirm-Hinweis: regnet es oder ist in den nächsten 6 Stunden Regen angesagt, steht beim Wetter ein Schirm.'))+
-     groessenGruppe(p.ui||{}, sizeStd((p.ui||{}).tileLayout,true,(p.ui||{}).tileSet),
+     groessenGruppe(p.ui||{}, sizeStd((p.ui||{}).tileLayout,true,(p.ui||{}).tileSet,(p.ui||{}).tileAufbau),
        T('Ein leeres Feld übernimmt die Vorgabe, sonst den Standard des Kachel-Aufbaus; grau steht, was dann gilt.'))+
    '</div>'+
    '<div class="card"><h3>Kacheln gestalten</h3>'+
@@ -407,10 +405,9 @@ function renderEditor(){
   { const fh=$('#fHausAufbau'); if(fh) fh.onchange=e=>{ p.ui=p.ui||{};
       if(e.target.value && e.target.value!==(META&&META.hausAufbauStandard)) p.ui.hausAufbau=e.target.value; else delete p.ui.hausAufbau;
       markDirty(); }; }
-  // Kachel-Aufbau: nur "classic" wird gespeichert, der neue ist der Standard
-  { const ftl=$('#fTileLayout'); if(ftl) ftl.onchange=e=>{ p.ui=p.ui||{};
-      if(e.target.value==='classic') p.ui.tileLayout='classic'; else delete p.ui.tileLayout;
-      sizePlatzhalter(sizeStd(p.ui.tileLayout,true,p.ui.tileSet)); markDirty(); }; }
+  // Kachelgestaltung (Aufbau, Leiste, Ecken, Rahmen): leer = vom Farbschema, wird nicht gespeichert
+  kachelGestaltungBinden(()=>{ p.ui=p.ui||{}; return p.ui; },
+    ()=>{ sizePlatzhalter(sizeStd(p.ui.tileLayout,true,p.ui.tileSet,p.ui.tileAufbau)); markDirty(); });
   // Kachel-Set: leer = ohne Set (wird nicht gespeichert), sonst der Name aus /api/meta
   { const host=$('#pconfHost'), ex=$('#fKsExtra');
     const extra=()=>{ if(!ex) return; ex.innerHTML=kachelSetExtraHtml(p.ui||{}); kachelSetExtraBinden(ex, ()=>p.ui, markDirty); };
@@ -418,9 +415,9 @@ function renderEditor(){
       if(b.dataset.ksSet) p.ui.tileSet=b.dataset.ksSet; else delete p.ui.tileSet;
       kachelSetKartenWahl(host, p.ui.tileSet);
       const mitSet=!!p.ui.tileSet;
-      const ftl=$('#fTileLayout'); if(ftl) ftl.disabled=mitSet;   // das Set bringt seinen Aufbau mit
+      kachelGestaltungStd(p.ui);   // "Wie Farbschema" nennt, was das neue Set mitbringt
       const fa=$('#fAgFarbe'), fs=$('#fAgAusSet'); if(fa) fa.hidden=mitSet; if(fs) fs.hidden=!mitSet;
-      sizePlatzhalter(sizeStd(p.ui.tileLayout,true,p.ui.tileSet));   // leere Felder zeigen die Groessen des Sets
+      sizePlatzhalter(sizeStd(p.ui.tileLayout,true,p.ui.tileSet,p.ui.tileAufbau));   // leere Felder zeigen die Groessen des Sets
       extra(); markDirty(); }; });
     if(ex) kachelSetExtraBinden(ex, ()=>{ p.ui=p.ui||{}; return p.ui; }, markDirty); }
   { const fs=$('#fSplit'); if(fs) fs.onchange=e=>{ p.ui=p.ui||{};
@@ -505,17 +502,17 @@ function pinMerkenCfg(){ return (META||{}).pinMerken||{standard:'',max:''}; }
 // Widget gross: Standard und Grenzen vom Server (/api/meta paneGross =
 // PANE_GROSS_STANDARD/PANE_GROSS_MIN/PANE_GROSS_MAX).
 function paneGrossCfg(){ return (META||{}).paneGross||{standard:'',min:'',max:''}; }
-function sizeStd(layout,mitGlobal,tileSet){
-  // ein Kachel-Set bringt seinen (neuen) Aufbau und eigene Standardgroessen mit (/api/meta)
-  const ks=kachelSetMeta(tileSet);
-  const std=Object.assign({},((META||{}).sizeDefaults||{})[(layout==='classic'&&!ks)?'classic':'neu'], (ks&&ks.groessen)||{});
+function sizeStd(layout,mitGlobal,tileSet,aufbau){
+  // Set und Aufbau bringen eigene Standardgroessen mit (/api/meta, kachelArtGroessen)
+  const art=kachelArtWahl(tileSet, layout, aufbau, '').aufbau;
+  const std=Object.assign({},((META||{}).sizeDefaults||{})[art==='classic'?'classic':'neu'], kachelArtGroessen(tileSet, aufbau));
   const g=mitGlobal?(((PANELS.__global__||{}).ui)||{}):{};
-  SIZE_KEYS.forEach(k=>{ if(g[k]!=null&&g[k]!==''&&setGroesse(k,tileSet)==null) std[k]=g[k]; });
+  SIZE_KEYS.forEach(k=>{ if(g[k]!=null&&g[k]!==''&&setGroesse(k,tileSet,aufbau)==null) std[k]=g[k]; });
   return std;
 }
-// Groesse, die ein Kachel-Set mitbringt: sie geht vor die der Vorgaben (ansicht.py _ui_mit_vorgaben)
-function setGroesse(k,tileSet){
-  const ks=kachelSetMeta(tileSet), v=ks&&ks.groessen ? ks.groessen[k] : null;
+// Groesse, die Kachel-Set bzw. Aufbau mitbringen: sie geht vor die der Vorgaben (ansicht.py _ui_mit_vorgaben)
+function setGroesse(k,tileSet,aufbau){
+  const gr=kachelArtGroessen(tileSet, aufbau), v=gr[k];
   return SIZE_KEYS.indexOf(k)>=0 && v!=null ? v : null;
 }
 // Nach einem Wechsel des Kachel-Aufbaus: leere Felder zeigen den neuen Standard

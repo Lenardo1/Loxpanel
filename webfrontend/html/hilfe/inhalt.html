@@ -266,7 +266,7 @@ volumes:
             <button class="ovbox" data-goto="pconf:inhalt"><b>Inhalt</b><span>Untere Leiste (Raum-Ansicht, klassisch oder eigene Auswahl), Räume, Kategorien und Widget, Kopfzeile oder Werteleiste je Standard-Seite.</span></button>
             <button class="ovbox" data-goto="pconf:seiten"><b>Seiten</b><span>Freie Seiten im Seiten-Editor: Name, Icon, Bausteine anordnen, Größen, Widget und Kopfzeile der Seite.</span></button>
             <button class="ovbox" data-goto="pconf:raster"><b>Raster</b><span>Kachel-Layout und Zielkachel, Bildschirm füllen, Skalierung, Split-Screen, Widget-Breite, Feinjustierung.</span></button>
-            <button class="ovbox" data-goto="pconf:aussehen"><b>Aussehen</b><span>Kachel-Set, Grundfarbe und Kachel-Aufbau, Schrift und Größen, einzelne Kacheln gestalten oder ausblenden, Aktiv-Overlay.</span></button>
+            <button class="ovbox" data-goto="pconf:aussehen"><b>Aussehen</b><span>Kachel-Set, Grundfarbe, Kachelgestaltung (Aufbau, Tab-Leiste, Ecken, Rahmen), Schrift und Größen, einzelne Kacheln gestalten oder ausblenden, Aktiv-Overlay.</span></button>
             <button class="ovbox" data-goto="pconf:verhalten"><b>Verhalten</b><span>Screensaver (Uhr-Seite), Display aus, nachts abdunkeln, Auto-Neustart, PIN merken.</span></button>
           </div>
           <div class="ovcol"><h4>Vorgaben, Geräte &amp; Einstellungen</h4>
@@ -330,7 +330,7 @@ volumes:
         <li>Je Seite Name, Icon, Widget oder Kopfzeile. Eine Seite kann auch die Hausübersicht oder ein Widget über die ganze Fläche zeigen.</li>
         <li>„Vorschau“ zeigt die Seite in der echten Visu, auch ungespeichert.</li>
       </ul>
-      <p>Beim Kachel-Set „Loxone-App (Zeilen)“ ist jede Kachel eine Zeile, eine Größe gibt es dort nicht.</p>
+      <p>Beim Aufbau „Status seitlich“ (so bringt ihn das Kachel-Set „Loxone-App (Zeilen)“ mit) ist jede Kachel eine Zeile, eine Größe gibt es dort nicht.</p>
 
       <h3 id="ansicht-raster">Raster</h3>
       <p class="ort">Ansichten → <b>Raster</b></p>
@@ -347,9 +347,10 @@ volumes:
       <h3 id="ansicht-aussehen">Aussehen</h3>
       <p class="ort">Ansichten → <b>Aussehen</b></p>
       <dl>
-        <dt>Kachel-Set</dt><dd>Fertige Optik: Loxone-App (dunkel), Loxone-App (Zeilen) mit flachen Zeilen wie in der Loxone-App, Touch (Farbton wählbar, hell oder dunkel), Kreide (hell). Ein Set bringt Grundfarbe, Aufbau und Schrift mit; eigene Farben gelten weiter.</dd>
+        <dt>Kachel-Set</dt><dd>Fertige Optik: Loxone-App (dunkel), Loxone-App (Zeilen) mit flachen Zeilen wie in der Loxone-App, Touch (Farbton wählbar, hell oder dunkel), Kreide (hell). Ein Set bringt Grundfarbe und Schrift mit und schlägt einen Aufbau und eine Tab-Leiste vor; eigene Farben gelten weiter.</dd>
         <dt>Akzentfarbe</dt><dd>Farbe für alles, was „an“ ist: Licht an, Fenster offen, Bewohner da, aktive Seite unten.</dd>
-        <dt>Farbe und Aufbau</dt><dd>Eine Grundfarbe, aus der Hintergrund, Kacheln, Leiste, Schrift und Zustandsfarben berechnet werden. Kachel-Aufbau „Neu“ wie in der Loxone-App (Zustand groß, Name darunter) oder „Klassisch“.</dd>
+        <dt>Grundfarbe</dt><dd>Ohne Kachel-Set: eine Grundfarbe, aus der Hintergrund, Kacheln, Leiste, Schrift und Zustandsfarben berechnet werden.</dd>
+        <dt>Kachelgestaltung</dt><dd>Geht mit jedem Farbschema, ob Kachel-Set oder Grundfarbe. Kachel-Aufbau: „Status oben“ (Zustand groß über dem Namen), „Status unten“ (Name groß, Zustand darunter, der klassische Aufbau), „Status oben, flach“ wie die Loxone-App, „Status oben, Symbol im Kreis“, „Status mittig“ (die aktive Kachel kippt ganz um) oder „Status seitlich“ (breite Zeilen). Tab-Leiste: unten, unten als Pille, oben nur mit Symbolen, seitlich links oder unten als Pille mit Namen. Ecken von eckig bis sehr rund und ein Rahmen um alle Kacheln mit 1 bis 6 px Strichstärke. „Wie Farbschema“ nimmt, was das Set mitbringt.</dd>
         <dt>Schrift</dt><dd>Schriftart, Größe, Farbe und Stärke.</dd>
         <dt>Hausübersicht</dt><dd>„Status zuerst“, „Räume direkt“ (jede Raumkarte schaltet mit runden Tasten) oder „Spalte links“ für breite Schirme.</dd>
         <dt>Anzeige</dt><dd>Ohne Raumnamen; Uhr-Seite schwarz (Sparmodus); Kopfzeile ohne Kästen; Schirm-Hinweis, wenn es regnet oder in 6 Stunden Regen angesagt ist.</dd>

@@ -87,7 +87,8 @@ function gestenHinweisGilt(u){
 // Kachel-Set mit Aufbau "zeile": jede Kachel ist eine Zeile (1 x 1), das Raster
 // rechnet die Visu immer selbst - die gespeicherte Groesse bleibt stehen und
 // gilt wieder mit einem anderen Set.
-function seZeile(u){ const s=kachelSetMeta(u.tileSet); return (s && s.aufbau==='zeile') ? s : null; }
+function seZeile(u){ return kachelArtWahl(u.tileSet, '', u.tileAufbau, u.tileLeiste).aufbau==='zeile'
+  ? {masse:kachelArtMasse(u.tileSet, u.tileAufbau, u.tileLeiste)} : null; }
 function seGr(e, r){ return r.zeile ? {w:1, h:1} : LoxRaster.groesse(e, r.cols, r.rows); }
 function seLage(liste, r){ return LoxRaster.rasterLage(r.zeile ? liste.map(()=>({w:1, h:1})) : liste, r.cols, r.rows); }
 // Raster am Vorschaugeraet, wie rasterFuer()/autoRaster() der Visu es rechnen.
@@ -96,7 +97,7 @@ function seLage(liste, r){ return LoxRaster.rasterLage(r.zeile ? liste.map(()=>(
 function seRaster(ctx, a){
   const u=ctx.ui(), g=ctx.geraet(), M=LoxRaster.VISU_MASSE, art=sePaneArt(u.pane);
   const kopf=art==='header', widget=u.split && !!art && !kopf, leiste=a.leiste.length>0;
-  const quer=u.split && !LoxRaster.quadratisch(g.vw, g.vh), lm=leisteMasse(u.tileSet, g.vw, g.vh);
+  const quer=u.split && !LoxRaster.quadratisch(g.vw, g.vh), lm=leisteMasse(u.tileSet, g.vw, g.vh, u.tileLeiste);
   const zs=seZeile(u), zm=n=>LoxRaster.setMass(zs.masse||{}, n, g.vw, 0);
   const basis={art:art, kopf:kopf, widget:widget, leiste:leiste, quer:quer, hoch:g.vh>g.vw, tabLeiste:lm, zeile:!!zs};
   if(u.auto || zs){
@@ -176,7 +177,8 @@ function seKontextReiter(){
       return {auto:u.grid==='auto', cols:u.cols==3?3:2, rows:u.rows==3?3:2, split:u.split!==false,
         ziel:dz||tileSizeWert(u.tileSize)||kachelZiel().std, paneCols:parseInt(u.paneCols)||0,
         pane:(u.panes||{})[tab()]||'', werteLeiste:Array.isArray(u.valueBar) && u.valueBar.indexOf(tab())>-1,
-        tileSet:u.tileSet||'', klassisch:u.tileLayout==='classic' && !u.tileSet, hinweis:gestenHinweisGilt(u)}; },
+        tileSet:u.tileSet||'', tileAufbau:u.tileAufbau||'', tileLeiste:u.tileLeiste||'',
+        klassisch:kachelArtUi(u).aufbau==='classic', hinweis:gestenHinweisGilt(u)}; },
     hide:()=>p.hide||[], tiles:()=>p.tiles||{},
     setPane:k=>{ const v=k?sePaneWert(k):''; p.ui=p.ui||{}; p.ui.panes=p.ui.panes||{};
       if(v) p.ui.panes[tab()]=v; else delete p.ui.panes[tab()];

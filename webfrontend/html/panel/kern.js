@@ -237,7 +237,7 @@ function flashAudioBadge(txt, ok){
   if(!b){
     b=document.createElement('div'); b.id='audiobadge';
     b.style.cssText='position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:99999;'+
-      'padding:13px 20px;border-radius:12px;font:600 15px system-ui,sans-serif;color:#fff;'+
+      'padding:13px 20px;border-radius:calc(12px * var(--ecken,1));font:600 15px system-ui,sans-serif;color:#fff;'+
       'box-shadow:0 8px 28px rgba(0,0,0,.45);pointer-events:none;opacity:0;transition:opacity .3s;max-width:90vw;text-align:center;';
     document.body.appendChild(b);
   }

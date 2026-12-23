@@ -126,6 +126,7 @@ async def api_meta(request: web.Request) -> web.Response:
         # Kachel-Sets [{key, label}]: die Auswahl im Konfigurator, eine Quelle
         # mit _theme_vars() (theme_colors.KACHEL_SETS).
         "kachelSets": theme_colors.kachel_set_liste(),
+        "kachelArten": theme_colors.kachel_arten(),   # Aufbau und Leiste frei waehlbar (ui.tileAufbau/tileLeiste)
         # Nachtmodus ohne Einstellung (Abdunkelung, Aufhellen): leere Felder
         # unter Vorgaben -> Nacht und Ansicht -> Verhalten zeigen ihn.
         "nightDefaults": NACHT_STANDARD,

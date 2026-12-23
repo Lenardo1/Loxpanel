@@ -114,7 +114,7 @@
   .gross-griff[hidden]{display:none;}
   .gross-griff.hoch{flex-direction:column;}
   .gross-griff.hoch button svg{transform:rotate(90deg);}
-  .gross-griff button{pointer-events:auto;width:30px;height:44px;padding:0;border-radius:15px;
+  .gross-griff button{pointer-events:auto;width:30px;height:44px;padding:0;border-radius:calc(15px * var(--ecken,1));
     display:flex;align-items:center;justify-content:center;cursor:pointer;
     color:var(--muted);background:var(--tabbar,rgba(0,0,0,.35));border:1px solid var(--line);
     opacity:.75;-webkit-tap-highlight-color:transparent;}
@@ -133,7 +133,7 @@
   .screen.widgettab #playerpane .fp-page{flex:0 0 auto;min-height:100%;box-sizing:border-box;
     display:flex;flex-direction:column;gap:10px;padding:16px;
     background:linear-gradient(180deg,var(--tile),rgba(255,255,255,.015));
-    border:var(--tile-bw,1px) solid var(--tile-bord,var(--line));border-radius:16px;
+    border:var(--tile-bw,1px) solid var(--tile-bord,var(--line));border-radius:var(--pane-radius,16px);
     scroll-snap-align:start;scroll-snap-stop:always;}
   .screen.widgettab #frontpane .fp-page.solo,
   .screen.widgettab #playerpane .fp-page.solo{flex:1 1 0;min-height:0;max-height:100%;overflow:hidden;}
@@ -157,7 +157,7 @@
   .screen.split #playerpane .fp-page{flex:0 0 auto;min-height:100%;box-sizing:border-box;
     display:flex;flex-direction:column;gap:10px;padding:16px;
     background:linear-gradient(180deg,var(--tile),rgba(255,255,255,.015));
-    border:var(--tile-bw,1px) solid var(--tile-bord,var(--line));border-radius:16px;
+    border:var(--tile-bw,1px) solid var(--tile-bord,var(--line));border-radius:var(--pane-radius,16px);
     scroll-snap-align:start;scroll-snap-stop:always;}
   /* Einzel-Seite (Energie/Kamera/Audio): genau EINE Pane hoch (480x480), fuellt sie
      exakt statt content-getrieben zu wachsen. Der Inhalt (quadratisches Radial-SVG,
@@ -407,7 +407,7 @@
   /* Wert-Chip: eigene Flaeche (--tile), also die Schrift dazu (--ink) - nicht die der Leiste
      darunter, die ein Kachel-Set dunkel und mit heller Schrift zeigt (Touch: --tab-an) */
   .kz-w{display:grid;grid-template-columns:auto auto;grid-template-areas:"ico vl" "ico nm";column-gap:8px;
-    align-items:center;flex:none;background:var(--tile);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:5px 10px;}
+    align-items:center;flex:none;background:var(--tile);color:var(--ink);border:1px solid var(--line);border-radius:calc(12px * var(--ecken,1));padding:5px 10px;}
   .kz-w .ico{grid-area:ico;width:calc(22px * var(--ks,1));height:calc(22px * var(--ks,1));display:grid;place-items:center;color:var(--ico,var(--ink));}
   .kz-w .ico svg{width:100%;height:100%;}
   .kz-w .ico.img{display:inline-block;background-color:var(--ico,var(--ink));
@@ -463,10 +463,10 @@
   /* Cover als zentriertes Quadrat, das in die Flaeche passt, ABER nach oben
      begrenzt ist: sonst fuellt z.B. ein Senderlogo die halbe Seite. */
   #playerpane .ppcover img{max-width:min(100%,300px);max-height:min(100%,300px);
-    aspect-ratio:1;object-fit:cover;
-    border-radius:14px;opacity:0;transition:opacity .2s;}
+    aspect-ratio:1;object-fit:contain;background:var(--tile);
+    border-radius:calc(14px * var(--ecken,1));opacity:0;transition:opacity .2s;}
   #playerpane .ppcover .coverph{width:96px;height:96px;display:grid;place-items:center;
-    background:rgba(var(--wash,255,255,255),.06);border-radius:14px;}
+    background:rgba(var(--wash,255,255,255),.06);border-radius:calc(14px * var(--ecken,1));}
   #playerpane .ppcover .coverph svg{width:56px;height:56px;}
   #playerpane .pptitle{font-size:18px;font-weight:600;text-align:center;line-height:1.2;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
@@ -550,7 +550,7 @@
      76-px-Symbol statt derselben 16/38 wie eine 170-px-Kachel. Die eingestellten
      Groessen (--name-size usw.) gelten als "bei 170-px-Kachel". */
   .tile{background:linear-gradient(180deg,var(--tile),rgba(var(--wash,255,255,255),.015));
-    border:var(--tile-bw,1px) solid var(--tile-bord,var(--line));border-radius:calc(16px * var(--ks,1));padding:calc(16px * var(--ks,1));
+    border:var(--tile-bw,1px) solid var(--tile-bord,var(--line));border-radius:calc(var(--kachel-radius,16px) * var(--ks,1));padding:calc(16px * var(--ks,1));
     display:flex;flex-direction:column;justify-content:space-between;
     cursor:pointer;user-select:none;overflow:hidden;
     transition:background .16s,border-color .16s,transform .07s;}
@@ -606,7 +606,7 @@
   .phead{font-weight:650;font-size:15px;margin:10px 2px 2px;padding-bottom:6px;border-bottom:1px solid var(--line);text-align:left;}
   /* Wecker: read-only Liste der Weckzeit-Eintraege */
   .alist{display:flex;flex-direction:column;gap:10px;width:100%;max-width:520px;margin:6px auto 0;}
-  .arow{background:var(--tile);border:1px solid var(--line);border-radius:14px;padding:13px 16px;
+  .arow{background:var(--tile);border:1px solid var(--line);border-radius:calc(14px * var(--ecken,1));padding:13px 16px;
     display:grid;grid-template-columns:auto 1fr auto;column-gap:12px;row-gap:3px;align-items:center;}
   .arow .adot{width:10px;height:10px;border-radius:50%;background:var(--accent);grid-row:1;grid-column:1;}
   .arow .anm{grid-row:1;grid-column:2;font-weight:600;font-size:16px;text-align:left;
@@ -617,7 +617,7 @@
   .arow.off .adot{background:var(--muted);}
   /* Weckzeit antippbar (bearbeiten), vorn ein Schalter statt des Punkts */
   .arow.tap{cursor:pointer;}
-  .arow .asw{grid-row:1/3;grid-column:1;position:relative;width:46px;height:28px;border-radius:14px;
+  .arow .asw{grid-row:1/3;grid-column:1;position:relative;width:46px;height:28px;border-radius:calc(14px * var(--ecken,1));
     background:rgba(var(--wash,255,255,255),.18);cursor:pointer;}
   .arow .asw::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;
     background:var(--ink);transition:left .15s;}
@@ -625,7 +625,7 @@
   .arow .asw.on::after{left:21px;}
   /* Wert mit -/+ (Laufzeit einer Zone, Dauern des Weckers) */
   .stp{display:flex;align-items:center;gap:10px;background:var(--tile);border:1px solid var(--line);
-    border-radius:12px;padding:10px 12px;}
+    border-radius:calc(12px * var(--ecken,1));padding:10px 12px;}
   .stp .stpl{flex:1;min-width:0;text-align:left;font-weight:600;font-size:15px;}
   .stp .stps{font-size:12.5px;font-weight:400;color:var(--muted);margin-top:2px;}
   .stp .stpv{min-width:92px;text-align:center;font-size:19px;font-weight:600;font-variant-numeric:tabular-nums;}
@@ -633,7 +633,7 @@
   /* Formular (Weckzeit): Name, Uhrzeit, Tage */
   .fld{display:flex;flex-direction:column;gap:6px;text-align:left;font-size:13px;color:var(--muted);}
   .fld input{font:inherit;font-size:17px;color:var(--ink);background:var(--tile);border:1px solid var(--line);
-    border-radius:10px;padding:10px 12px;min-width:0;}
+    border-radius:calc(10px * var(--ecken,1));padding:10px 12px;min-width:0;}
   .tpk{display:flex;justify-content:center;align-items:center;gap:8px;}
   .tpc{display:flex;flex-direction:column;align-items:center;gap:4px;}
   .tpc .sbtn{width:64px;height:40px;touch-action:none;}
@@ -652,17 +652,17 @@
   .btn.nav{touch-action:manipulation;}
   /* Bilder verpasster Klingeln; Antippen zeigt eins gross */
   .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;}
-  .gal .gimg{margin:0;background:var(--tile);border:1px solid var(--line);border-radius:12px;overflow:hidden;
+  .gal .gimg{margin:0;background:var(--tile);border:1px solid var(--line);border-radius:calc(12px * var(--ecken,1));overflow:hidden;
     cursor:pointer;}
   .gal .gimg img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#000;}
   .gal .gimg figcaption{font-size:13.5px;padding:6px 8px;text-align:left;font-variant-numeric:tabular-nums;}
   .galov{position:absolute;inset:0;z-index:30;background:rgba(0,0,0,.92);display:flex;flex-direction:column;
     align-items:center;justify-content:center;gap:10px;padding:12px;}
-  .galov img{max-width:100%;max-height:84%;object-fit:contain;border-radius:8px;}
+  .galov img{max-width:100%;max-height:84%;object-fit:contain;border-radius:calc(8px * var(--ecken,1));}
   .galov .gcap{color:#fff;font-size:15px;}
   .fav{flex:0 0 auto;width:88px;cursor:pointer;text-align:center;}
-  .favc{width:88px;height:88px;border-radius:12px;overflow:hidden;background:rgba(var(--wash,255,255,255),.06);display:grid;place-items:center;color:var(--muted);}
-  .favc img{width:100%;height:100%;object-fit:cover;}
+  .favc{width:88px;height:88px;border-radius:calc(12px * var(--ecken,1));overflow:hidden;background:rgba(var(--wash,255,255,255),.06);display:grid;place-items:center;color:var(--muted);}
+  .favc img{width:100%;height:100%;object-fit:contain;}
   .favc svg{width:34px;height:34px;}
   .favn{font-size:12px;margin-top:5px;line-height:1.15;max-height:2.4em;overflow:hidden;}
   /* Maskiertes Kachel-Icon: Fuellfarbe DIREKT aus der Icon-/Theme-Variable statt
@@ -774,7 +774,7 @@
   .grid.lx:not(.list) .tile .bigv small{font-size:.5em;font-weight:400;color:var(--muted);letter-spacing:0;}
   .grid.lx:not(.list) .tile>.tctrls{order:3;margin-top:auto;padding-top:calc(10px * var(--ks,1));gap:calc(8px * var(--ks,1));}
   /* Tasten sind Touch-Ziele: sie wachsen mit dem Faktor der Seite, schrumpfen aber nie */
-  .grid.lx:not(.list) .tile>.tctrls .tb{flex:1 1 0;width:auto;height:calc(44px * max(1, var(--ksg,1)));border-radius:calc(12px * var(--ks,1));}
+  .grid.lx:not(.list) .tile>.tctrls .tb{flex:1 1 0;width:auto;height:calc(44px * max(1, var(--ksg,1)));border-radius:calc(var(--taste-radius,12px) * var(--ks,1));}
   .tctrls .tb.an{background:rgba(var(--on-rgb,224,162,77),.32);color:var(--glow);}   /* aktiver Knopf (eigene Version, z. B. Wallbox-Modus) */
   .grid.lx:not(.list) .tile>.tctrls .tb svg{width:calc(19px * max(1, var(--ksg,1)));height:calc(19px * max(1, var(--ksg,1)));}
   /* Breite Kachel mit Tasten (spielerKachel(), etwa Audio): die rechte Haelfte
@@ -790,7 +790,7 @@
   .grid.lx:not(.list) .tile.spieler>.tplay{position:absolute;top:var(--kpad);bottom:var(--kpad);right:var(--kpad);left:50%;
     display:flex;flex-direction:column;justify-content:center;gap:var(--spgap);min-height:0;}
   .grid.lx:not(.list) .tile.spieler .tcover{flex:1 1 0;min-height:0;max-width:100%;aspect-ratio:1/1;align-self:center;
-    object-fit:cover;border-radius:calc(var(--taste-radius,12px) * var(--ks,1));}
+    object-fit:contain;background:var(--taste,rgba(var(--wash,255,255,255),.06));border-radius:calc(var(--taste-radius,12px) * var(--ks,1));}
   .grid.lx:not(.list) .tile.spieler.ohnecover .tcover{display:none;}
   /* ... reicht die halbe Kachel nicht fuer die Tasten in Mindestgroesse,
      wird die Spalte so breit wie noetig (--spw, spielerEinpassen) */
@@ -799,7 +799,7 @@
   .grid.lx:not(.list) .tile.spieler.spbreit>.body,
   .grid.lx:not(.list) .tile.spieler.spbreit>.tspark{margin-right:calc(var(--spw) + var(--spgap));}
   .grid.lx:not(.list) .tile.spieler .tplay>.tctrls{margin:0;padding:0;gap:calc(8px * var(--ks,1));}
-  .grid.lx:not(.list) .tile.spieler .tplay>.tctrls .tb{flex:1 1 0;width:auto;height:calc(44px * max(1, var(--ksg,1)));border-radius:calc(12px * var(--ks,1));}
+  .grid.lx:not(.list) .tile.spieler .tplay>.tctrls .tb{flex:1 1 0;width:auto;height:calc(44px * max(1, var(--ksg,1)));border-radius:calc(var(--taste-radius,12px) * var(--ks,1));}
   .grid.lx:not(.list) .tile.spieler .tplay>.tctrls .tb svg{width:calc(19px * max(1, var(--ksg,1)));height:calc(19px * max(1, var(--ksg,1)));}
   /* Enge Kachel (etwa 3x3 auf dem 4"-Panel), gemessen in fitTile(): erst steht
      der Text nur noch einzeilig (eng1), reicht das nicht, faellt die Angabe zum
@@ -826,13 +826,16 @@
      in der Schriftfarbe statt in der Kategoriefarbe (eine Farbe aus "Kacheln
      gestalten" bleibt, --ico-fixed), aktive Kachel auf --kachel-an statt
      getoent, Tasten auf --taste. Zustaende good/crit behalten ihre Regeln. */
-  html[data-kachelset-aufbau] .screen{box-shadow:none;
+  /* Die --k-* gelten auch, wenn nur die Leiste frei gewaehlt ist (Aufbau
+     "neu" oder "classic" ohne data-kachelset-aufbau, ui.tileLeiste). */
+  html[data-kachelset-aufbau] .screen{box-shadow:none;}
+  html[data-kachelset-aufbau] .screen,html[data-kachelset-leiste] .screen{
     --k-abstand:var(--kachel-abstand,10px);--k-innen:var(--feld-innen,10px);
     --k-tabs-h:var(--tabs-hoehe,auto);--k-tab-symbol:var(--tab-symbol,28px);--k-pille-h:var(--pille-h,43px);
     --k-zeile-h:var(--zeile-h,72px);
     --k-rahmen-seite:var(--rahmen-seite,0px);--k-rahmen-unten:var(--rahmen-unten,0px);--k-feld-radius:var(--feld-radius,0px);
     --k-rail:var(--rail-breite,0px);--k-kreis:var(--kreis-d,52px);}
-  html[data-kachelset-aufbau] .screen.schmal{
+  html[data-kachelset-aufbau] .screen.schmal,html[data-kachelset-leiste] .screen.schmal{
     --k-abstand:var(--kachel-abstand-schmal,var(--kachel-abstand,10px));--k-innen:var(--feld-innen-schmal,var(--feld-innen,10px));
     --k-tabs-h:var(--tabs-hoehe-schmal,var(--tabs-hoehe,auto));--k-tab-symbol:var(--tab-symbol-schmal,var(--tab-symbol,28px));
     --k-pille-h:var(--pille-h-schmal,var(--pille-h,43px));
@@ -840,13 +843,14 @@
     --k-rahmen-seite:var(--rahmen-seite-schmal,var(--rahmen-seite,0px));--k-rahmen-unten:var(--rahmen-unten-schmal,var(--rahmen-unten,0px));
     --k-feld-radius:var(--feld-radius-schmal,var(--feld-radius,0px));
     --k-rail:var(--rail-breite-schmal,var(--rail-breite,0px));--k-kreis:var(--kreis-d-schmal,var(--kreis-d,52px));}
-  html[data-kachelset-aufbau] .screen.niedrig{
+  html[data-kachelset-aufbau] .screen.niedrig,html[data-kachelset-leiste] .screen.niedrig{
     --k-tabs-h:var(--tabs-hoehe-schmal,var(--tabs-hoehe,auto));--k-tab-symbol:var(--tab-symbol-schmal,var(--tab-symbol,28px));
     --k-pille-h:var(--pille-h-schmal,var(--pille-h,43px));}
   html[data-kachelset-aufbau] .grid{--gap:var(--k-abstand,10px);--pad:var(--k-innen,10px);}
-  html[data-kachelset-aufbau] .tile:not(.on):not(.good):not(.crit){background:var(--tile);border-color:transparent;}
+  /* Rahmen nur mit eigener Strichstaerke (ui.tileBorder: --kachel-rand, --kachel-rand-an) */
+  html[data-kachelset-aufbau] .tile:not(.on):not(.good):not(.crit){background:var(--tile);border-color:var(--kachel-rand,transparent);}
   html[data-kachelset-aufbau] .tile{border-radius:calc(var(--kachel-radius,16px) * var(--ks,1));box-shadow:var(--kachel-schatten,none);}
-  html[data-kachelset-aufbau] .tile.on{background:var(--kachel-an,var(--tile));border-color:transparent;}
+  html[data-kachelset-aufbau] .tile.on{background:var(--kachel-an,var(--tile));border-color:var(--kachel-rand-an,transparent);}
   html[data-kachelset-aufbau] .tile:not(.on):not(.good):not(.crit) .ico,
   html[data-kachelset-aufbau] .tile:not(.on):not(.good):not(.crit) .icowrap,
   html[data-kachelset-aufbau] .kz-w:not(.on):not(.good):not(.crit) .ico,
@@ -1117,7 +1121,8 @@
   /* Symbol 16 px vom Rand, Text 20 px daneben, Tasten 12 px vom rechten Rand - der Rahmen zaehlt mit */
   html[data-kachelset-aufbau="zeile"] .grid.lx:not(.list) .tile{flex-direction:row;align-items:center;justify-content:flex-start;
     gap:20px;padding:0 calc(12px - var(--tile-bw,1px)) 0 calc(16px - var(--tile-bw,1px));}
-  html[data-kachelset-aufbau="zeile"] .grid.lx:not(.list) .tile:not(.crit){background:var(--kachel-flaeche,var(--tile));border-color:transparent;}
+  html[data-kachelset-aufbau="zeile"] .grid.lx:not(.list) .tile:not(.crit){background:var(--kachel-flaeche,var(--tile));border-color:var(--kachel-rand,transparent);}
+  html[data-kachelset-aufbau="zeile"] .grid.lx:not(.list) .tile.on:not(.crit){border-color:var(--kachel-rand-an,transparent);}
   /* gedrueckt hellt die Zeile auf statt zu schrumpfen - nicht, wenn der Finger auf einer Taste liegt */
   html[data-kachelset-aufbau="zeile"] .grid.lx:not(.list) .tile:active{transform:none;}
   html[data-kachelset-aufbau="zeile"] .grid.lx:not(.list) .tile:not(.crit):active:not(:has(.tb:active)){background:rgba(var(--wash,255,255,255),.15);}
@@ -1146,9 +1151,9 @@
      gruen. Getippt wird wie immer auf die ganze Zeile. Den Zustand zeigt die
      Wippe, "Ein"/"Aus" steht darum nicht im Text (kachelTexte). */
   html[data-kachelset-aufbau="zeile"] .grid.lx:not(.list) .tile>.zschalter{flex:0 0 auto;width:44px;height:44px;padding:5px;
-    border-radius:10px;background:var(--taste-flaeche,var(--taste,var(--tile)));}
+    border-radius:calc(10px * var(--ecken,1));background:var(--taste-flaeche,var(--taste,var(--tile)));}
   html[data-kachelset-aufbau="zeile"] .grid.lx:not(.list) .tile>.zschalter i{display:block;width:13px;height:34px;
-    border:2px solid rgba(var(--wash,255,255,255),.4);border-radius:8px;background:var(--ink) padding-box;
+    border:2px solid rgba(var(--wash,255,255,255),.4);border-radius:calc(8px * var(--ecken,1));background:var(--ink) padding-box;
     transition:transform .2s,background-color .2s;}
   html[data-kachelset-aufbau="zeile"] .grid.lx:not(.list) .tile.on>.zschalter i{background-color:var(--good);transform:translateX(19.5px);}
   html[data-kachelset-aufbau="zeile"] .grid.lx:not(.list) .tile.zs.on .ico,

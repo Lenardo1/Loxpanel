@@ -681,7 +681,7 @@ function langHinweis(){
   let b=document.getElementById('langhinweis');
   if(!b){ b=document.createElement('div'); b.id='langhinweis';
     b.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:99999;padding:12px 18px;'+
-      'border-radius:12px;background:rgba(30,40,35,.95);color:#fff;font:600 15px system-ui,sans-serif;pointer-events:none;'+
+      'border-radius:calc(12px * var(--ecken,1));background:rgba(30,40,35,.95);color:#fff;font:600 15px system-ui,sans-serif;pointer-events:none;'+
       'opacity:0;transition:opacity .25s;box-shadow:0 6px 24px rgba(0,0,0,.4)';
     b.textContent='Zum Schalten 1 Sekunde gedrückt halten'; document.body.appendChild(b); }
   b.style.opacity='1'; clearTimeout(b._t); b._t=setTimeout(()=>{ b.style.opacity='0'; }, 1800);
