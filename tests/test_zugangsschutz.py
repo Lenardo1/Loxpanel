@@ -6,6 +6,7 @@ Start im Repo:  python -m pytest tests/test_zugangsschutz.py
 Braucht aiohttp, pytest und pytest-aiohttp."""
 from __future__ import annotations
 
+import asyncio
 import sys
 from pathlib import Path
 
@@ -267,6 +268,19 @@ async def cover(aiohttp_client, aiohttp_server):
     async def bild(r):
         return web.Response(body=b"\xff\xd8jpeg", content_type="image/jpeg")
 
+    async def gross(r):
+        # 1 MB in kleinen Teilen mit Pausen, wie ein langsamer Audioserver
+        resp = web.StreamResponse(headers={"Content-Type": "image/jpeg"})
+        await resp.prepare(r)
+        for _ in range(64):
+            await resp.write(b"\xab" * 16384)
+            await asyncio.sleep(0.002)
+        await resp.write_eof()
+        return resp
+
+    async def zu_gross(r):
+        return web.Response(body=b"\0" * (medien.COVER_MAX_BYTES + 1), content_type="image/png")
+
     async def html(r):
         return web.Response(text="<script>alert(1)</script>", content_type="text/html")
 
@@ -275,6 +289,8 @@ async def cover(aiohttp_client, aiohttp_server):
 
     quelle = web.Application()
     quelle.router.add_get("/bild.jpg", bild)
+    quelle.router.add_get("/gross.jpg", gross)
+    quelle.router.add_get("/zu-gross.png", zu_gross)
     quelle.router.add_get("/seite", html)
     quelle.router.add_get("/weiter", weiter)
     q = await aiohttp_server(quelle, host="127.0.0.1")
@@ -320,6 +336,14 @@ async def test_cover_nur_ausgegebene_bilder(cover):
     # Weiterleitung auf ein Bild im Heimnetz schon
     zu = quote(basis + "/bild.jpg", safe="")
     assert (await c.get(medien.cover_link(basis + "/weiter?zu=" + zu))).status == 200
+
+
+async def test_cover_gross_kommt_ganz_an(cover):
+    c, basis = cover
+    r = await c.get(medien.cover_link(basis + "/gross.jpg"))
+    assert r.status == 200
+    assert len(await r.read()) == 64 * 16384
+    assert (await c.get(medien.cover_link(basis + "/zu-gross.png"))).status == 404
 
 
 def test_offene_routen_gibt_es_wirklich():

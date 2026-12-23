@@ -189,10 +189,14 @@ class Medien:
                     ctype = r.headers.get("Content-Type", "")
                     if r.status != 200 or not cover_typ_ok(ctype):
                         return None
-                    body = await r.content.read(COVER_MAX_BYTES + 1)
-                    if len(body) > COVER_MAX_BYTES:
-                        return None
-                    return body, ctype
+                    # content.read(n) liefert nur, was schon angekommen ist:
+                    # in Teilen lesen, bis das Bild ganz da ist
+                    body = bytearray()
+                    async for teil in r.content.iter_chunked(65536):
+                        body += teil
+                        if len(body) > COVER_MAX_BYTES:
+                            return None
+                    return bytes(body), ctype
         except (aiohttp.ClientError, asyncio.TimeoutError, ValueError):
             return None
         return None
