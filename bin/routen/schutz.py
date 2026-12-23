@@ -2,10 +2,10 @@
 Anmeldung fuer die Einstellungen, dazu die Routen zum Anmelden (/api/zugang).
 
 Drei Arten von Routen:
-- offen: Visu, Bilder, Anleitung, /api/health - und was Displays, Loxone
-  (virtuelle Ausgaenge), Panel-Agent und App ohne Anmeldung aufrufen.
-- ANMELDUNG: alles, was Einstellungen liest oder aendert, Geraete freigibt
-  oder Kennwoerter benutzt. Erlaubt mit Anmelde-Cookie, mit dem Schluessel der
+- offen: Visu, Bilder, Anleitung (nicht unter /api) und die Routen in OFFEN:
+  was Displays, Loxone (virtuelle Ausgaenge), Panel-Agent und App aufrufen.
+- mit Anmeldung: alles andere unter /api (Einstellungen lesen oder aendern,
+  Geraete freigeben, Kennwoerter benutzen), auch kuenftige Routen. Erlaubt mit Anmelde-Cookie, mit dem Schluessel der
   LoxBerry-Plugin-Seite (zugang.PLUGIN_KOPF) oder, wo LOXPANEL_LOKAL_VERTRAUEN
   gesetzt ist (eingebauter Server der Android-App), vom Geraet selbst.
 - Herkunft (alle unter /api und /ws): ein Browser darf sie nur von einer Seite
@@ -27,17 +27,19 @@ import zugang
 
 log = logging.getLogger("loxpanel.webvisu")
 
-# Routen, die eine Anmeldung brauchen (genauer Pfad, jede Methode)
-ANMELDUNG = frozenset({
-    "/api/meta", "/api/kachelset", "/api/panels", "/api/entwurf", "/api/theme",
-    "/api/settings", "/api/backup", "/api/diagnose", "/api/restore", "/api/types",
-    "/api/sip", "/api/sip/pruefen", "/api/intercom/geraete",
-    "/api/grafana/pruefen", "/api/grafana/panels",
-    "/api/agents", "/api/agent/command",
-    "/api/devices", "/api/device/switch", "/api/device/name", "/api/vorschau/beenden",
-    "/api/testtone", "/api/begleiter",
+# Routen unter /api, die OHNE Anmeldung gehen. Alles andere unter /api braucht
+# eine: so ist eine neue Einstellungs-Route geschuetzt, ohne dass man daran denkt.
+# Offen bleibt, was Displays, Loxone (virtuelle Ausgaenge), Agent und App aufrufen.
+OFFEN = frozenset({
+    "/api/health",
+    "/api/mode", "/api/goto", "/api/notify", "/api/display", "/api/reload",   # Loxone, Kiosk-Apps
+    "/api/agent/announce",                                                     # Panel-Agent
+    "/api/geraet/ble", "/api/begleiter/melden",                                # LoxPanel-App
+    "/api/intercom/talk/start", "/api/intercom/talk/status", "/api/intercom/talk/stop",  # eigener Schluessel
+    "/api/zugang", "/api/zugang/anmelden", "/api/zugang/kennwort",             # prueft selbst
+    "/api/zugang/abmelden", "/api/zugang/zuruecksetzen",
 })
-ANMELDUNG_PRAEFIX = ("/api/settings/",)
+OFFEN_PRAEFIX = ("/api/mode/",)
 
 # Host-Namen, die im Heimnetz ueblich sind. Andere Namen sieht der Server bei
 # DNS-Rebinding (eine fremde Seite loest ihren Namen auf die LAN-Adresse auf);
@@ -49,7 +51,7 @@ _gewarnt: set[str] = set()
 
 
 def braucht_anmeldung(pfad: str) -> bool:
-    return pfad in ANMELDUNG or pfad.startswith(ANMELDUNG_PRAEFIX)
+    return pfad.startswith("/api/") and pfad not in OFFEN and not pfad.startswith(OFFEN_PRAEFIX)
 
 
 def _hostname(host: str) -> str:

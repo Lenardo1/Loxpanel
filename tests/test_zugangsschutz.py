@@ -57,6 +57,7 @@ async def client(aiohttp_client, ordner):
     app.router.add_get("/api/mode/{mode}", _ok)      # Loxone, offen
     app.router.add_post("/api/notify", _ok)
     app.router.add_get("/api/health", _ok)
+    app.router.add_get("/api/neue/einstellung", _ok)   # kuenftige Route: geschuetzt ohne Eintrag
     app.router.add_get("/ws", _ws)
     app.router.add_get("/api/zugang", S.api_zugang)
     app.router.add_post("/api/zugang/anmelden", S.api_zugang_anmelden)
@@ -75,6 +76,7 @@ async def test_einstellungen_brauchen_anmeldung_visu_und_loxone_nicht(client):
     assert j["anmelden"] and j["einrichten"]
     assert (await client.post("/api/intercom/geraete", json={})).status == 401
     assert (await client.post("/api/settings/grafana", json={})).status == 401
+    assert (await client.get("/api/neue/einstellung")).status == 401
     for pfad in ("/", "/api/mode/gaeste", "/api/health"):
         assert (await client.get(pfad)).status == 200
     assert (await client.post("/api/notify", data="text=x")).status == 200
@@ -318,3 +320,12 @@ async def test_cover_nur_ausgegebene_bilder(cover):
     # Weiterleitung auf ein Bild im Heimnetz schon
     zu = quote(basis + "/bild.jpg", safe="")
     assert (await c.get(medien.cover_link(basis + "/weiter?zu=" + zu))).status == 200
+
+
+def test_offene_routen_gibt_es_wirklich():
+    """Jede offene Route steht in der Routentabelle von webvisu (Tippfehler
+    hiesse: die echte Route ist geschuetzt, die Ausnahme wirkt nirgends)."""
+    import re
+    quelle = (Path(__file__).resolve().parent.parent / "bin" / "webvisu.py").read_text(encoding="utf-8")
+    routen = set(re.findall(r'add_(?:get|post)\("(/api/[^"{]*)', quelle))
+    assert S.OFFEN <= routen, S.OFFEN - routen
