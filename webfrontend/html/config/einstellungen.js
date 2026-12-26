@@ -560,7 +560,7 @@ if($('#ka_test')) $('#ka_test').onclick=()=>quellenErkennen('intercom');
 // Ansicht in der Zeile Zeigt (.agsel, die schaltet live um) und nicht der Name eines
 // Geraets ohne Namen. DEV folgt jeder Eingabe, damit die Ansicht nennen kann, welches
 // Geraet sie ueberstimmt.
-{ const g=$('#geraete');
+{ const g=$('#geraeteListe');
   if(g){ ['input','change'].forEach(ev=>g.addEventListener(ev, e=>{ if(!e.target.closest('.dev') || e.target.classList.contains('agsel')) return;
       readDevFromDom(); bereichOffen('geraete'); geraetErbtZeichnen(); }));
     g.addEventListener('click', e=>{ const b=e.target.closest('[data-gerbt-zurueck]'); if(!b) return;

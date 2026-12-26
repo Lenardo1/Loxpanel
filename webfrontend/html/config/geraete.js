@@ -178,7 +178,7 @@ function alleGeraeteNamen(){
 }
 // Karten in Namensfolge: fehlende anlegen, weggefallene entfernen -> Namen
 function geraeteKarten(){
-  const box=$('#geraete'); if(!box) return [];
+  const box=$('#geraeteListe'); if(!box) return [];
   const soll=alleGeraeteNamen();
   box.querySelectorAll(':scope > :not(.gk)').forEach(n=>n.remove());
   box.querySelectorAll(':scope > .gk').forEach(k=>{ if(soll.indexOf(k.dataset.gk)<0) k.remove(); });
@@ -210,7 +210,7 @@ function gkAktionenBinden(k, wurzel){
 }
 // Kopf und Zeile "Zeigt" folgen der Abfrage (nicht, wo gerade jemand waehlt)
 function koepfeZeichnen(){
-  const box=$('#geraete'); if(!box) return;
+  const box=$('#geraeteListe'); if(!box) return;
   const f=document.activeElement;
   const fk=(f && f.tagName!=='BUTTON' && f.closest) ? (f.closest('.gk-kopf') || f.closest('.gz[data-gz="zeigt"]')) : null;
   box.querySelectorAll(':scope > .gk').forEach(k=>{
@@ -269,7 +269,7 @@ async function devEntfernen(name, online){
   readDevFromDom();
   const alt=DEV[name]; delete DEV[name];
   // Zeile gleich aus dem Editor: liest ein weiteres Speichern die Liste, kaeme sie sonst zurueck
-  const zeile=document.querySelector('#geraete .dev[data-name="'+CSS.escape(name)+'"]'); if(zeile) zeile.remove();
+  const zeile=document.querySelector('#geraeteListe .dev[data-name="'+CSS.escape(name)+'"]'); if(zeile) zeile.remove();
   // Offene Aenderungen an anderen Geraeten gehen nicht nebenbei mit: dann den
   // gespeicherten Stand ohne dieses Geraet schicken, die Arbeitskopie bleibt offen
   let liste=null;
@@ -372,7 +372,7 @@ async function pollDevices(){
     if(ENTWURF.geraet && !DEVICE_VORSCHAU[ENTWURF.geraet] && Date.now()-(ENTWURF.seit||0)>4000){ ENTWURF.geraet=''; vorGerKnopf(); }
     PRESENCE_NOW={};
     (j.devices||[]).forEach(d=>{ if(typeof d.presence==='boolean') PRESENCE_NOW[d.name]=d.presence; });
-    document.querySelectorAll('#geraete .dev').forEach(n=>{
+    document.querySelectorAll('#geraeteListe .dev').forEach(n=>{
       const s=n.querySelector('.dp_state'); if(s) s.textContent=presenceText(n.dataset.name); });
     const isNew=names.some(n=>KNOWN_NAMES.indexOf(n)<0);
     KNOWN_NAMES=Array.from(new Set(KNOWN_NAMES.concat(names)));
@@ -522,7 +522,7 @@ function displayRow(disp, name){
   '</div>';
 }
 function readDevFromDom(){
-  const box=$('#geraete'); if(!box) return;
+  const box=$('#geraeteListe'); if(!box) return;
   box.querySelectorAll('.dev').forEach(n=>{
     const modes=[];
     n.querySelectorAll('.dmrow').forEach(r=>{
@@ -544,7 +544,7 @@ function readDevFromDom(){
   });
 }
 function renderDevices(){
-  const box=$('#geraete'); if(!box) return;
+  const box=$('#geraeteListe'); if(!box) return;
   geraeteKarten();
   box.querySelectorAll(':scope > .gk').forEach(k=>{ k.querySelector('.gk-body').innerHTML=devRow(k.dataset.gk); gkAktionenBinden(k, k.querySelector('.gk-body')); });
   koepfeZeichnen(); geraetErbtZeichnen();
@@ -640,7 +640,7 @@ function devSpeichern(liste){
 // Platzhaltern, "Speichern" zeichnet nicht neu); eines, das er wegen eines
 // anderen Ziels verworfen hat, nennen (bleibt stehen).
 function kennwortHinweis(j){
-  document.querySelectorAll('#geraete .dev').forEach(pwHinweisZeigen);
+  document.querySelectorAll('#geraeteListe .dev').forEach(pwHinweisZeigen);
   const weg=j.kennwortVerworfen||[];
   return weg.length ? T('Display-Kennwort nicht übernommen, weil Host oder Treiber geändert:')+' '+weg.join(', ') : '';
 }
