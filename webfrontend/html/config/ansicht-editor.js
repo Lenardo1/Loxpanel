@@ -124,7 +124,7 @@ function erbtZeichnen(){
 }
 // Gerätekarte, Teil "Am Gerät": leer gilt, was die gezeigte Ansicht sagt
 function geraetErbtZeichnen(){
-  document.querySelectorAll('#geraete .dev').forEach(row=>{
+  document.querySelectorAll('#geraeteListe .dev').forEach(row=>{
     const name=row.dataset.name, id=geraetAnsicht(name);
     row.querySelectorAll('.erbt[data-gerbt]').forEach(el=>{
       const gk=el.dataset.gerbt, k=(gk==='tileTarget')?'tileSize':'scale';
