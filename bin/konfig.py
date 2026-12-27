@@ -1437,7 +1437,8 @@ def _sanitize_devices(devices: dict, panel_ids: set) -> dict:
     (bool) + `modes` = {Modusname -> Profil-Id}, dazu Display-Treiber,
     Skalierung, Praesenzmelder (`presence` = Control-UUID), "Display aus nach"
     (`dpmsOff`, Sek.) und Nacht (`nightDim` %, `nightWake` Sek.; Einrichtung
-    Schritt 4 und 4b: vor Ansicht und Vorgaben) und die
+    Schritt 4 und 4b: vor Ansicht und Vorgaben), "Zurueck nach vorne nach"
+    (`nachVorne`, Sek., nur LoxPanel-App) und die
     zugeordnete Ansicht (`panel`, Einrichtung Schritt 2: die eine Stelle,
     die sagt, was das Geraet zeigt). Nur existierende Profile werden
     uebernommen; leere Geraete fallen weg."""
@@ -1479,8 +1480,11 @@ def _sanitize_devices(devices: dict, panel_ids: set) -> dict:
             v = cfg.get(key)
             return max(lo, min(hi, int(v))) if isinstance(v, (int, float)) and not isinstance(v, bool) else None
         dpms, dim, wake = _zahl("dpmsOff", 0, 3600), _zahl("nightDim", 0, 100), _zahl("nightWake", 0, 300)
+        # LoxPanel-App: verdeckt nach so vielen Sek. selbst wieder nach vorne (0 = nie)
+        vorne = _zahl("nachVorne", 0, 3600)
         if not modes and not display and scale is None and ziel is None and not presence \
-                and not licht_start and not panel and dpms is None and dim is None and wake is None:
+                and not licht_start and not panel and dpms is None and dim is None and wake is None \
+                and not vorne:
             continue
         entry = {"auto": bool(cfg.get("auto", True)), "modes": modes}
         if panel:
@@ -1501,6 +1505,8 @@ def _sanitize_devices(devices: dict, panel_ids: set) -> dict:
             entry["nightDim"] = dim
         if wake is not None:
             entry["nightWake"] = wake
+        if vorne:
+            entry["nachVorne"] = vorne
         out[name.strip()[:60]] = entry
     return out
 
