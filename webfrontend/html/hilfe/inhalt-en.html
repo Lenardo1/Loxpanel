@@ -218,13 +218,14 @@ volumes:
 
       <h3 id="visu-navigation">Navigation</h3>
       <p>At the bottom there is a bar with up to four tabs, e.g. <b>Favorites</b>, <b>Central</b>, <b>Rooms</b>, <b>Categories</b>, single rooms or categories or own pages. The first tab is the start page. In the room view the bar shows the categories of the room. Which tabs appear is set by the view (<a href="#ansicht-inhalt">Content</a>).</p>
-      <p>The house overview shows rooms, what is on right now, audio, clock, weather and energy. It puts itself together from the installation.</p>
+      <p>The house overview shows rooms, what is on right now, audio, clock, weather and energy. It puts itself together from the installation. What counts under “On right now” and which energy is shown at the top is chosen by the view (<a href="#ansicht-aussehen">Appearance → House overview</a>).</p>
 
       <h3 id="visu-kacheln">Tiles</h3>
       <ul>
         <li><b>Tap</b> switches a switch or opens the detail page of the block.</li>
         <li><b>Switch directly:</b> If wanted, a lighting controller switches off or into a chosen mood with one tap, a gate opens, closes or stops with one tap. A long press still opens the menu.</li>
         <li><b>Hold 1 s:</b> A tile can be set to switch only after one second of pressing, as protection e.g. for “Absent”.</li>
+        <li><b>Sliders and buttons:</b> If turned on in the view (<a href="#ansicht-aussehen">Appearance → Display</a>), switches show a slider with their state at the top right and push buttons a round button; a tap on it switches like a tap on the tile. A lighting controller gets ‹ › for the previous and next mood, skipping “Off”.</li>
         <li>Active tiles are highlighted in color. Red means warning, e.g. window open or pH outside the limits.</li>
       </ul>
       <p>This is set per tile under <a href="#kachel-optionen">Style tiles</a>. Which Loxone blocks LoxPanel shows and how is in the <a href="#bausteine-liste">list of blocks</a>.</p>
@@ -243,7 +244,7 @@ volumes:
         <li><b>Left:</b> shading. <b>Right:</b> <a href="#visu-musik">music</a>.</li>
         <li><b>Double tap:</b> leave the room. <b>Triple tap:</b> house off.</li>
       </ul>
-      <p>One finger operates the visu as usual. In the <a href="#install-android">LoxPanel app</a> gestures also work on the <a href="#visu-uhr">clock page</a> and with a dark display, without waking it. If wanted, a hint icon below the tiles shows what two fingers do there. Settings under <a href="#vorgaben-verhalten">Defaults → Behaviour</a> and per view under <a href="#ansicht-verhalten">Behaviour</a>.</p>
+      <p>One finger operates the visu as usual. In the <a href="#install-android">LoxPanel app</a> gestures also work on the <a href="#visu-uhr">clock page</a> and with a dark display, without waking it. If wanted, a hint icon below the tiles shows what two fingers do there. Settings under <a href="#vorgaben-verhalten">Defaults → Behaviour</a> and per view under <a href="#ansicht-verhalten">Behaviour</a>. On a PC you can test them there with the mouse under <a href="#gesten-probe">Try gestures</a>.</p>
 
       <h3 id="visu-pin">Secured blocks (PIN)</h3>
       <p>Blocks with a visu password ask for the PIN. After the right PIN the visu does not ask again for as long as “Remember PIN” allows, and only on the same page. <a href="#visu-uhr">Clock page</a>, display off and a page change forget the PIN immediately.</p>
@@ -255,6 +256,7 @@ volumes:
 
       <h3 id="visu-musik">Music</h3>
       <p>Audio zones show a list with mini player and a room player with cover, title, volume and radio favorites. Cover and title from the Loxone Audio Server (Gen2) come via <a href="#einstellungen-audio">Settings → Audio</a>.</p>
+      <p>The <b>⋮</b> at the top right opens the music selection of the zone with stations and favorites: in the player of the house overview, in the fixed player of the split layout and on the detail page of the zone.</p>
 
       <h3 id="visu-energie">Energy flow</h3>
       <p>The energy flow widget shows the nodes of the energy flow monitor around the house, with power and flow direction. A storage shows its state of charge below the power. A group (such as “Consumers” or “Heating”) can be tapped and then shows its consumers and subgroups, with the sum of the group in the middle. “‹” at the top left goes back one level.</p>
@@ -360,8 +362,8 @@ volumes:
         <dt>Base color</dt><dd>Without a tile set: one base color from which background, tiles, bar, font and state colors are calculated.</dd>
         <dt>Tile design</dt><dd>Works with every color scheme, tile set or base color. Tile layout: “Status on top” (state large above the name), “Status below” (name large, state below it, the classic layout), “Status on top, flat” like the Loxone app, “Status on top, icon in a circle”, “Status centred” (the active tile flips completely) or “Status at the side” (wide rows). Tab bar: bottom, bottom as a pill, top with icons only, at the left side or bottom as a pill with names. Corners from square to very round and a border around all tiles with 1 to 6 px line width. “As colour scheme” takes what the set brings.</dd>
         <dt>Font</dt><dd>Typeface, size, color and weight.</dd>
-        <dt>House overview</dt><dd>“Status first”, “Rooms direct” (every room card switches with round buttons) or “Left column” for wide screens.</dd>
-        <dt>Display</dt><dd>Without room names; <a href="#visu-uhr">clock page</a> black (saving mode); <a href="#ansicht-inhalt">header row</a> without boxes; umbrella hint when it rains or rain is forecast within 6 hours.</dd>
+        <dt>House overview</dt><dd>“Status first”, “Rooms direct” (every room card switches with round buttons) or “Left column” for wide screens. “Counts under ‘On right now’”: ticks for lights, music, switches and sauna. What does not count is left out of “On right now”, of “n on” on the room cards and of the number in the title row; with nothing ticked, the row is left out. “Energy in the header”: automatic (the first energy flow monitor or energy manager of the page, otherwise of the installation), none, or a specific one.</dd>
+        <dt>Display</dt><dd>Without room names; <a href="#visu-uhr">clock page</a> black (saving mode); <a href="#ansicht-inhalt">header row</a> without boxes; umbrella hint when it rains or rain is forecast within 6 hours; <a href="#visu-kacheln">sliders and buttons on tiles</a> (not on locked blocks, on the clock page or in the “Status at the side” layout, which already has a rocker).</dd>
         <dt>Active overlay</dt><dd>How an active tile is highlighted: border, fill, opacity. Also the border of inactive tiles and of the <a href="#aufteilung">panes</a>, in case it is barely visible on bright displays.</dd>
       </dl>
 
@@ -425,6 +427,7 @@ volumes:
         <dt>Auto-restart every (hrs.)</dt><dd>For all views that set nothing themselves.</dd>
         <dt id="klingelton">Doorbell sound</dt><dd>Off, only in the LoxPanel app, or on all displays. In a browser it only plays if the browser allows audio without a tap; the app and <a href="#display-steuerung">Fully Kiosk</a> do. A test sound checks it. If it stays silent: <a href="#fehler-ton">No doorbell sound in the browser</a>.</dd>
         <dt>Gestures for all views</dt><dd><a href="#visu-gesten">Two-finger gestures</a> and hint icon. For “Leave room” (double tap) and “House off” (triple tap) choose a button from Loxone Config per room, then the Loxone logic handles everything. Without a button LoxPanel switches off what is on in the room; the room climate stays untouched. Blocks with a visu password are missing from the list because a gesture cannot ask for a <a href="#visu-pin">PIN</a>.</dd>
+        <dt id="gesten-probe">Try gestures</dt><dd>The real visu at the size of a device, on the page of a room; device, view and room can be chosen. The settings apply as they currently stand in the configurator, even unsaved. The mouse plays two fingers: dragging swipes up/down or sideways, a click taps, two and three quick clicks are double and triple tap. In the <b>dry run</b> the commands of each gesture are listed below the picture and none is sent to the Miniserver. With “Really switch”, lights, shading and music react as on the device.</dd>
       </dl>
     </section>
 
@@ -449,14 +452,16 @@ volumes:
 
       <h3 id="praesenz">Display by presence</h3>
       <p>If a presence sensor is chosen for the device, the display stays bright while it reports someone and turns off when the room is empty. This works with the <a href="#install-android">LoxPanel app</a>, <a href="#display-steuerung">Fully Kiosk</a> and WallPanel, not on Linux devices with the <a href="#install-agent">agent</a>.</p>
+      <p>It is chosen under Display → Change. The list first shows only the presence detectors from Loxone Config. “Show other blocks …” adds the other on/off blocks, such as a motion sensor on a digital input or a flag. If there is no presence detector, the full list appears straight away.</p>
 
       <h3 id="betriebsmodus">Operating mode: Loxone switches the view</h3>
       <p>Loxone can switch the view per operating mode, e.g. the house during the day, only the bedroom at night. The <b>🧭 Operating-mode assistant</b> guides you through the setup:</p>
       <ol>
-        <li>Define modes and choose the view per device. “Leave unchanged” means this mode does not switch the device.</li>
+        <li>Define modes and choose the view per device. The list offers the operating modes from your Loxone configuration; without a connection to the Miniserver, examples such as Present, Absent or Holiday. A name of your own works too. “Leave unchanged” means this mode does not switch the device.</li>
         <li>In Loxone Config create a virtual HTTP output with this address per operating mode; the mode name at the end counts:</li>
       </ol>
 <pre><code>GET http://&lt;server&gt;:8099/api/mode/&lt;mode&gt;</code></pre>
+      <p>The mode name in the address is the name without spaces and special characters, umlauts are replaced (<code>Gäste</code> → <code>gaeste</code>); the assistant shows the finished address to copy. Later you change the mapping on the device card under Operating modes → Change. There, too, you pick the mode from the list from Loxone; “Custom mode …” turns it into a text field.</p>
 
       <h3 id="begleit-tablets">Companion tablets</h3>
       <p>Tablets on which the app only runs in the background (<a href="#begleit-tablet">companion tablet</a>). Here you set weather, color, motion sensor and <a href="#begleit-tablet">BLE scanner</a> and see the state of the scanner.</p>

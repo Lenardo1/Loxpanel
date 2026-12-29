@@ -112,12 +112,24 @@ im Browser – ganz ohne Programmierung und ohne die Loxone-App.
   dazu flach und mit Symbol im Kreis), Tab-Leiste oben, unten oder seitlich,
   Ecken von rund bis eckig und ein Rahmen
   mit 1–6 px Strichstärke gehen mit jedem Kachel-Set und jeder Grundfarbe.
+- **Schieber und Tasten auf Kacheln** (je Ansicht, *Ansicht → Aussehen →
+  Anzeige*): Schalter zeigen oben rechts einen Schieber mit ihrem Zustand,
+  Taster einen runden Knopf, die Lichtsteuerung ‹ › für die vorige und nächste
+  Stimmung. Ohne Haken bleibt jede Kachel wie bisher.
+- **Hausübersicht je Ansicht** (*Ansicht → Aussehen → Hausübersicht*): welche
+  Arten unter „Gerade aktiv“ zählen (Licht, Musik, Schalter, Sauna) und welcher
+  Energiefluss bzw. Energiemanager oben steht (automatisch, keiner oder ein
+  bestimmter). „Auf einen Blick“ bleibt beim Scrollen stehen.
 - **Kopfzeile:** eine schmale Zeile über den Kacheln mit Uhr, Wetter und frei
   gewählten Werten, statt eines Widgets daneben. Einstellbar unter *Ansicht →
   Inhalt → Widget, Kopfzeile, Werteleiste*, für eigene Seiten im Seiten-Editor.
 - **Nacht mit mehreren Auslösern:** unter *Vorgaben → Nacht → Auslöser*. Es ist
   Nacht, sobald einer der gewählten Bausteine an ist, ohne Auslöser entscheidet
   der Sonnenuntergang.
+- **Gesten ausprobieren** (*Vorgaben → Verhalten*): die echte Visu in
+  Gerätegröße im Konfigurator, die Maus spielt zwei Finger. Im Probelauf stehen
+  die Befehle unter dem Bild und an den Miniserver geht keiner, mit „Wirklich
+  schalten“ reagiert die Anlage wie am Gerät.
 - **Begleit-Tablet und BLE-Scanner** (Android-App): Beim Einrichten der App
   „Nur im Hintergrund (Begleit-Tablet)“ wählen. Vorn bleibt eine andere App,
   z. B. die Loxone-App, LoxPanel blendet das Wetter ein, schaltet das Display
@@ -131,9 +143,18 @@ im Browser – ganz ohne Programmierung und ohne die Loxone-App.
 - **Display nach Anwesenheit:** auf Android-Panels (LoxPanel-App, Fully Kiosk,
   WallPanel) hält ein Loxone-Präsenzmelder das Display hell, solange jemand im
   Raum ist, und schaltet es aus, wenn der Raum leer wird – je Gerät einstellbar
-  unter *Displays*.
+  unter *Geräte → Display*. Die Auswahl zeigt zuerst nur die Präsenzmelder,
+  andere Ein/Aus-Bausteine gibt es über „Andere Bausteine anzeigen …“.
+- **Betriebsmodi aus Loxone:** Der Betriebsmodus-Assistent und der Editor
+  *Betriebsmodi* auf der Gerätekarte bieten die in Loxone Config angelegten
+  Betriebsmodi zur Auswahl an, ein eigener Name geht weiterhin.
+- **App nach vorne holen** (LoxPanel-App): Knopf „Nach vorne“ auf der
+  Gerätekarte und auf Wunsch „Zurück nach vorne nach (Sek.)“, wenn eine andere
+  App wie die Shelly-Oberfläche die Visu verdeckt.
 - **Musik** (Loxone AudioZone): Zonen-Liste mit Mini-Player (◀ ⏯ ▶) und voller
-  Raum-Player mit Cover (über den Miniserver).
+  Raum-Player mit Cover (über den Miniserver). Das ⋮ im Spieler der
+  Hausübersicht, im Split-Player und auf der Detailseite öffnet die
+  Musikauswahl mit Sendern und Favoriten.
 - **Intercom** (z. B. Mobotix T25): Live-Bild (MJPEG mit Auth), Tür öffnen &
   Außenlicht, Klingel-Popup (der Server erkennt den `bell`-State und schiebt die
   Ansicht aufs Panel). Gegensprechen (SIP, Intercom Gen-1) in der Android-App –
@@ -541,6 +562,7 @@ und ohne LoxBerry.
 
 Vollständige Release-Notes: [GitHub Releases](https://github.com/Lenardo1/Loxpanel/releases).
 
+- **Nächste Version** (noch nicht veröffentlicht) – **Schieber und Tasten auf Kacheln** als Einstellung je Ansicht (Schalter, Taster, ‹ › für Lichtstimmungen). **Hausübersicht:** je Ansicht wählbar, was unter „Gerade aktiv“ zählt und welche Energie oben steht; „Auf einen Blick“ springt beim Scrollen nicht mehr nach oben. **Gesten ausprobieren** im Konfigurator mit der Maus, mit Probelauf ohne Befehle an den Miniserver. Der **Split-Player** bekommt ⋮ zur Musikauswahl. **Betriebsmodi aus Loxone** zur Auswahl im Assistenten und auf der Gerätekarte. Die Auswahl des **Präsenzmelders** zeigt zuerst nur echte Präsenzmelder. **LoxPanel-App nach vorne holen** aus dem Konfigurator, auf Wunsch automatisch nach einstellbarer Zeit (z. B. am Shelly Wall Display). Korrekturen: Cover der Audio-Favoriten vom Audioserver sonn erscheinen wieder, Kopieren im Konfigurator geht auch über `http://` im Heimnetz, die Knöpfe unter *Geräte* bleiben nach der ersten Abfrage bedienbar, Kapitel „Geräte“ der Anleitung ist im Konfigurator nicht mehr leer, und die Verteil-Schleife bleibt nach einem abgebrochenen Senden nicht mehr stehen (von DuettM). Mehreres davon stammt aus dem Fork von CHief-Wiggum1203.
 - **1.0.4** – **Sicherheitsupdate, bitte einspielen.** Der Konfigurator ist jetzt durch ein **Kennwort** geschützt, das beim ersten Öffnen festgelegt wird (auf dem LoxBerry auch im Plugin-Widget). Displays, Loxone-Schnittstellen und App brauchen keins und laufen ohne Änderung weiter. LoxPanel nimmt keine Aufrufe fremder Webseiten mehr an, gespeicherte Kennwörter gehen nur noch an die Adresse, für die sie eingetragen wurden, und Bilder und Befehle an den Miniserver werden strenger geprüft. Wer LoxPanel über einen eigenen DNS-Namen aufruft, gibt ihn frei (LoxBerry: Plugin-Widget „Eigene Host-Namen“, Docker: `LOXPANEL_HOSTNAMEN`). Details unter [Sicherheit](#sicherheit). Neu außerdem: **Kachelgestaltung** unabhängig vom Farbschema (Aufbau, Tab-Leiste, Ecken, Rahmen unter *Ansicht → Aussehen*). Die **Loxone-Icon-Bibliothek** steht auf jedem Server bereit, und die neue Rubrik **LoxBerry-Plugins** erkennt Audio-Plugins, Kameras und Grafana selbst. **Konfigurator** und **Anleitung** lassen sich auf **Englisch** umstellen, und die **Plugin-Seite am LoxBerry** folgt der Sprache des LoxBerry (Deutsch oder Englisch). Der **Energiefluss** zeigt den Ladestand am Speicher, und Gruppen lassen sich antippen (von kriga88). Die Anleitung ist querverlinkt und erklärt, warum ein Display beim Loxone-Wecker mitpiept.
 - **1.0.3** – Neue **Anleitung** mit Suche und Gliederung im Konfigurator (erster Reiter, an Stelle der Übersicht, mit den Gerätegrafiken) und als eigene Seite unter `/hilfe`; „Hilfe“ in der Seitenleiste springt zum Abschnitt des aktuellen Bereichs, „＋ Gerät einrichten“ steht dort statt „＋ Neue Ansicht“. **Kacheln direkt schalten** (von DuettM): Licht per Tipp in eine Stimmung, Tor direkt auf/zu, Schutz durch 1 s Halten. Aus der Sammlung von DuettM außerdem **Loxone-App-Optik**, **Begleit-Tablet**, **BLE-Scanner**, **Standby**, **Kopfzeile** und neue Kachel-Optionen (Warnen, Grenzwerte, Kurzname, nur An, frei, Sammelkachel, Bewohner, Zentral-Licht direkt), alle im Konfigurator einstellbar. Der Konfigurator zeigt bei jeder Bausteinauswahl **Symbol, Art und Raum** mit Suche, das Widget **„Werte“** ist wieder im Seiten-Editor wählbar, und der Seiten-Editor ist unter Inhalt → Eigene Auswahl über einen großen Knopf erreichbar. Jede Kachelseite lässt sich über das Widget groß ziehen. Kameras beenden ihren Strom beim Entfernen wirklich und wählen beim Einrichten die Intercom mit Bild vor. Die Einrichtungskarte erscheint nicht mehr beim nächtlichen Neustart.
 - **1.0.2** – **Widget groß ziehen:** Doppeltipp aufs Widget oder der Pfeil am Rand zieht es im Split über die Kacheln, ein Anlagenschema oder die Türsprechanlage zieht der Gegenpfeil über das Widget; nach einstellbarer Zeit (Konfigurator „Widget groß“, Standard 30 s) geht es von selbst zurück. Klingelt es, wird die **Türsprechanlage automatisch groß**, auf Wunsch mit **Klingelton** (Vorgaben → Verhalten). **Gegensprechen** auch mit einem Server im Netz (LoxBerry/Docker), Displays werden unter Einstellungen → SIP freigegeben. Gestapelte Kameras teilen sich wieder die Höhe des Widgets.
