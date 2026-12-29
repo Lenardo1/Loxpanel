@@ -1241,6 +1241,10 @@
         'For now controls date & clock in the visu. Device names come from the Miniserver.',
       'Horiz. Versatz (px)': 'Horiz. offset (px)',
       'Display aus nach (Sek.)': 'Display off after (sec.)',
+      'Zurück nach vorne nach (Sek.)': 'Back to the front after (sec.)',
+      'Nur LoxPanel-App: Verdeckt eine andere App die Anzeige (z. B. die Shelly-Oberfläche), holt sie sich nach dieser Zeit selbst zurück. Leer oder 0 = nie.':
+        'LoxPanel app only: if another app covers the display (e.g. the Shelly interface), it brings itself back after this time. Empty or 0 = never.',
+      'Nach vorne': 'To front',
       'Gesicherte Bausteine': 'Secured blocks',
       'PIN merken (Sek.)': 'Remember PIN (sec.)',
       'Nach der richtigen Visu-PIN fragt die Visu bei gesicherten Bausteinen so lange nicht erneut – nur auf derselben Seite. Uhr-Seite, Display aus und Seitenwechsel vergessen die PIN sofort. 0 = jedes Mal fragen.':

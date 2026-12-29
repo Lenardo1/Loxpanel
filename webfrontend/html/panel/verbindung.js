@@ -230,6 +230,8 @@ function connect(){
         if(msg.entwurf) u.searchParams.set('entwurf',msg.entwurf); else u.searchParams.delete('entwurf');
         location.replace(u.toString()); } return; }   // Betriebsmodus -> Profil live wechseln
     if(msg.t==='reload'){ location.reload(); return; }                       // Server -> Panel neu laden
+    if(msg.t==='holen'){ try{ if(window.LoxKiosk && LoxKiosk.nachVorne) LoxKiosk.nachVorne(); }catch(e){} return; }   // LoxPanel-App nach vorne holen
+    if(msg.t==='nachVorne'){ appNachVorne(msg.nachVorne); return; }        // Geraet gespeichert: neue Zeit
     if(msg.t==='entwurfEnde'){ const u=new URL(location.href); u.searchParams.delete('entwurf');
       location.replace(u.toString()); return; }                              // Entwurf gespeichert -> gespeichertes Profil
     if(msg.t==='einrichtung'){ zeigeEinrichtung(msg); return; }               // noch kein Miniserver
