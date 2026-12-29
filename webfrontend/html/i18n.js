@@ -492,6 +492,7 @@
       'kein Präsenzmelder': 'no presence sensor',
       'Andere Ein/Aus-Bausteine': 'Other on/off blocks',
       'Andere Bausteine anzeigen …': 'Show other blocks …',
+      'Nur Präsenzmelder anzeigen …': 'Show presence detectors only …',
       'Gewählt': 'Selected',
       'Automatik aus': 'automation off',
       'Loxone schaltet die Ansicht über /api/mode/<modus> um; „Ansicht wechseln“ hebt den Modus für dieses Gerät auf.': 'Loxone switches the view via /api/mode/<mode>; "Switch view" overrides the mode for this device.',
