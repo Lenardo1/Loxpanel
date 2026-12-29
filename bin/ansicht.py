@@ -434,6 +434,8 @@ class Ansicht:
             "kopfFrei": ui.get("kopfFrei") is True,
             "saverAus": ui.get("saverAus") is True,
             "ohneRaum": ui.get("ohneRaum") is True,
+            # Schieber, Knopf und ‹ › auf den Kacheln (Aussehen -> Anzeige)
+            "kachelTasten": ui.get("kachelTasten") is True,
         }
 
     # ---- Config-Seite (Panel-Editor) ----
@@ -449,7 +451,7 @@ class Ansicht:
                        "cols", "rows", "fill", "baseColor",
                        "overlay", "textColor", "bold", "lang", "player", "panes", "split",
                        "svPane", "scale", "catFilter", "tileLayout", "tileSet", "tileHue", "tileActive",
-                       "tileAufbau", "tileLeiste", "tileRadius", "tileBorder",
+                       "tileAufbau", "tileLeiste", "tileRadius", "tileBorder", "kachelTasten",
                        "grid", "tileSize", "pinMerken", "paneGross",
                        "valueBar", "paneCols", "gesten", "gestenRaum", "gestenHinweis",
                        "nightClock", "nightClockBright", "hausAufbau", "hausAktivOhne", "hausEnergie", "schirm", "kopfFrei", "ohneRaum", "saverAus")}
