@@ -40,6 +40,7 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+from urllib.parse import urlsplit, urlunsplit
 
 import aiohttp
 
@@ -110,6 +111,21 @@ class AudioEventClient:
     def url(self) -> str:
         return f"ws://{self.host}:{self.port}/"
 
+    def _cover_url(self, url) -> str:
+        """Cover-Adresse abrufbar machen: Sonn gibt http-Bilder als
+        http://<host>/imgcache/...?viaproxy=... ohne Port aus (die Loxone-App
+        nimmt den Port ihrer Verbindung), auf Port 80 antwortet dort aber
+        niemand oder der LoxBerry. Dann den Port dieses Kanals einsetzen."""
+        url = str(url or "")
+        try:
+            p = urlsplit(url)
+            if p.scheme != "http" or p.port is not None or not p.hostname \
+                    or not p.path.startswith("/imgcache/"):
+                return url
+        except ValueError:
+            return url
+        return urlunsplit(p._replace(netloc=f"{p.netloc}:{self.port}"))
+
     def _apply_event(self, entries) -> bool:
         changed = False
         for e in entries or []:
@@ -123,7 +139,7 @@ class AudioEventClient:
                 "title": e.get("title") or "",
                 "artist": e.get("artist") or "",
                 "album": e.get("album") or e.get("station") or "",
-                "cover": e.get("coverurl") or "",
+                "cover": self._cover_url(e.get("coverurl")),
                 "playing": (e.get("mode") == "play"),
                 "volume": e.get("volume"),
             }
@@ -153,7 +169,7 @@ class AudioEventClient:
                     "slot": it.get("slot"),
                     "play": play,
                     "name": it.get("name") or it.get("title") or f"Favorit {it.get('slot')}",
-                    "cover": it.get("coverurl") or "",
+                    "cover": self._cover_url(it.get("coverurl")),
                 })
             if self.favs.get(pid) != items:
                 self.favs[pid] = items
