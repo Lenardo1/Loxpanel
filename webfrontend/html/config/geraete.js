@@ -548,11 +548,9 @@ function renderDevices(){
   geraeteKarten();
   box.querySelectorAll(':scope > .gk').forEach(k=>{ k.querySelector('.gk-body').innerHTML=devRow(k.dataset.gk); gkAktionenBinden(k, k.querySelector('.gk-body')); });
   koepfeZeichnen(); geraetErbtZeichnen();
-  // "Aendern"/"Einrichten"/"Gesten": den Editor der Zeile auf- und zuklappen; offen bleibt offen
-  box.querySelectorAll('.gz-auf').forEach(b=>b.onclick=()=>{
-    const k=b.closest('.gk'), key=b.dataset.gz, ed=k.querySelector('.gz-editor[data-gze="'+key+'"]'), auf=ed.hidden;
-    ed.hidden=!auf; if(auf) GK_AUF.add(k.dataset.gk+'/'+key); else GK_AUF.delete(k.dataset.gk+'/'+key);
-    b.setAttribute('aria-expanded', String(auf)); b.textContent=b.textContent.replace(/[▾▸]$/, auf?'▾':'▸'); });
+  // "Aendern"/"Einrichten"/"Gesten": ein Klick-Handler an der Liste (gzAufBinden),
+  // weil die Abfrage die Zeilen samt Knopf alle paar Sekunden neu zeichnet
+  gzAufBinden(box);
   // Wert und Herkunft der Zeilen Display, Betriebsmodi und Technik folgen den Eingaben
   box.querySelectorAll('.dd_dpms, .dd_dim, .dd_wake, .dp_presence, .dm_mode, .dm_prof, .dev_auto, .ds_scale, .dt_ziel, .dd_drv').forEach(el=>{
     el.addEventListener(el.tagName==='SELECT'||el.type==='checkbox'?'change':'input', ()=>{ readDevFromDom(); gzWerteZeichnen(el.closest('.gk')); }); });
@@ -576,6 +574,20 @@ function renderDevices(){
     readDevFromDom(); DEV[name].modes.splice(idx,1); bereichOffen('geraete'); renderDevices();
   });
 }
+// Auf- und Zuklappen der Editoren: ein Handler an der Liste statt an jedem Knopf.
+// Die Abfrage (koepfeZeichnen, gzWerteZeichnen) ersetzt die Zeilen samt Knopf;
+// ein Handler am alten Knopf griff danach ins Leere (Knoepfe nach 6 s tot).
+function gzAufBinden(box){
+  if(box.dataset.gzAuf) return; box.dataset.gzAuf='1';
+  box.addEventListener('click', e=>{
+    const b=e.target.closest && e.target.closest('.gz-auf'); if(!b || !box.contains(b)) return;
+    const k=b.closest('.gk'); if(!k) return;
+    const key=b.dataset.gz, ed=k.querySelector('.gz-editor[data-gze="'+key+'"]'); if(!ed) return;
+    const auf=ed.hidden;
+    ed.hidden=!auf; if(auf) GK_AUF.add(k.dataset.gk+'/'+key); else GK_AUF.delete(k.dataset.gk+'/'+key);
+    b.setAttribute('aria-expanded', String(auf)); b.textContent=b.textContent.replace(/[▾▸]$/, auf?'▾':'▸');
+  });
+}
 // Zeilen Display, Betriebsmodi und Technik neu beschriften (die Editoren bleiben, wie sie sind)
 function gzWerteZeichnen(k){
   if(!k) return;
@@ -584,9 +596,7 @@ function gzWerteZeichnen(k){
   const neu={display:displayHtml(name), modi:modiHtml(name), technik:technikHtml(name, g), entfernen:entfernenHtml(name, g)};
   Object.keys(neu).forEach(key=>{ const z=k.querySelector('.gz[data-gz="'+key+'"]'); if(!z) return;
     const h=document.createElement('div'); h.innerHTML=neu[key]; const n=h.firstChild;
-    const alt=z.querySelector('.gz-auf'), nb=n.querySelector('.gz-auf');
-    if(alt && nb){ nb.setAttribute('aria-expanded', alt.getAttribute('aria-expanded')); nb.textContent=nb.textContent.replace(/[▾▸]$/, alt.textContent.slice(-1)); nb.onclick=alt.onclick; }
-    z.replaceWith(n); });
+    z.replaceWith(n); });   // Knopf-Zustand kommt aus GK_AUF, den Klick faengt gzAufBinden an der Liste
   gkAktionenBinden(k, k.querySelector('.gk-body'));
 }
 // Speicher-Daten fuer /api/devices aus der Arbeitskopie DEV - eine Quelle fuer
