@@ -24,13 +24,13 @@ object ServerPruefung {
     /** Wertet Statuscode und Antwort von /api/health aus. */
     fun auswerten(code: Int, body: String): Ergebnis {
         if (code != HttpURLConnection.HTTP_OK && code != HttpURLConnection.HTTP_UNAVAILABLE) {
-            return Ergebnis.KeinServer("antwortet mit Status $code statt mit /api/health")
+            return Ergebnis.KeinServer(tx("antwortet mit Status $code statt mit /api/health", "answers with status $code instead of /api/health"))
         }
         // /api/health ist ein flaches JSON-Objekt; "version" ist dort eine
         // Zeichenkette. Mehr Lesen braucht die Prüfung nicht.
-        if (!body.trimStart().startsWith("{")) return Ergebnis.KeinServer("antwortet, aber nicht wie LoxPanel")
+        if (!body.trimStart().startsWith("{")) return Ergebnis.KeinServer(tx("antwortet, aber nicht wie LoxPanel", "answers, but not like LoxPanel"))
         val version = VERSION.find(body)?.groupValues?.get(1)?.replace("\\\"", "\"")?.takeIf { it.isNotEmpty() }
-            ?: return Ergebnis.KeinServer("antwortet, aber nicht wie LoxPanel")
+            ?: return Ergebnis.KeinServer(tx("antwortet, aber nicht wie LoxPanel", "answers, but not like LoxPanel"))
         return Ergebnis.Gefunden(version, code == HttpURLConnection.HTTP_OK)
     }
 
@@ -41,7 +41,7 @@ object ServerPruefung {
         val con = try {
             URL(basis + "api/health").openConnection() as HttpURLConnection
         } catch (e: IOException) {
-            return Ergebnis.KeinServer("Adresse nicht lesbar ($e)")
+            return Ergebnis.KeinServer(tx("Adresse nicht lesbar ($e)", "address not readable ($e)"))
         }
         return try {
             con.connectTimeout = Waechter.VERBINDEN_MS

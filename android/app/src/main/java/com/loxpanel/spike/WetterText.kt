@@ -9,16 +9,16 @@ import java.util.TimeZone
 object WetterText {
     /** WMO-Wettercode (Open-Meteo) -> Symbol und Text. */
     fun art(code: Int, tag: Boolean): Pair<String, String> = when (code) {
-        0 -> (if (tag) "☀️" else "🌙") to "Klar"
-        1 -> (if (tag) "🌤️" else "🌙") to "Überwiegend klar"
-        2 -> "⛅" to "Teils bewölkt"
-        3 -> "☁️" to "Bewölkt"
-        45, 48 -> "🌫️" to "Nebel"
-        51, 53, 55, 56, 57 -> "🌦️" to "Nieselregen"
-        61, 63, 65, 66, 67, 80, 81, 82 -> "🌧️" to "Regen"
-        71, 73, 75, 77 -> "❄️" to "Schnee"
-        85, 86 -> "🌨️" to "Schneeschauer"
-        95, 96, 99 -> "⛈️" to "Gewitter"
+        0 -> (if (tag) "☀️" else "🌙") to tx("Klar", "Clear")
+        1 -> (if (tag) "🌤️" else "🌙") to tx("Überwiegend klar", "Mostly clear")
+        2 -> "⛅" to tx("Teils bewölkt", "Partly cloudy")
+        3 -> "☁️" to tx("Bewölkt", "Cloudy")
+        45, 48 -> "🌫️" to tx("Nebel", "Fog")
+        51, 53, 55, 56, 57 -> "🌦️" to tx("Nieselregen", "Drizzle")
+        61, 63, 65, 66, 67, 80, 81, 82 -> "🌧️" to tx("Regen", "Rain")
+        71, 73, 75, 77 -> "❄️" to tx("Schnee", "Snow")
+        85, 86 -> "🌨️" to tx("Schneeschauer", "Snow showers")
+        95, 96, 99 -> "⛈️" to tx("Gewitter", "Thunderstorm")
         else -> "🌡️" to ""
     }
 
@@ -45,7 +45,7 @@ object WetterText {
     /** 4.84 -> "4,8°", -0.04 -> "0,0°" */
     fun grad(t: Double): String {
         val r = Math.round(t * 10) / 10.0
-        return String.format(Locale.GERMANY, "%.1f°", if (r == 0.0) 0.0 else r)
+        return String.format(Sprache.zahlen(), "%.1f°", if (r == 0.0) 0.0 else r)
     }
 
     /** Ganze Grad für Höchst/Tiefst: 5.4 -> "5°" */
@@ -85,10 +85,15 @@ object WetterText {
 
     /** 0 -> "Heute", 1 -> "Morgen", sonst "Di 17.11." (Zeitzone Europe/Berlin). */
     fun tagName(index: Int, epochSek: Long): String {
-        if (index == 0) return "Heute"
-        if (index == 1) return "Morgen"
+        if (index == 0) return tx("Heute", "Today")
+        if (index == 1) return tx("Morgen", "Tomorrow")
         val c = Calendar.getInstance(TimeZone.getTimeZone("Europe/Berlin")).apply { timeInMillis = epochSek * 1000 }
-        val wt = arrayOf("So", "Mo", "Di", "Mi", "Do", "Fr", "Sa")[c.get(Calendar.DAY_OF_WEEK) - 1]
+        val i = c.get(Calendar.DAY_OF_WEEK) - 1
+        if (!Sprache.deutsch()) {
+            val en = arrayOf("Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat")[i]
+            return String.format(Locale.US, "%s %d/%d", en, c.get(Calendar.MONTH) + 1, c.get(Calendar.DAY_OF_MONTH))
+        }
+        val wt = arrayOf("So", "Mo", "Di", "Mi", "Do", "Fr", "Sa")[i]
         return String.format(Locale.GERMANY, "%s %d.%d.", wt, c.get(Calendar.DAY_OF_MONTH), c.get(Calendar.MONTH) + 1)
     }
 

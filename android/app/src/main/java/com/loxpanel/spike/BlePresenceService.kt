@@ -276,7 +276,7 @@ class BlePresenceService : Service() {
         }
         @Suppress("DEPRECATION")
         val b = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) Notification.Builder(this, kanal) else Notification.Builder(this)
-        return b.setContentTitle("BLE Presence").setContentText("Scanner läuft")
+        return b.setContentTitle("BLE Presence").setContentText(tx("Scanner läuft", "Scanner running"))
             .setSmallIcon(android.R.drawable.stat_sys_data_bluetooth).setOngoing(true).build()
     }
 }

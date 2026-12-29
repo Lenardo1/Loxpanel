@@ -71,26 +71,33 @@ class ServerActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(24), dp(24), dp(24), dp(24))
         }
-        spalte.addView(text("Wo läuft der LoxPanel-Server?", 22f, true))
+        spalte.addView(text(tx("Wo läuft der LoxPanel-Server?", "Where does the LoxPanel server run?"), 22f, true))
         spalte.addView(text(
-            "Die App zeigt die Visu eines LoxPanel-Servers. Er kann auf diesem Gerät laufen " +
-                "oder irgendwo im Heimnetz, etwa in Docker oder auf einem LoxBerry.", 15f, false))
+            tx("Die App zeigt die Visu eines LoxPanel-Servers. Er kann auf diesem Gerät laufen " +
+                "oder irgendwo im Heimnetz, etwa in Docker oder auf einem LoxBerry.",
+                "The app shows the visu of a LoxPanel server. It can run on this device " +
+                "or anywhere on the home network, e.g. in Docker or on a LoxBerry."), 15f, false))
 
         val gruppe = RadioGroup(this).apply { orientation = RadioGroup.VERTICAL }
         hier = wahl(
-            "Auf diesem Gerät",
-            "Die App startet den Server selbst. Der Konfigurator ist dann im Heimnetz unter " +
-                konfiguratorAdresse() + " erreichbar."
+            tx("Auf diesem Gerät", "On this device"),
+            tx("Die App startet den Server selbst. Der Konfigurator ist dann im Heimnetz unter ",
+                "The app starts the server itself. The configurator is then reachable on the home network at ") +
+                konfiguratorAdresse() + tx(" erreichbar.", ".")
         )
         netz = wahl(
-            "Im Netz",
-            "Die App zeigt die Visu des Servers unter dieser Adresse. Der Konfigurator meldet " +
-                "das Gerät dort unter „Neues Gerät gefunden“ und vergibt Namen und Ansicht."
+            tx("Im Netz", "On the network"),
+            tx("Die App zeigt die Visu des Servers unter dieser Adresse. Der Konfigurator meldet " +
+                "das Gerät dort unter „Neues Gerät gefunden“ und vergibt Namen und Ansicht.",
+                "The app shows the visu of the server at this address. The configurator lists " +
+                "the device there under “New device found” and assigns name and view.")
         )
         begleit = wahl(
-            "Nur im Hintergrund (Begleit-Tablet)",
-            "Vorn bleibt eine andere App, z. B. die Loxone-App. LoxPanel blendet dort das Wetter ein, " +
-                "schaltet das Display über den Bewegungsmelder und arbeitet als BLE-Scanner. Adresse = LoxPanel-Server."
+            tx("Nur im Hintergrund (Begleit-Tablet)", "Background only (companion tablet)"),
+            tx("Vorn bleibt eine andere App, z. B. die Loxone-App. LoxPanel blendet dort das Wetter ein, " +
+                "schaltet das Display über den Bewegungsmelder und arbeitet als BLE-Scanner. Adresse = LoxPanel-Server.",
+                "Another app stays in front, e.g. the Loxone app. LoxPanel shows the weather on top of it, " +
+                "switches the display via the motion sensor and works as a BLE scanner. Address = LoxPanel server.")
         )
         gruppe.addView(hier)
         gruppe.addView(netz)
@@ -98,7 +105,7 @@ class ServerActivity : Activity() {
         spalte.addView(gruppe)
 
         adresse = EditText(this).apply {
-            hint = "Adresse des Servers, z. B. 192.168.1.10:${Visu.PORT}"
+            hint = tx("Adresse des Servers, z. B. ", "Server address, e.g. ") + "192.168.1.10:${Visu.PORT}"
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
             imeOptions = EditorInfo.IME_ACTION_DONE
             isSingleLine = true
@@ -120,17 +127,17 @@ class ServerActivity : Activity() {
             gravity = Gravity.END
         }
         trotzdem = Button(this).apply {
-            text = "Trotzdem übernehmen"
+            text = tx("Trotzdem übernehmen", "Use anyway")
             visibility = View.GONE
             setOnClickListener { ungeprueft?.let { uebernehmen(it) } }
         }
         weiter = Button(this).apply {
-            text = if (warEingerichtet) "Übernehmen" else "Weiter"
+            text = if (warEingerichtet) tx("Übernehmen", "Apply") else tx("Weiter", "Next")
             setOnClickListener { weiter() }
         }
         if (warEingerichtet) {
             knoepfe.addView(Button(this).apply {
-                text = "Abbrechen"
+                text = tx("Abbrechen", "Cancel")
                 setOnClickListener { finish() }
             })
         }
@@ -180,8 +187,10 @@ class ServerActivity : Activity() {
         }
         val s = Visu.serverEingabe(adresse.text.toString())
         if (s == null) {
-            meldung.text = "Bitte die Adresse des Servers eintragen, zum Beispiel 192.168.1.10:${Visu.PORT} " +
-                "(ohne Port gilt ${Visu.PORT}). Die Zeile steht im Konfigurator unter Geräte → „Gerät verbinden“."
+            meldung.text = tx("Bitte die Adresse des Servers eintragen, zum Beispiel 192.168.1.10:${Visu.PORT} " +
+                "(ohne Port gilt ${Visu.PORT}). Die Zeile steht im Konfigurator unter Geräte → „Gerät verbinden“.",
+                "Please enter the server address, for example 192.168.1.10:${Visu.PORT} " +
+                "(without a port, ${Visu.PORT} applies). The line is in the configurator under Devices → “Connect device”.")
             return
         }
         if (begleit.isChecked) {
@@ -192,7 +201,7 @@ class ServerActivity : Activity() {
             return
         }
         weiter.isEnabled = false
-        meldung.text = "Prüfe $s …"
+        meldung.text = tx("Prüfe $s …", "Checking $s …")
         pruefer.execute {
             val ergebnis = ServerPruefung.pruefen(Visu.basisFuer(s))
             ui.post { if (!isFinishing && !isDestroyed) ergebnis(s, ergebnis) }
@@ -204,8 +213,10 @@ class ServerActivity : Activity() {
         when (ergebnis) {
             is ServerPruefung.Ergebnis.Gefunden -> uebernehmen(s)
             is ServerPruefung.Ergebnis.KeinServer -> {
-                meldung.text = "Unter $s antwortet kein LoxPanel-Server: ${ergebnis.grund}. " +
-                    "Läuft der Server, und ist das Gerät im selben Netz?"
+                meldung.text = tx("Unter $s antwortet kein LoxPanel-Server: ${ergebnis.grund}. " +
+                    "Läuft der Server, und ist das Gerät im selben Netz?",
+                    "No LoxPanel server answers at $s: ${ergebnis.grund}. " +
+                    "Is the server running, and is the device on the same network?")
                 ungeprueft = s
                 trotzdem.visibility = View.VISIBLE
             }
@@ -233,7 +244,7 @@ class ServerActivity : Activity() {
         } catch (e: SocketException) {
             null
         }
-        return "http://${ip ?: "<IP dieses Geräts>"}:${Visu.PORT}/config"
+        return "http://${ip ?: tx("<IP dieses Geräts>", "<IP of this device>")}:${Visu.PORT}/config"
     }
 
     private fun wahl(titel: String, erklaerung: String): RadioButton = RadioButton(this).apply {

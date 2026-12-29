@@ -269,9 +269,9 @@ class WetterOverlay : Service() {
                 .put("desc", code?.optString("description")?.takeIf { it != "null" } ?: "")
                 .put("mm", mm)
                 .put("icon", ico(WetterText.zahl(code?.opt("loxone")), nacht))
-                .put("extra", listOf(mm.takeIf { it.isNotEmpty() }?.let { "Heute $it" },
+                .put("extra", listOf(mm.takeIf { it.isNotEmpty() }?.let { tx("Heute ", "Today ") + it },
                     c.optJSONObject("wind")?.let { w -> w.optDouble("speed").takeIf { !it.isNaN() }?.let { "Wind ${Math.round(it * 3.6)} km/h" } },
-                    c.optInt("humidity", -1).takeIf { it >= 0 }?.let { "Luftfeuchte $it %" }).filterNotNull().joinToString(" · "))
+                    c.optInt("humidity", -1).takeIf { it >= 0 }?.let { tx("Luftfeuchte ", "Humidity ") + "$it %" }).filterNotNull().joinToString(" · "))
             val days = JSONArray()
             for (i in 0 until minOf(4, tage.length())) {
                 val t = tage.getJSONObject(i)
@@ -287,6 +287,7 @@ class WetterOverlay : Service() {
             }
             anzahlTage = days.length()
             val daten = JSONObject().put("cur", cur).put("days", days).put("icons", iconsJ)
+                .put("texte", JSONObject().put("titel", tx("Wetter", "Weather")).put("regen", tx("Regen", "rain")))
             val text = daten.toString()
             letzteDaten = text
             haupt.post { if (geladen) web?.evaluateJavascript("zeigen($text)", null) }
@@ -299,10 +300,10 @@ class WetterOverlay : Service() {
         val kanal = "loxpanel-wetter"
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             (getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).createNotificationChannel(
-                NotificationChannel(kanal, "Wetter-Einblendung", NotificationManager.IMPORTANCE_MIN))
+                NotificationChannel(kanal, tx("Wetter-Einblendung", "Weather overlay"), NotificationManager.IMPORTANCE_MIN))
         }
         val b = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) Notification.Builder(this, kanal)
         else @Suppress("DEPRECATION") Notification.Builder(this)
-        return b.setSmallIcon(android.R.drawable.ic_menu_day).setContentTitle("Wetter-Einblendung").setOngoing(true).build()
+        return b.setSmallIcon(android.R.drawable.ic_menu_day).setContentTitle(tx("Wetter-Einblendung", "Weather overlay")).setOngoing(true).build()
     }
 }
