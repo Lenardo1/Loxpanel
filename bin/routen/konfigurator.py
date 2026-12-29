@@ -192,6 +192,10 @@ async def api_meta(request: web.Request) -> web.Response:
         # LAN-Adresse dieses Servers fuer "Geraet verbinden" (auch wenn der
         # Konfigurator ueber 127.0.0.1 laeuft); leer ohne Route ins Netz
         "adressen": _lan_adressen(),
+        # Betriebsmodi aus der Struktur des Miniservers (operatingModes, Id ->
+        # Name), Auswahl im Betriebsmodus-Assistenten; leer ohne Struktur
+        "betriebsmodi": sorted({n for n in (_clean(str(v or "")) for v in app.op_modes.values()) if n},
+                               key=str.lower),
         "theme": {"ui": {k: v for k, v in (app.theme.get("ui") or {}).items()
                          if k in THEME_UI_KEYS},
                   "categories": {k: v for k, v in (app.theme.get("categories") or {}).items()
