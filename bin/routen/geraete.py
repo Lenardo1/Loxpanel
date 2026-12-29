@@ -192,6 +192,8 @@ async def api_save_devices(request: web.Request) -> web.Response:
         # ... und die Zielkachel je Geraet: die Visu baut ihr Raster neu
         await app._send_or_drop(ws, {"t": "gridAuto", "gridAuto": app.effective_grid_auto(
             app.conn_prof.get(ws), info.get("dev", ""))})
+        # ... und die Zeit, nach der die LoxPanel-App verdeckt wieder nach vorne kommt
+        await app._send_or_drop(ws, {"t": "nachVorne", "nachVorne": app.geraet_nach_vorne(info.get("dev", ""))})
     return web.json_response({"ok": True, "devices": _devices_export(devices),
                               "kennwortVerworfen": [p[1] for p in verworfen]})
 
@@ -360,6 +362,18 @@ async def api_reload(request: web.Request) -> web.Response:
     panel, device = _push_filter(request, d)
     n = await _push(app, {"t": "reload"}, panel, device)
     return web.json_response({"ok": True, "reloaded": n})
+
+
+async def api_front(request: web.Request) -> web.Response:
+    """Holt die LoxPanel-App auf offenen Panels vor die App, die sie verdeckt
+    (Knopf "Nach vorne" im Konfigurator). Optional ?panel= / ?device=. Wirkt nur,
+    solange die App noch laeuft: hat eine andere App sie beendet, ist auch ihre
+    Seite nicht mehr verbunden (sent = 0)."""
+    app: App = request.app["app"]
+    d = await _json_or_empty(request)
+    panel, device = _push_filter(request, d)
+    n = await _push(app, {"t": "holen"}, panel, device)
+    return web.json_response({"ok": True, "sent": n})
 
 
 async def api_goto(request: web.Request) -> web.Response:

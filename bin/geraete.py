@@ -198,6 +198,14 @@ class Geraete:
         v = ui.get("dpmsOff")
         return max(0, min(3600, int(v))) if isinstance(v, (int, float)) else None
 
+    def geraet_nach_vorne(self, dev: str = "") -> int:
+        """Sekunden, nach denen die LoxPanel-App auf dem Geraet `dev` sich selbst
+        wieder nach vorne holt, wenn eine andere App sie verdeckt (devices[name].
+        nachVorne); 0 = nie. Gibt es nur am Geraet, nicht in Ansicht oder Vorgaben."""
+        d = self.devices.get(dev) if dev else None
+        v = d.get("nachVorne") if isinstance(d, dict) else None
+        return max(0, min(3600, int(v))) if isinstance(v, (int, float)) and not isinstance(v, bool) else 0
+
     def panel_night(self, pid: str | None, roh: dict | None = None, dev: str = "") -> dict:
         """Nachtmodus je Panel: `dim` = Abdunklung in Prozent (0 = aus), `wake` =
         Sekunden, die eine Beruehrung wieder voll aufhellt (0 = nicht aufhellen).
