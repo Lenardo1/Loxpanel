@@ -309,7 +309,7 @@ function tonneSvg(k){
     '<path'+st+' d="M20.3 6.0 L22.4 6.5 L22.1 7.9 L19.9 7.3Z"/>'+
     '<circle'+rad+' cx="15.2" cy="20.9" r="2"/></svg>'; }
 function kopfWertHtml(it, attrs){
-  const ton=(it.tone==='good')?' good':((it.tone==='crit')?' crit':(it.on?' on':''));
+  const ton=tileTone(it);
   const ico = Array.isArray(it.tonnen) && it.tonnen.length ? '<span class="tonnen">'+it.tonnen.map(tonneSvg).join('')+'</span>'
     : it.iconUrl ? '<span class="ico img" style="--u:url(\''+esc(it.iconUrl)+'\')"></span>'
     : '<span class="ico">'+svg(ICONS[it.icon]||ICONS.info)+'</span>';

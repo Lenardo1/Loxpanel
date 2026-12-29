@@ -50,6 +50,12 @@ KACHEL_BREIT_TYPEN = frozenset({"AudioZone", "AudioZoneV2", "IRoomControllerV2",
 _ANALOG = {"InfoOnlyAnalog", "Slider", "UpDownAnalog", "Meter", "TextState", "InfoOnlyText",
            "Hourcounter", "EFM", "EnergyManager2", "PvProductionForecast", "SteakThermo"}
 
+# Bausteine, deren An-Zustand eine Warnung ist (Tor offen): ohne eigene
+# Kategorie-Farbe leuchtet die Kachel dann in der Warnfarbe (warnAn, Visu
+# .tile.warnan) statt in der Aktiv-Farbe der Ansicht. Geschlossen bleibt neutral.
+# Eine Kategorie-Farbe oder -Ampel und Farben je Kachel gelten weiter.
+_WARN_AN = frozenset({"Gate"})
+
 # Trenner, die nach dem Streichen des Raumnamens am Rand eines Kachelnamens
 # haengen blieben ("Licht - Wohnzimmer" -> "Licht")
 _NAMEN_TRENNER = frozenset({"-", "–", "—", "·", "/", ",", ":", "|"})
@@ -375,6 +381,7 @@ class Seiten:
         # Anzeigen, Zentralbausteine und Bausteine mit eigenem tone (Rauch/…)
         # bleiben unberuehrt.
         cs = self._cat_states(c.get("cat"))
+        self._warn_an(t, c, it)
         if cs and t not in _ANALOG and not (t or "").startswith("Central") and not it.get("tone"):
             rgb = _hex_rgb(cs.get("on") if it.get("on") else cs.get("off"))
             if rgb:
@@ -387,6 +394,14 @@ class Seiten:
                 st.setdefault("bg", "rgba(%s,var(--ov-fill,.16))" % rgb)
                 st.setdefault("border", "rgba(%s,var(--ov-bord,.55))" % rgb)
         return self._apply_tile_style(it, uuid, prof)
+
+    def _warn_an(self, t: str | None, c: dict, it: dict) -> None:
+        """Tor offen ohne eigene Kategorie-Farbe: Warnfarbe statt Aktiv-Farbe
+        (_WARN_AN). Mit Kategorie-Farbe oder -Ampel und bei eigenem tone
+        bleibt die Kachel, wie sie ist."""
+        if (t in _WARN_AN and it.get("on") and not it.get("tone")
+                and self._cat_entry(c.get("cat")) is None):
+            it["warnAn"] = True
 
     def _apply_tile_style(self, it: dict, uuid: str, prof: dict | None) -> dict:
         """Pro-Kachel-Overrides (Farben/Icon/Schrift/Breite) aus dem Panel-Profil."""
