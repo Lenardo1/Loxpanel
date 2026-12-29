@@ -387,12 +387,30 @@ function profOpts(sel){
   return '<option value="">'+T('— Ansicht wählen —')+'</option>'+
     PANEL_IDS.map(id=>'<option'+(sel===id?' selected':'')+'>'+esc(id)+'</option>').join('');
 }
+// Modus einer Zeile im Editor "Betriebsmodi": mit Betriebsmodi aus Loxone eine
+// Auswahl (Wert = Schluessel wie im Assistenten, z. B. gaeste), dazu ein schon
+// gespeicherter fremder Modus und "Eigener Modus ..." fuer ein Textfeld; ohne
+// Miniserver ein Textfeld wie bisher.
+const MODUS_EIGEN='__eigen';
+function modusText(m){
+  return '<input type="text" class="dm_mode" placeholder="'+T('Modus (z.B. gaeste)')+'" value="'+esc(m)+'" style="flex:1;min-width:120px">';
+}
+function modusFeld(m){
+  if(!mzAusLoxone()) return modusText(m);
+  const v=mzVorschlaege(), bekannt=!m||v.some(x=>x.key===m);
+  return '<select class="dm_mode" style="flex:1;min-width:120px">'+
+    '<option value="">'+T('— Betriebsmodus wählen —')+'</option>'+
+    v.map(x=>'<option value="'+esc(x.key)+'"'+(x.key===m?' selected':'')+'>'+esc(x.label)+'</option>').join('')+
+    (bekannt?'':'<option value="'+esc(m)+'" selected>'+esc(m)+'</option>')+
+    '<option value="'+MODUS_EIGEN+'">'+T('Eigener Modus …')+'</option>'+
+  '</select>';
+}
 function devRow(name){
   const d=DEV[name]||{auto:true,modes:[]}, g=geraetDaten(name);
   const pairs=d.modes&&d.modes.length?d.modes:[['','']];
   const rows=pairs.map(([m,p])=>
     '<div class="dmrow" style="display:flex;gap:6px;align-items:center;margin:4px 0">'+
-      '<input type="text" class="dm_mode" placeholder="'+T('Modus (z.B. gaeste)')+'" value="'+esc(m)+'" style="flex:1;min-width:120px">'+
+      modusFeld(m)+
       '<span style="opacity:.6">→</span>'+
       '<select class="dm_prof" style="flex:1;min-width:120px">'+profOpts(p)+'</select>'+
       '<button class="btn sm ghost dm_del" type="button" title="'+T('Zeile entfernen')+'">✕</button>'+
@@ -526,7 +544,8 @@ function readDevFromDom(){
   box.querySelectorAll('.dev').forEach(n=>{
     const modes=[];
     n.querySelectorAll('.dmrow').forEach(r=>{
-      modes.push([r.querySelector('.dm_mode').value, r.querySelector('.dm_prof').value]);
+      const mv=r.querySelector('.dm_mode').value;
+      modes.push([mv===MODUS_EIGEN?'':mv, r.querySelector('.dm_prof').value]);
     });
     const drv=n.querySelector('.dd_drv').value;
     const display=drv?{driver:drv, host:n.querySelector('.dd_host').value.trim(),
@@ -552,6 +571,15 @@ function renderDevices(){
   // weil die Abfrage die Zeilen samt Knopf alle paar Sekunden neu zeichnet
   gzAufBinden(box);
   // Wert und Herkunft der Zeilen Display, Betriebsmodi und Technik folgen den Eingaben
+  // "Eigener Modus ...": die Auswahl dieser Zeile wird zum Textfeld
+  box.querySelectorAll('select.dm_mode').forEach(sel=>sel.addEventListener('change', e=>{
+    if(sel.value!==MODUS_EIGEN) return;
+    e.stopImmediatePropagation();
+    const k=sel.closest('.gk'), tmp=document.createElement('div'); tmp.innerHTML=modusText('');
+    const inp=tmp.firstChild; sel.replaceWith(inp); inp.focus();
+    readDevFromDom(); gzWerteZeichnen(k);
+    inp.addEventListener('input', ()=>{ readDevFromDom(); gzWerteZeichnen(inp.closest('.gk')); });
+  }));
   box.querySelectorAll('.dd_dpms, .dd_dim, .dd_wake, .dp_presence, .dm_mode, .dm_prof, .dev_auto, .ds_scale, .dt_ziel, .dd_drv').forEach(el=>{
     el.addEventListener(el.tagName==='SELECT'||el.type==='checkbox'?'change':'input', ()=>{ readDevFromDom(); gzWerteZeichnen(el.closest('.gk')); }); });
   box.querySelectorAll('.dm_add').forEach(b=>b.onclick=()=>{
