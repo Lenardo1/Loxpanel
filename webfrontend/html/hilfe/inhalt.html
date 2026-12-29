@@ -113,7 +113,16 @@ $BIN/loxpanel-ctl.sh zustand    # Port, läuft, gestoppt seit, wer den Port bele
         <dt>Im Netz</dt><dd>Die App zeigt die Visu eines anderen LoxPanel-Servers (LoxBerry, <a href="#install-docker">Docker</a>, anderes Tablet). Ins Feld kommt <code>host</code> oder <code>host:port</code>; die Zeile aus <a href="#geraet-verbinden">Gerät verbinden</a> darf samt <code>http://</code> eingefügt werden. Die App prüft den Server und meldet sich dann im Konfigurator wie ein neues Gerät.</dd>
         <dt>Nur im Hintergrund (Begleit-Tablet)</dt><dd>Vorn bleibt eine andere App, z. B. die Loxone-App. Siehe <a href="#begleit-tablet">Begleit-Tablet</a>.</dd>
       </dl>
-      <p><b>Später ändern:</b> auf der Uhr-Seite den Finger drei Sekunden liegen lassen, dann „Server ändern“. Antwortet der Server nicht, steht der Knopf auf der Fehlerseite der App.</p>
+      <p><b>Später ändern:</b> auf der Uhr-Seite einen Finger auflegen und drei Sekunden liegen lassen, dann „Server ändern“. Die Visu geht schon nach dem Antippen auf; den Finger trotzdem liegen lassen, nach drei Sekunden erscheint die Frage. Anfangen muss man auf der Uhr-Seite, in der offenen Visu geht es nicht. Antwortet der Server nicht, steht der Knopf auf der Fehlerseite der App.</p>
+      <h4 id="android-im-netz">App und LoxBerry zusammen („Im Netz“)</h4>
+      <p>Mit „Im Netz“ ist die App der Bildschirm und der LoxPanel-Server auf dem LoxBerry das Gehirn. Dafür das <a href="#install-loxberry">LoxBerry-Plugin</a> und die App installieren und in der App „Im Netz“ mit der Adresse des LoxBerry wählen, z. B. <code>10.0.0.55:8099</code>. Eingerichtet wird dann alles im Konfigurator am LoxBerry. Die App übernimmt am Tablet, was am Linux-Wandpanel der <a href="#install-agent">Agent</a> macht:</p>
+      <ul>
+        <li>Display ein und aus, z. B. wenn es <a href="#visu-klingel">klingelt</a>, über den <a href="#praesenz">Präsenzmelder</a> oder nach „Display aus nach“, und nachts die echte Helligkeit senken,</li>
+        <li>Vollbild, eigener <a href="#visu-uhr">Bildschirmschoner</a> und Start nach dem Booten,</li>
+        <li><a href="#visu-klingel">Gegensprechen</a> an der Intercom.</li>
+      </ul>
+      <p>Ein normaler Browser zeigt dieselbe Visu, kann das Tablet aber nicht steuern.</p>
+      <p><b>Was sich wann lohnt:</b> „Im Netz“ bei mehreren Displays, weil man alles nur einmal am LoxBerry einrichtet, und wenn das Tablet in einem getrennten Netz hängt, etwa einem IoT-VLAN. Dann braucht es nur Port 8099 zum LoxBerry; zum Miniserver muss nichts offen sein, auch das Kamerabild kommt über den LoxPanel-Server. Nur fürs Gegensprechen muss das Tablet die Türstation selbst erreichen, weil Türstation und Display den Ton direkt austauschen. Für ein einzelnes Tablet im Heimnetz ist „Auf diesem Gerät“ einfacher. Dann spricht das Tablet selbst mit dem Miniserver (Port 443 bei Gen2, 80 bei Gen1) und mit dem Audioserver (Port 7091).</p>
       <h4 id="android-stabil">Was die App am Laufen hält</h4>
       <ul>
         <li>Mit eigenem Server fragt ein Wächter alle 30 s nach dem Server. Antwortet er dreimal nicht, startet Android die App neu, höchstens dreimal je Stunde. Fehlt nur die Verbindung zum Miniserver, verbindet der Server von selbst neu.</li>
