@@ -525,7 +525,7 @@ function langField(ui){
   const cur=(ui||{}).lang||'';
   return '<div class="field" style="max-width:220px"><label class="lbl">Sprache</label>'+
     '<select id="fLang">'+LANGS.map(l=>'<option value="'+l[0]+'"'+(cur===l[0]?' selected':'')+'>'+esc(l[1])+'</option>').join('')+'</select>'+
-    '<div class="hint" style="padding-top:4px">Steuert vorerst Datum &amp; Uhr in der Visu. Gerätenamen kommen aus dem Miniserver.</div>'+erbtFeld('lang')+'</div>';
+    '<div class="hint" style="padding-top:4px">Texte der Visu: Deutsch bei Standard/Deutsch, sonst Englisch. Datum &amp; Uhr folgen der gewählten Sprache. Namen aus dem Miniserver bleiben, wie sie sind.</div>'+erbtFeld('lang')+'</div>';
 }
 function audioZoneOptions(sel){
   return (META.controls||[]).filter(c=>c.type==='AudioZone'||c.type==='AudioZoneV2')

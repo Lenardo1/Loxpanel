@@ -84,7 +84,7 @@ function kachelTexte(it){
   const sub=subText(it);
   if(zeilenAufbau()){
     const flach=sub.replace(/\n/g,' · '), info=it.subInfo ? flach : '';
-    const zst=(it.subInfo || (it.schalter && /^(Ein|Aus)$/.test(flach))) ? '' : flach;
+    const zst=(it.subInfo || (it.schalter && /^(Ein|Aus|On|Off)$/.test(flach))) ? '' : flach;
     const haupt=it.big!=null ? [String(it.big), zst].filter(Boolean).join(' · ') : zst;
     const zweit=haupt ? [it.label, info, it.room] : [info, it.room];
     return {name:haupt||it.label, sub:[...new Set(zweit.filter(Boolean))].join(' · ')};
