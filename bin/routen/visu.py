@@ -18,6 +18,7 @@ from aiohttp import web, WSMsgType
 from geraete import KIOSK_APPS, NEULADEN_STUNDE
 from konfig import _clean_screen, KACHEL_WACHSEN, PANE_ANTEIL, STAT_RANGES, SV_STATUS_MAX, KAMERA_MAX
 from routen.gemeinsam import server_stand
+from sprache import SprachSocket, miniserver_namen
 from statistik import STAT_DEFAULT_RANGE
 
 if TYPE_CHECKING:   # nur fuer die Typangabe, kein Import zur Laufzeit (webvisu importiert hierher)
@@ -28,7 +29,10 @@ log = logging.getLogger("loxpanel.webvisu")   # derselbe Logger wie der Server
 
 async def ws_handler(request: web.Request) -> web.WebSocketResponse:
     app: App = request.app["app"]
-    ws = web.WebSocketResponse()
+    # Nachrichten in der Sprache der Ansicht (ui.lang), die das Panel gerade zeigt
+    ws = SprachSocket()
+    ws.sprache = lambda: (app.conn_prof.get(ws) or {}).get("lang")
+    ws.namen = lambda: miniserver_namen(app)
     await ws.prepare(request)
     dev = (request.query.get("device", "") or "").strip()[:60]
     pid = request.query.get("panel", "")
