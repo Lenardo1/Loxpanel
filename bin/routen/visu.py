@@ -38,6 +38,16 @@ async def ws_handler(request: web.Request) -> web.WebSocketResponse:
     # umgelenkt. Unbekannt, abgelaufen oder fuer ein anderes Profil: das gespeicherte.
     ent = (request.query.get("entwurf", "") or "")[:64]
     roh = app.entwurf_profil(ent, pid) if ent else None
+    # Gesten-Probe des Konfigurators: nie ein Geraet (die Stimmung beim
+    # Einschalten nimmt geste() von dem Geraet, das die Probe nennt). Gilt ihr
+    # Entwurf nicht mehr (abgelaufen, verdraengt, Server neu gestartet), bleibt
+    # sie ein Probelauf auf dem gespeicherten Profil: nichts schaltet, bis der
+    # Konfigurator sie neu anlegt (die Visu meldet ihm das, theme entwurf)
+    probe = app.entwurf_probe(ent) if roh is not None else None
+    if not probe and request.query.get("probe") == "1":
+        probe = app.gesten_probe_pruefen({"vorgaben": app.theme.get("ui") or {}})
+    if probe:
+        dev = ""
     agenten = app._agenten_der_visu(dev, request.remote or "") if dev else []
     # Wahl, die der Agent noch nicht gemeldet hat: Chromium startete vorher neu
     # (Absturz, Auto-Reload, Neustart des Agenten) und fragt nach der alten
@@ -58,7 +68,7 @@ async def ws_handler(request: web.Request) -> web.WebSocketResponse:
             # Abschaltzeit und Neustartintervall, naechster Kiosk-Start)
             for a in agenten:
                 app.agent_wunsch[a["ip"]] = soll
-    prof = app.resolve_profile(pid, roh)
+    prof = app.resolve_profile(pid, roh, probe)
     app.conn_prof[ws] = prof
     app.conn_dev[ws] = dev
     kiosk = request.query.get("kiosk", "")
@@ -105,6 +115,10 @@ async def ws_handler(request: web.Request) -> web.WebSocketResponse:
                         "saverAus": prof.get("saverAus", False),   # Uhr-Seite schwarz (eigene Version)
                         # Klingelton bei einer Klingel: "" aus, "app" nur LoxPanel-App, "alle"
                         "klingelTon": (app.theme.get("ui") or {}).get("klingelTon") or "",
+                        # Gesten-Probe: die Maus spielt zwei Finger; schalten = Befehle gehen raus,
+                        # stand = welche Ablage des Entwurfs (leer ohne gueltigen Entwurf)
+                        "gestenProbe": {"schalten": prof["probe"]["schalten"], "stand": prof["probe"].get("stand", "")}
+                        if prof.get("probe") else None,
                         "reloadHours": app.panel_reload(prof["id"], roh),
                         "reloadAt": NEULADEN_STUNDE,   # nachts neu laden, wenn reloadHours fehlt
                         "night": {**app.panel_night(prof["id"], roh, dev), "on": app._night_on},
@@ -182,6 +196,16 @@ async def ws_handler(request: web.Request) -> web.WebSocketResponse:
                     app._spawn(app.display_drivers(False, dev))
             elif data.get("t") == "cmd":
                 pin = data.get("pin")
+                probe = (app.conn_prof.get(ws) or {}).get("probe")
+                if probe and not probe["schalten"]:
+                    # Gesten-Probe im Probelauf: auch ein Befehl ausserhalb der
+                    # Gesten (Taste, Regler) geht nicht an den Miniserver
+                    if pin is not None:
+                        await ws.send_json({"t": "cmdresult", "ok": False, "gesperrt": True, "code": None,
+                                            "uuid": data.get("uuid"), "cmd": data.get("cmd")})
+                    await ws.send_json({"t": "notify", "level": "warn", "secs": 3,
+                                        "text": "Probelauf: nichts geschaltet"})
+                    continue
                 sperre = app._sperre_text(data.get("uuid"))
                 if sperre:
                     # Gesperrter Baustein (jLocked) nimmt keine Befehle an: nicht
