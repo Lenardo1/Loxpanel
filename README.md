@@ -11,6 +11,11 @@ im Browser – ganz ohne Programmierung und ohne die Loxone-App.
   beliebig viele Displays und Panel-Profile an einer Stelle.
 - **Android-App (APK):** installiert sich direkt aufs Tablet/Wandpanel, der
   Server ist eingebaut – **läuft autonom, ohne LoxBerry oder Docker**.
+- **Beides zusammen:** Plugin und App installieren und in der App „Im Netz“
+  mit der Adresse des LoxBerry wählen. Der LoxBerry ist dann der Server, die
+  App steuert das Tablet (Display ein/aus, Präsenzmelder, Vollbild, Autostart)
+  wie der Agent ein Linux-Wandpanel. Lohnt sich bei mehreren Displays und für
+  Tablets in einem getrennten Netz (nur Port 8099 zum LoxBerry nötig).
 
 > Status: **lauffähig & produktiv einsetzbar.** Verbindet sich per WebSocket mit
 > dem Miniserver (Token-Auth), liest die Struktur automatisch ein und steuert live.
