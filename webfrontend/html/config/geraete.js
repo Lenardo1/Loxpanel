@@ -487,12 +487,14 @@ function devRow(name){
 }
 // Auswahl Praesenzmelder: zuerst nur die Loxone-Praesenzmelder; alle uebrigen
 // Bausteine mit active-State (Bewegungsmelder am Digitaleingang, Merker ...)
-// erst nach "Andere Bausteine anzeigen" (PM_ALLE je Geraet). Ohne Praesenzmelder
+// erst nach "Andere Bausteine anzeigen" (PM_ALLE je Geraet), zurueck mit
+// "Nur Präsenzmelder anzeigen" oder beim Zuklappen des Editors. Ohne Praesenzmelder
 // in der Struktur gleich alle. Ein gewaehlter anderer Baustein bleibt sichtbar,
 // ebenso einer, den die Struktur gerade nicht kennt (Miniserver getrennt,
 // Baustein entfernt), statt beim Speichern still verloren zu gehen.
 const PM_ALLE=new Set();
-const PM_MEHR='__andere__';
+const PM_MEHR='__andere__', PM_WENIGER='__nur_pm__';
+const pmMarke=v=>v===PM_MEHR||v===PM_WENIGER;
 function presenceOptions(sel, name){
   const opts=ACTIVE_OPTS.slice();
   if(sel && !opts.some(o=>o.uuid===sel)) opts.unshift({uuid:sel, name:sel, type:T('nicht in der Struktur'), room:''});
@@ -503,7 +505,8 @@ function presenceOptions(sel, name){
   const keiner='<option value="">'+T('— keiner (Display nach der Leerlaufzeit aus) —')+'</option>';
   if(!pm.length) return keiner+rest.map(opt).join('');
   const gruppe=(titel, liste)=>liste.length ? '<optgroup label="'+esc(titel)+'">'+liste.map(opt).join('')+'</optgroup>' : '';
-  if(PM_ALLE.has(name)) return keiner+gruppe(T('Präsenzmelder'), pm)+gruppe(T('Andere Ein/Aus-Bausteine'), rest);
+  if(PM_ALLE.has(name)) return keiner+gruppe(T('Präsenzmelder'), pm)+gruppe(T('Andere Ein/Aus-Bausteine'), rest)+
+    '<option value="'+PM_WENIGER+'">'+esc(T('Nur Präsenzmelder anzeigen …'))+'</option>';
   const gewaehlt=rest.filter(o=>o.uuid===sel);
   return keiner+gruppe(T('Präsenzmelder'), pm)+gruppe(T('Gewählt'), gewaehlt)+
     (rest.length>gewaehlt.length ? '<option value="'+PM_MEHR+'">'+esc(T('Andere Bausteine anzeigen …'))+'</option>' : '');
@@ -576,7 +579,7 @@ function readDevFromDom(){
     const ls=n.querySelector('.dl_start'), dp=n.querySelector('.dd_dpms'), dn=n.querySelector('.dd_dim'), dw=n.querySelector('.dd_wake'), dv=n.querySelector('.dd_vorne');
     const zahl=(el, max)=>(el&&el.value.trim()!=='')?Math.max(0, Math.min(max, Number(el.value))):'';
     DEV[n.dataset.name]={auto:n.querySelector('.dev_auto').checked, modes, display,
-                         scale:sc?scaleValue(sc.value):'', presence:pr?(pr.value===PM_MEHR?((DEV[n.dataset.name]||{}).presence||''):pr.value):'',
+                         scale:sc?scaleValue(sc.value):'', presence:pr?(pmMarke(pr.value)?(pr.dataset.wert!=null?pr.dataset.wert:((DEV[n.dataset.name]||{}).presence||'')):pr.value):'',
                          tileTarget:(tz&&parseInt(tz.value)>0)?parseInt(tz.value):'',
                          dpmsOff:zahl(dp, 3600), nightDim:zahl(dn, 100), nightWake:zahl(dw, 300),
                          nachVorne:zahl(dv, 3600)||'',
@@ -592,12 +595,17 @@ function renderDevices(){
   // "Aendern"/"Einrichten"/"Gesten": ein Klick-Handler an der Liste (gzAufBinden),
   // weil die Abfrage die Zeilen samt Knopf alle paar Sekunden neu zeichnet
   gzAufBinden(box);
-  // Praesenzmelder: "Andere Bausteine anzeigen" klappt die volle Liste auf, die Auswahl bleibt
-  box.querySelectorAll('.dp_presence').forEach(sel=>sel.addEventListener('change', ()=>{
-    if(sel.value!==PM_MEHR) return;
-    const name=sel.closest('.dev').dataset.name;
-    PM_ALLE.add(name); sel.innerHTML=presenceOptions((DEV[name]||{}).presence||'', name);
-  }));
+  // Praesenzmelder: "Andere Bausteine anzeigen" klappt die volle Liste auf,
+  // "Nur Präsenzmelder anzeigen" wieder zu; die Auswahl bleibt dabei, wie sie war
+  box.querySelectorAll('.dp_presence').forEach(sel=>{
+    sel.dataset.wert=sel.value;
+    sel.addEventListener('change', ()=>{
+      if(!pmMarke(sel.value)){ sel.dataset.wert=sel.value; return; }
+      const name=sel.closest('.dev').dataset.name;
+      if(sel.value===PM_MEHR) PM_ALLE.add(name); else PM_ALLE.delete(name);
+      pmNeu(sel, name);
+    });
+  });
   // Wert und Herkunft der Zeilen Display, Betriebsmodi und Technik folgen den Eingaben
   // "Eigener Modus ...": die Auswahl dieser Zeile wird zum Textfeld
   box.querySelectorAll('select.dm_mode').forEach(sel=>sel.addEventListener('change', e=>{
@@ -633,6 +641,11 @@ function renderDevices(){
 // Auf- und Zuklappen der Editoren: ein Handler an der Liste statt an jedem Knopf.
 // Die Abfrage (koepfeZeichnen, gzWerteZeichnen) ersetzt die Zeilen samt Knopf;
 // ein Handler am alten Knopf griff danach ins Leere (Knoepfe nach 6 s tot).
+// Praesenzmelder-Liste neu fuellen, die bisherige Auswahl bleibt gewaehlt
+function pmNeu(sel, name){
+  const wert=sel.dataset.wert!=null ? sel.dataset.wert : ((DEV[name]||{}).presence||'');
+  sel.innerHTML=presenceOptions(wert, name); sel.value=wert; sel.dataset.wert=wert;
+}
 function gzAufBinden(box){
   if(box.dataset.gzAuf) return; box.dataset.gzAuf='1';
   box.addEventListener('click', e=>{
@@ -641,6 +654,9 @@ function gzAufBinden(box){
     const key=b.dataset.gz, ed=k.querySelector('.gz-editor[data-gze="'+key+'"]'); if(!ed) return;
     const auf=ed.hidden;
     ed.hidden=!auf; if(auf) GK_AUF.add(k.dataset.gk+'/'+key); else GK_AUF.delete(k.dataset.gk+'/'+key);
+    // beim Zuklappen ist die Praesenzmelder-Liste beim naechsten Mal wieder kurz
+    const pm=!auf && ed.querySelector('.dp_presence'), pmName=pm && pm.closest('.dev') && pm.closest('.dev').dataset.name;
+    if(pmName && PM_ALLE.has(pmName)){ PM_ALLE.delete(pmName); pmNeu(pm, pmName); }
     b.setAttribute('aria-expanded', String(auf)); b.textContent=b.textContent.replace(/[▾▸]$/, auf?'▾':'▸');
   });
 }
