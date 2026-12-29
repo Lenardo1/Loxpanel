@@ -352,7 +352,8 @@ function aussehenGruppe(titel, felder, hinweis, mehr, attr){
 }
 // Anzeige-Optionen je Ansicht: Schalter, die nur "an" kennen (ui.<key> = true)
 const ANZEIGE_OPTIONEN=[['ohneRaum','Ohne Raumnamen'], ['saverAus','Uhr-Seite schwarz'],
-                        ['kopfFrei','Kopfzeile ohne Kästen'], ['schirm','Schirm-Hinweis beim Wetter']];
+                        ['kopfFrei','Kopfzeile ohne Kästen'], ['schirm','Schirm-Hinweis beim Wetter'],
+                        ['kachelTasten','Schieber und Tasten auf Kacheln']];
 function anzeigeOptionen(ui){
   return '<div class="sizes">'+ANZEIGE_OPTIONEN.map(([k,l])=>'<label class="chk" style="margin:0 16px 6px 0">'+
     '<input type="checkbox" id="fAnz_'+k+'"'+(ui[k]===true?' checked':'')+'> '+T(l)+'</label>').join('')+'</div>';

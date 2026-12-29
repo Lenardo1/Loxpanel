@@ -1205,6 +1205,8 @@ def _sanitize_panels(panels: dict) -> dict:
             cui["kopfFrei"] = True          # Kopfzeile ohne Kaesten um die Werte (eigene Version)
         if ui.get("ohneRaum") is True:
             cui["ohneRaum"] = True          # Kacheln ohne Raumnamen (eigene Version)
+        if ui.get("kachelTasten") is True:
+            cui["kachelTasten"] = True      # Schieber, Knopf und ‹ › auf den Kacheln; fehlt = wie bisher
         if ui.get("saverAus") is True:
             cui["saverAus"] = True          # Uhr-Seite schwarz statt Uhr/Wetter (eigene Version)
         if ui.get("tileLayout") == "classic":

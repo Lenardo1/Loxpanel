@@ -429,6 +429,8 @@ class Ansicht:
             "kopfFrei": ui.get("kopfFrei") is True,
             "saverAus": ui.get("saverAus") is True,
             "ohneRaum": ui.get("ohneRaum") is True,
+            # Schieber, Knopf und ‹ › auf den Kacheln (Aussehen -> Anzeige)
+            "kachelTasten": ui.get("kachelTasten") is True,
         }
 
     # ---- Config-Seite (Panel-Editor) ----
@@ -447,7 +449,7 @@ class Ansicht:
                        "tileAufbau", "tileLeiste", "tileRadius", "tileBorder",
                        "grid", "tileSize", "pinMerken", "paneGross",
                        "valueBar", "paneCols", "gesten", "gestenRaum", "gestenHinweis",
-                       "nightClock", "nightClockBright", "hausAufbau", "schirm", "kopfFrei", "ohneRaum", "saverAus")}
+                       "nightClock", "nightClockBright", "hausAufbau", "schirm", "kopfFrei", "ohneRaum", "saverAus", "kachelTasten")}
         # Widget je Tab: nur gueltige Tab-Kennung und gueltiger Pane-Wert, und
         # zwar der NORMIERTE ("header:A, B" -> "header:A,B"): Dateien von Hand
         # oder ueber die API koennen Leerzeichen tragen, die das Panel sonst
