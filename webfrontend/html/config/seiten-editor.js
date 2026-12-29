@@ -402,12 +402,12 @@ function sePalFilterHtml(ctx){
   return '<div class="grph">'+T('Bausteine')+'</div>'+
     '<div class="se-filter"><select data-se-raumf aria-label="'+esc(T('Raum'))+'"><option value="">'+T('Alle Räume')+'</option>'+
       (META.rooms||[]).map(r=>'<option value="'+esc(r.uuid)+'"'+(st.raum===r.uuid?' selected':'')+'>'+esc(r.name)+'</option>').join('')+'</select>'+
-    '<input type="text" data-se-q value="'+esc(st.q)+'" placeholder="'+esc(T('Baustein suchen…'))+'"></div>';
+    '<input type="text" data-se-q value="'+esc(st.q)+'" placeholder="'+esc(T('Suchen: Name, Raum oder Art …'))+'"></div>';
 }
 function sePalListeHtml(ctx, a){
   const st=seZustand(ctx.pkey), auf=new Set(a.folge.map(e=>e.id)), hide=new Set(ctx.hide()), q=st.q.trim().toLowerCase();
   const alle=META.controls||[], l=alle.filter(c=>(!st.raum || c.room===st.raum) &&
-    (!q || c.name.toLowerCase().includes(q) || (c.roomName||'').toLowerCase().includes(q)));
+    bausteinPasst(c, q));
   return '<div class="se-liste">'+(l.length ? l.slice(0,400).map(c=>{ const an=auf.has(c.uuid);
     return '<button type="button" class="se-p'+(an?' auf':'')+'" data-se-p="'+esc(c.uuid)+'" aria-pressed="'+an+'">'+
       '<span class="se-grip">'+SE_GRIFF+'</span>'+seIcon(c)+'<span class="se-pn">'+esc(c.name)+'</span>'+
