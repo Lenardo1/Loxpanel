@@ -695,7 +695,19 @@ const MZ={devices:[],modes:[],step:0,_wired:false,benannt:''};
 function mzKey(s){ return (s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,''); }
 function mzFlow(){ return ['geraete','modi','zuordnung','fertig']; }
 function mzDevNames(){ return Array.from(new Set(KNOWN_NAMES.concat(Object.keys(DEV)))).sort(); }
-function mzCustom(){ return MZ.modes.filter(m=>!MZ_PRESETS.some(p=>p.key===m.key)); }
+// Vorschlaege im Schritt "Welche Betriebsmodi?": die Betriebsmodi aus Loxone
+// (Struktur des Miniservers, /api/meta betriebsmodi), ohne Miniserver die
+// festen Beispiele. Der Schluessel ist der Name ohne Umlaute, Leer- und
+// Sonderzeichen (mzKey), so steht er auch in der Adresse fuer Loxone.
+function mzVorschlaege(){
+  // Umlaute wie bei den Beispielen (Gäste -> gaeste), damit eine schon gespeicherte Zuordnung passt
+  const um=n=>String(n).replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/Ä/g,'Ae').replace(/Ö/g,'Oe').replace(/Ü/g,'Ue').replace(/ß/g,'ss');
+  const lox=((META&&META.betriebsmodi)||[]).map(n=>({key:mzKey(um(n)), label:n})).filter(m=>m.key);
+  const seen=new Set();
+  return (lox.length ? lox : MZ_PRESETS).filter(m=>!seen.has(m.key) && seen.add(m.key));
+}
+function mzAusLoxone(){ return !!((META&&META.betriebsmodi)||[]).length; }
+function mzCustom(){ const v=mzVorschlaege(); return MZ.modes.filter(m=>!v.some(p=>p.key===m.key)); }
 function mzOpen(){
   if(!MZ._wired){ MZ._wired=true;
     $('#mzBack').onclick=()=>{ if(MZ.step>0){ MZ.step--; mzRender(); } };
@@ -726,8 +738,10 @@ function mzRender(){
       (MZ.benannt ? '<div class="wznote" style="margin-top:8px">'+esc(T('✓ Name vergeben – das Gerät verbindet sich neu und erscheint gleich oben:')+' '+MZ.benannt)+'</div>' : '')+
       '<div class="wznote" style="margin-top:10px">'+T('Die Modus-Zuordnung gilt für alle gewählten Geräte gleich. Feinabstimmung je Gerät danach in der Detail-Tabelle.')+'</div>';
   } else if(key==='modi'){
-    b.innerHTML='<p class="wzq">'+T('Welche Betriebsmodi?')+'</p><div class="wzopts">'+
-      MZ_PRESETS.map(m=>{ const on=MZ.modes.some(x=>x.key===m.key);
+    b.innerHTML='<p class="wzq">'+T('Welche Betriebsmodi?')+'</p>'+
+      '<div class="wznote" style="margin-bottom:8px">'+(mzAusLoxone() ? T('Die Betriebsmodi aus deiner Loxone-Konfiguration:') : T('Keine Betriebsmodi vom Miniserver bekommen, darum Beispiele:'))+'</div>'+
+      '<div class="wzopts">'+
+      mzVorschlaege().map(m=>{ const on=MZ.modes.some(x=>x.key===m.key);
         return '<button class="wzo'+(on?' on':'')+'" data-mzmode="'+esc(m.key)+'" data-mzlabel="'+esc(m.label)+'">'+ikon('grid')+
           '<span class="tx"><b>'+esc(m.label)+'</b><span>'+T('Loxone sendet')+' <code>'+esc(m.key)+'</code></span></span></button>'; }).join('')+'</div>'+
       '<div class="wzrow" style="margin-top:12px"><div class="wzfield" style="flex:1;max-width:240px"><label>'+T('Eigener Modus')+'</label>'+
