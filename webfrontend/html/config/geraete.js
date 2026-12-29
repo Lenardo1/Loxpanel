@@ -478,11 +478,12 @@ function presenceOptions(sel, name){
   const keiner='<option value="">'+T('— keiner (Display nach der Leerlaufzeit aus) —')+'</option>';
   if(!pm.length) return keiner+rest.map(opt).join('');
   const gruppe=(titel, liste)=>liste.length ? '<optgroup label="'+esc(titel)+'">'+liste.map(opt).join('')+'</optgroup>' : '';
-  if(PM_ALLE.has(name)) return keiner+gruppe(T('Präsenzmelder'), pm)+gruppe(T('Andere Ein/Aus-Bausteine'), rest)+
-    '<option value="'+PM_WENIGER+'">'+esc(T('Nur Präsenzmelder anzeigen …'))+'</option>';
+  // der Rueckweg steht oben, in der langen Liste unten saehe ihn keiner
+  if(PM_ALLE.has(name)) return keiner+'<option value="'+PM_WENIGER+'" data-aktion="1">'+esc(T('Nur Präsenzmelder anzeigen …'))+'</option>'+
+    gruppe(T('Präsenzmelder'), pm)+gruppe(T('Andere Ein/Aus-Bausteine'), rest);
   const gewaehlt=rest.filter(o=>o.uuid===sel);
   return keiner+gruppe(T('Präsenzmelder'), pm)+gruppe(T('Gewählt'), gewaehlt)+
-    (rest.length>gewaehlt.length ? '<option value="'+PM_MEHR+'">'+esc(T('Andere Bausteine anzeigen …'))+'</option>' : '');
+    (rest.length>gewaehlt.length ? '<option value="'+PM_MEHR+'" data-aktion="1">'+esc(T('Andere Bausteine anzeigen …'))+'</option>' : '');
 }
 // Stimmung beim Einschalten (Gesten): Wert im Feld "Lichtsteuerung|Stimmungs-ID",
 // gespeichert als {lc, mood}. Die Auswahl listet der Server (/api/meta

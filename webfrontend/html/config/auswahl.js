@@ -3,6 +3,8 @@
 // mit Symbol, Name, Art und Raum oeffnet - wie die Kachelliste. Das <select>
 // bleibt (versteckt) die eine Quelle: ein Klick setzt seinen Wert und loest
 // "change" aus, die bestehenden Handler arbeiten unveraendert weiter.
+// Eintraege mit data-aktion (z. B. "Andere Bausteine anzeigen …") sind keine
+// Bausteine: sie stehen in der Liste immer ganz oben und loesen nur "change" aus.
 
 // Lesbare Namen der haeufigsten Loxone-Bausteine
 const BAUSTEIN_ART={
@@ -29,7 +31,7 @@ function bausteinSymbol(c){ return (c&&c.iconUrl) ? '<span class="tico" style="-
   // Nur Auswahlen von Bausteinen: die meisten Werte sind bekannte UUIDs (oder Grafana "gf:")
   function istBausteinWahl(sel){
     if(sel.dataset.bwOk || sel.multiple) return false;
-    const werte=[...sel.options].map(o=>o.value).filter(Boolean);
+    const werte=[...sel.options].filter(o=>!o.dataset.aktion).map(o=>o.value).filter(Boolean);
     if(werte.length<6) return false;
     const bek=new Set((META.controls||[]).map(c=>c.uuid));
     return werte.filter(v=>bek.has(v)||v.indexOf('gf:')===0).length >= werte.length*0.8;
@@ -42,7 +44,8 @@ function bausteinSymbol(c){ return (c&&c.iconUrl) ? '<span class="tico" style="-
   }
   function oeffnen(sel, knopf){
     zu();
-    const items=[...sel.options].filter(o=>o.value && !o.disabled).map(o=>eintrag(o.value, o.textContent));
+    const items=[...sel.options].filter(o=>o.value && !o.disabled && !o.dataset.aktion).map(o=>eintrag(o.value, o.textContent));
+    const aktionen=[...sel.options].filter(o=>o.value && !o.disabled && o.dataset.aktion);
     const box=document.createElement('div'); box.className='bwpop';
     box.innerHTML='<input type="text" class="bwpop-such" placeholder="'+esc(T('Suchen: Name, Raum oder Art …'))+'">'+
       '<div class="bwpop-list"></div>';
@@ -62,11 +65,13 @@ function bausteinSymbol(c){ return (c&&c.iconUrl) ? '<span class="tico" style="-
       const gruppen={};
       treffer.forEach(it=>{ (gruppen[it.raum||'—']=gruppen[it.raum||'—']||[]).push(it); });
       const namen=Object.keys(gruppen).sort((a,b)=>(a==='—')-(b==='—')||a.localeCompare(b,'de'));
-      list.innerHTML = treffer.length ? namen.map(g=>'<div class="bwpop-raum">'+esc(g==='—'?T('Ohne Raum'):g)+'</div>'+
+      list.innerHTML = aktionen.map(o=>'<div class="bwpop-row bwpop-aktion" data-v="'+esc(o.value)+'">'+
+          '<span class="bwpop-nm">'+esc(o.textContent)+'</span></div>').join('') +
+        (treffer.length ? namen.map(g=>'<div class="bwpop-raum">'+esc(g==='—'?T('Ohne Raum'):g)+'</div>'+
         gruppen[g].sort((a,b)=>a.name.localeCompare(b.name,'de')).map(it=>
           '<div class="bwpop-row" data-v="'+esc(it.v)+'">'+bausteinSymbol(it.c)+
           '<span class="bwpop-nm">'+esc(it.name)+'</span><span class="bwpop-art">'+esc(it.art)+'</span></div>').join('')).join('')
-        : '<div class="bwpop-leer">'+T('Nichts gefunden.')+'</div>';
+        : '<div class="bwpop-leer">'+T('Nichts gefunden.')+'</div>');
       list.querySelectorAll('.bwpop-row').forEach(row=>row.onclick=()=>{
         sel.value=row.dataset.v; zu(); sel.dispatchEvent(new Event('change', {bubbles:true})); });
     };
