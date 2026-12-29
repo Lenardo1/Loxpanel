@@ -1279,7 +1279,7 @@ def _sanitize_panels(panels: dict) -> dict:
             e["ui"] = cui
         st = p.get("states") or {}
         # Zustandsfarben landen als CSS-Variablen im Panel: nur gueltige Farben
-        cst = {k: st[k].strip() for k in ("active", "good", "warn", "crit")
+        cst = {k: st[k].strip() for k in ("active", "good", "warn", "crit", "open")
                if _color_ok(st.get(k))}
         if cst:
             e["states"] = cst

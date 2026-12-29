@@ -50,11 +50,12 @@ KACHEL_BREIT_TYPEN = frozenset({"AudioZone", "AudioZoneV2", "IRoomControllerV2",
 _ANALOG = {"InfoOnlyAnalog", "Slider", "UpDownAnalog", "Meter", "TextState", "InfoOnlyText",
            "Hourcounter", "EFM", "EnergyManager2", "PvProductionForecast", "SteakThermo"}
 
-# Tor und Fenster ohne eigene Kategorie-Farbe: Standard-Ampel wie bei den
-# Kategorie-Farben, offen = Aktiv in der Warnfarbe (warnAn, Visu .on.warnan),
-# geschlossen = OK (tone "good", gruen). Eine Kategorie-Farbe oder -Ampel und
-# Farben je Kachel gelten weiter.
-_WARN_AN = frozenset({"Gate", "Window"})
+# Tuer, Tor und Fenster ohne eigene Kategorie-Farbe: Standard-Ampel wie bei den
+# Kategorie-Farben, offen = Offen-Farbe der Ansicht (states.open, Standard orange;
+# warnAn, Visu .on.warnan), geschlossen = OK (tone "good", gruen). Eine
+# Kategorie-Farbe oder -Ampel und Farben je Kachel gelten weiter. Tueren sind
+# in Loxone Fenster-Bausteine oder Teil der Fensterueberwachung.
+_WARN_AN = frozenset({"Gate", "Window", "WindowMonitor"})
 
 # Trenner, die nach dem Streichen des Raumnamens am Rand eines Kachelnamens
 # haengen blieben ("Licht - Wohnzimmer" -> "Licht")
@@ -396,8 +397,8 @@ class Seiten:
         return self._apply_tile_style(it, uuid, prof)
 
     def _warn_an(self, t: str | None, c: dict, it: dict) -> None:
-        """Standard-Ampel fuer Tor und Fenster (_WARN_AN): offen in der
-        Warnfarbe, geschlossen in der OK-Farbe. Mit Kategorie-Farbe oder
+        """Standard-Ampel fuer Tuer, Tor und Fenster (_WARN_AN): offen in der
+        Offen-Farbe, geschlossen in der OK-Farbe. Mit Kategorie-Farbe oder
         -Ampel und bei eigenem tone bleibt die Kachel, wie sie ist."""
         if (t not in _WARN_AN or it.get("tone")
                 or self._cat_entry(c.get("cat")) is not None):
