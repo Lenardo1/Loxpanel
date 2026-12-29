@@ -317,8 +317,9 @@ function renderEditor(){
        [T('Was bedeuten die Aufbauten?'), T('„Status oben“: der Zustand groß, der Name darunter, Raum klein oben rechts, Tasten als Leiste unten. „Status unten“: der Name groß, der Zustand darunter (der bisherige klassische Aufbau). „Status oben, flach“: flache Kacheln mit einfarbigen Symbolen wie in der Loxone-App, „… Symbol im Kreis“ dazu das Symbol in einem Kreis, der sich aktiv füllt. „Status mittig“: Symbol und Text mittig, die aktive Kachel kippt ganz um. „Status seitlich“: breite Zeilen, Symbol links, Zustand und Name daneben, Tasten rechts; das Raster rechnet sich dann selbst. Ecken und Rahmen gehen mit jedem Aufbau, also z. B. „Status oben“ rund oder eckig. Der Rahmen gilt für alle Kacheln und geht vor die Rahmenbreiten im Aktiv-Overlay.')],
        ' id="fAgGestaltung"')+
      aussehenGruppe(T('Schrift'), schriftFelder(p.ui||{}))+
-     aussehenGruppe(T('Hausübersicht'), hausAufbauFeld(p.ui||{}),
-       T('Wie die Hausübersicht dieser Ansicht aufgebaut ist. „Status zuerst“: oben, was gerade an ist, mit Aus-Taste. „Räume direkt“: jede Raumkarte schaltet Licht, Musik und Co. mit runden Tasten. „Spalte links“: Uhr, Energie, „Auf einen Blick“ und die Schnellaktionen in einer Spalte links, für breite Schirme; wo sie nicht passt (hochkant, schmal), zeigt das Gerät „Status zuerst“.'))+
+     aussehenGruppe(T('Hausübersicht'), hausAufbauFeld(p.ui||{})+hausAktivFeld(p.ui||{})+hausEnergieFeld(p.ui||{}),
+       T('Wie die Hausübersicht dieser Ansicht aufgebaut ist. „Status zuerst“: oben, was gerade an ist, mit Aus-Taste. „Räume direkt“: jede Raumkarte schaltet Licht, Musik und Co. mit runden Tasten. „Spalte links“: Uhr, Energie, „Auf einen Blick“ und die Schnellaktionen in einer Spalte links, für breite Schirme; wo sie nicht passt (hochkant, schmal), zeigt das Gerät „Status zuerst“.')+' '+
+       T('Was unter „Gerade aktiv“ zählt, zählt auch in „n an“ der Raumkarten; ohne Haken gibt es die Zeile nicht. „Energie im Kopf“: automatisch der erste Energiefluss bzw. Energiemanager der Seite, sonst der Anlage.'))+
      aussehenGruppe(T('Anzeige'), anzeigeOptionen(p.ui||{}),
        T('Ohne Raumnamen: Kacheln, Kopfzeile und Uhr-Seite nennen nur den Baustein. Uhr-Seite schwarz: statt Uhr und Wetter bleibt der Schirm dunkel (Sparmodus). Kopfzeile ohne Kästen: Werte frei ohne Rahmen. Schirm-Hinweis: regnet es oder ist in den nächsten 6 Stunden Regen angesagt, steht beim Wetter ein Schirm.'))+
      groessenGruppe(p.ui||{}, sizeStd((p.ui||{}).tileLayout,true,(p.ui||{}).tileSet,(p.ui||{}).tileAufbau),
@@ -408,6 +409,14 @@ function renderEditor(){
   // Kachelgestaltung (Aufbau, Leiste, Ecken, Rahmen): leer = vom Farbschema, wird nicht gespeichert
   kachelGestaltungBinden(()=>{ p.ui=p.ui||{}; return p.ui; },
     ()=>{ sizePlatzhalter(sizeStd(p.ui.tileLayout,true,p.ui.tileSet,p.ui.tileAufbau)); markDirty(); });
+  // ... "Gerade aktiv": gespeichert wird, was nicht zaehlt (alle angehakt = nichts)
+  { const arten=[...document.querySelectorAll('[data-haus-art]')];
+    arten.forEach(cb=>cb.onchange=()=>{ p.ui=p.ui||{};
+      const ohne=arten.filter(x=>!x.checked).map(x=>x.dataset.hausArt);
+      if(ohne.length) p.ui.hausAktivOhne=ohne; else delete p.ui.hausAktivOhne; markDirty(); }); }
+  // ... und die Energie im Kopf: leer (automatisch) wird nicht gespeichert
+  { const fe=$('#fHausEnergie'); if(fe) fe.onchange=e=>{ p.ui=p.ui||{};
+      if(e.target.value) p.ui.hausEnergie=e.target.value; else delete p.ui.hausEnergie; markDirty(); }; }
   // Kachel-Set: leer = ohne Set (wird nicht gespeichert), sonst der Name aus /api/meta
   { const host=$('#pconfHost'), ex=$('#fKsExtra');
     const extra=()=>{ if(!ex) return; ex.innerHTML=kachelSetExtraHtml(p.ui||{}); kachelSetExtraBinden(ex, ()=>p.ui, markDirty); };
