@@ -94,6 +94,7 @@ async def ws_handler(request: web.Request) -> web.WebSocketResponse:
                         "svPane": prof.get("svPane") or "",   # rechte Spalte der Uhr-Seite
                         "scale": app.effective_scale(prof, dev),  # Skalierung (Geraet vor Profil)
                         "dpmsOff": app.panel_dpms(prof["id"], roh, dev),
+                        "nachVorne": app.geraet_nach_vorne(dev),   # LoxPanel-App: verdeckt zurueck nach vorne, Sek.
                         "pinMerken": prof["pinMerken"],   # Visu-PIN behalten, Sek. (0 = jedes Mal)
                         "paneGross": prof["paneGross"],   # Widget nach Doppeltipp gross, Sek. (0 = aus)
                         "gesten": prof["gesten"],         # Zwei-Finger-Gesten (Loxone-Standard) an

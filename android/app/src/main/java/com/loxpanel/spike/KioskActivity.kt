@@ -3,6 +3,7 @@ package com.loxpanel.spike
 import android.annotation.SuppressLint
 import android.annotation.TargetApi
 import android.app.Activity
+import android.app.ActivityManager
 import android.content.pm.PackageManager
 import android.content.Context
 import android.content.Intent
@@ -68,6 +69,13 @@ import org.json.JSONObject
  * statt eine dunkle Fläche über sich zu legen. Bei automatischer Helligkeit
  * lehnt die App ab, dann dunkelt die Visu wie bisher selbst ab.
  *
+ * Nach vorne holen: Legt sich eine andere App über die Anzeige (am Shelly die
+ * Shelly-Oberfläche), holt sie sich nach der im Konfigurator eingestellten Zeit
+ * selbst zurück (setNachVorne, Feld nachVorne am Gerät), oder sofort auf den Knopf
+ * „Nach vorne“ im Konfigurator (nachVorne). Dafür braucht sie „Über anderen Apps
+ * anzeigen“, sonst sperrt Android den Start aus dem Hintergrund. Hat die andere
+ * App LoxPanel beendet, hilft beides nicht: dann läuft auch die Seite nicht mehr.
+ *
  * Absturz der Anzeige: Stürzt der Renderer der WebView ab oder beendet Android
  * ihn, baut die Anzeige eine neue WebView auf, statt die App mitzureißen. Hängt
  * er (ab Android 10 gemeldet), beendet sie ihn nach einer halben Minute selbst.
@@ -128,6 +136,11 @@ class KioskActivity : Activity(), SensorEventListener {
     // im Nachtmodus der Visu, ein Teil davon (setDisplayBrightness).
     private var helligkeit = Helligkeit.SYSTEM
     private val goDark = Runnable { enterScreensaver() }
+    // Zurück nach vorne, so lange nach dem Verdecken (0 = nie). Die Zeit kommt
+    // wie dpmsOff aus /config (Feld nachVorne am Gerät) über setNachVorne.
+    private var nachVorneMs = 0L
+    private var sichtbar = false
+    private val zurueckNachVorne = Runnable { nachVorneHolen("nach ${nachVorneMs / 1000} s im Hintergrund") }
     // Helligkeit nach Annaeherung (eigene Version): Einstellung per adb, siehe annaeherungLesen()
     private val annaeherung = Annaeherung()
     private val annaeherungTakt = Runnable { helligkeitAnwenden() }
@@ -371,7 +384,9 @@ class KioskActivity : Activity(), SensorEventListener {
                 turnScreenOn: function() { return n.turnScreenOn(); },
                 turnScreenOff: function() { return n.turnScreenOff(); },
                 isScreenOn: function() { return n.isScreenOn(); },
-                setDisplayBrightness: function(p) { return n.setDisplayBrightness(p); }
+                setDisplayBrightness: function(p) { return n.setDisplayBrightness(p); },
+                setNachVorne: function(s) { return n.setNachVorne(s); },
+                nachVorne: function() { return n.nachVorne(); }
               };
               if (sprechen) {
                 window.LoxKiosk.startIntercom = function(uuid) { return n.startIntercomNative(uuid, key); };
@@ -457,9 +472,35 @@ class KioskActivity : Activity(), SensorEventListener {
         sensorManager?.unregisterListener(this)
     }
 
+    override fun onStart() {
+        super.onStart()
+        sichtbar = true
+        ui.removeCallbacks(zurueckNachVorne)
+    }
+
     override fun onStop() {
         intercom.onStop()
         super.onStop()
+        sichtbar = false
+        // Verdeckt: nach der eingestellten Zeit selbst wieder nach vorne
+        ui.removeCallbacks(zurueckNachVorne)
+        if (nachVorneMs > 0 && !destroyed) ui.postDelayed(zurueckNachVorne, nachVorneMs)
+    }
+
+    /** Holt die Anzeige vor die App, die sie verdeckt. Nichts zu tun, solange eine
+     *  Seite dieser App vorne ist (die Anzeige selbst oder z. B. „Server ändern“). */
+    private fun nachVorneHolen(grund: String) {
+        if (destroyed) return
+        val ich = ActivityManager.RunningAppProcessInfo()
+        ActivityManager.getMyMemoryState(ich)
+        if (ich.importance == ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND) return
+        try {
+            startActivity(Intent(this, KioskActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT))
+            Log.i("LPANZEIGE", "Anzeige nach vorne geholt ($grund)")
+        } catch (e: Exception) {
+            Log.w("LPANZEIGE", "Nach vorne holen ging nicht ($grund): ${e.message}")
+        }
     }
 
     override fun onDestroy() {
@@ -687,6 +728,23 @@ class KioskActivity : Activity(), SensorEventListener {
                     if (saverOn) exitScreensaver()
                 }
             }
+        }
+
+        /** Zurück nach vorne so viele Sekunden, nachdem eine andere App die
+         *  Anzeige verdeckt hat (nachVorne aus /config); 0 = nie. */
+        @JavascriptInterface
+        fun setNachVorne(seconds: Int) {
+            ui.post {
+                nachVorneMs = seconds.coerceIn(0, 3600) * 1000L
+                ui.removeCallbacks(zurueckNachVorne)
+                if (nachVorneMs > 0 && !sichtbar) ui.postDelayed(zurueckNachVorne, nachVorneMs)
+            }
+        }
+
+        /** Knopf „Nach vorne“ im Konfigurator: sofort nach vorne holen. */
+        @JavascriptInterface
+        fun nachVorne() {
+            ui.post { nachVorneHolen("Konfigurator") }
         }
 
         /** Die Visu meldet ihren eigenen Screensaver (Uhr) an/aus. Nativ gibt es

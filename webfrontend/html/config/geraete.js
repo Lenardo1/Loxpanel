@@ -48,6 +48,7 @@ function devAusServer(devices){
                dpmsOff:(d.dpmsOff===undefined||d.dpmsOff===null)?'':d.dpmsOff,   // '' = Ansicht oder Vorgaben (Schritt 4)
                nightDim:(d.nightDim===undefined||d.nightDim===null)?'':d.nightDim,   // Nacht am Geraet (Schritt 4b)
                nightWake:(d.nightWake===undefined||d.nightWake===null)?'':d.nightWake,
+               nachVorne:d.nachVorne||'',                 // '' = nie (LoxPanel-App: verdeckt zurueck nach vorne)
                lichtStart:lichtStartWert(d.lichtStart)};  // '' = erste Stimmung im Raum
   });
   return out;
@@ -64,6 +65,8 @@ function deviceRow(d){
   const info=[d.ip, (d.agent&&d.agent.kiosk)?T('Kiosk läuft'):'', d.connections?T('Visu offen'):''].filter(Boolean).join(' · ');
   let btns='';
   if(d.connections) btns+='<button class="btn sm ghost" data-act="wsreload">'+T('Neu laden')+'</button>';
+  // LoxPanel-App vor eine andere App holen, die sie verdeckt (am Shelly die Shelly-Oberflaeche)
+  if(d.connections && d.type==='loxpanel') btns+='<button class="btn sm ghost" data-act="vorne">'+T('Nach vorne')+'</button>';
   // Kiosk-Apps schalten das Display aus der Seite heraus (Fully Kiosk, LoxPanel-App)
   if(d.type==='fully'||d.type==='loxpanel') btns+='<button class="btn sm ghost" data-act="dispoff">'+T('Display aus')+'</button>'+
                              '<button class="btn sm ghost" data-act="dispon">'+T('Display an')+'</button>';
@@ -249,6 +252,7 @@ async function deviceAction(act, name, ip, panel){
     if(act==='start'||act==='reload'||act==='stop') j=await postJson('/api/agent/command',{ip,action:act,panel});
     else if(act==='switch') j=await postJson('/api/device/switch',{device:name,ip,panel});   // ip: Agent dieser Zeile
     else if(act==='wsreload') j=await postJson('/api/reload',{device:name});
+    else if(act==='vorne') j=await postJson('/api/front',{device:name});
     else if(act==='dispoff') j=await postJson('/api/display',{device:name,on:false});
     else if(act==='dispon') j=await postJson('/api/display',{device:name,on:true});
     else return;
@@ -417,6 +421,11 @@ function devRow(name){
         '<input type="number" class="dd_dpms" min="0" max="3600" step="30" placeholder="'+esc(gesetzt(w.v)?String(w.v):'')+'" value="'+esc(gesetzt(d.dpmsOff)?d.dpmsOff:'')+'" style="width:90px">'+
         '<span class="note">'+esc(T('Leer gilt:')+' '+leer+'. '+T('0 = Display bleibt an.'))+'</span>'+
       '</div>'+
+      '<div class="dvrow" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:8px 0 2px">'+
+        '<span style="font-size:13px;opacity:.85">'+T('Zurück nach vorne nach (Sek.)')+'</span>'+
+        '<input type="number" class="dd_vorne" min="0" max="3600" step="10" placeholder="'+esc(T('nie'))+'" value="'+esc(d.nachVorne?d.nachVorne:'')+'" style="width:90px">'+
+        '<span class="note">'+esc(T('Nur LoxPanel-App: Verdeckt eine andere App die Anzeige (z. B. die Shelly-Oberfläche), holt sie sich nach dieser Zeit selbst zurück. Leer oder 0 = nie.'))+'</span>'+
+      '</div>'+
       '<div class="gk-teil">'+T('Nacht')+'</div>'+
       '<div class="dnrow" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:8px 0 2px">'+
         '<span style="font-size:13px;opacity:.85">'+T('Nachts abdunkeln (%)')+'</span>'+
@@ -533,12 +542,13 @@ function readDevFromDom(){
       port:parseInt(n.querySelector('.dd_port').value)||DRIVER_PORT[drv]||0,
       password:n.querySelector('.dd_pw').value}:null;
     const sc=n.querySelector('.ds_scale'), pr=n.querySelector('.dp_presence'), tz=n.querySelector('.dt_ziel');
-    const ls=n.querySelector('.dl_start'), dp=n.querySelector('.dd_dpms'), dn=n.querySelector('.dd_dim'), dw=n.querySelector('.dd_wake');
+    const ls=n.querySelector('.dl_start'), dp=n.querySelector('.dd_dpms'), dn=n.querySelector('.dd_dim'), dw=n.querySelector('.dd_wake'), dv=n.querySelector('.dd_vorne');
     const zahl=(el, max)=>(el&&el.value.trim()!=='')?Math.max(0, Math.min(max, Number(el.value))):'';
     DEV[n.dataset.name]={auto:n.querySelector('.dev_auto').checked, modes, display,
                          scale:sc?scaleValue(sc.value):'', presence:pr?pr.value:'',
                          tileTarget:(tz&&parseInt(tz.value)>0)?parseInt(tz.value):'',
                          dpmsOff:zahl(dp, 3600), nightDim:zahl(dn, 100), nightWake:zahl(dw, 300),
+                         nachVorne:zahl(dv, 3600)||'',
                          lichtStart:ls?ls.value:'',
                          panel:(DEV[n.dataset.name]||{}).panel||''};   // Zuordnung (Schritt 2): setzt nur "Ansicht wechseln"
   });
@@ -615,12 +625,14 @@ function devicesPayload(quelle=DEV){
     const lichtStart=lichtStartAusWert(d.lichtStart);   // Stimmung beim Einschalten (Gesten)
     const zahl=v=>(v===''||v===undefined||v===null||isNaN(Number(v)))?null:Number(v);
     const dpms=zahl(d.dpmsOff), dim=zahl(d.nightDim), wake=zahl(d.nightWake);   // Display aus nach Sek., Nacht
-    if(Object.keys(modes).length || display || scale!==null || presence || ziel || lichtStart || d.panel || dpms!==null || dim!==null || wake!==null){
+    const vorne=zahl(d.nachVorne)||0;   // LoxPanel-App: verdeckt zurueck nach vorne, Sek. (0 = nie)
+    if(Object.keys(modes).length || display || scale!==null || presence || ziel || lichtStart || d.panel || dpms!==null || dim!==null || wake!==null || vorne){
       devices[name]={auto:d.auto!==false, modes};
       if(d.panel) devices[name].panel=d.panel;
       if(dpms!==null) devices[name].dpmsOff=dpms;
       if(dim!==null) devices[name].nightDim=dim;
       if(wake!==null) devices[name].nightWake=wake;
+      if(vorne) devices[name].nachVorne=vorne;
       if(display) devices[name].display=display;
       if(scale!==null) devices[name].scale=scale;
       if(presence) devices[name].presence=presence;

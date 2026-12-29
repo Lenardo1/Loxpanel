@@ -178,12 +178,16 @@ function paneEinpassen(){ const fp=el('frontpane'); if(!fp || fp.hidden) return;
   wetterEinpassen(fp); kalenderEinpassen(fp); werteEinpassen(fp);
   syncPager(); }   // Seitenzahl/Lage kann sich geaendert haben (Wetter-Details auf Seite 2)
 if(window.ResizeObserver){ const _fp=el('frontpane'); if(_fp) new ResizeObserver(paneEinpassen).observe(_fp); }
+// LoxPanel-App: nach so vielen Sekunden verdeckt selbst wieder nach vorne (0 = nie)
+function appNachVorne(s){
+  try{ if(window.LoxKiosk && LoxKiosk.setNachVorne) LoxKiosk.setNachVorne((typeof s==='number' && s>0) ? s : 0); }catch(e){} }
 function applyDisplayCfg(msg){
   DISP.dpmsOff = (typeof msg.dpmsOff==='number' && msg.dpmsOff>0) ? msg.dpmsOff : 0;
   DISP.presence = !!msg.presence;   // jemand im Raum -> Display bleibt an (auch nach Neuladen)
   // Native LoxPanel-Kiosk-App: konfigurierte Display-aus-Zeit an ihren Screensaver
   // geben, bei Anwesenheit 0.
   appLeerlauf();
+  appNachVorne(msg.nachVorne);
   // Neu laden: null = nicht eingestellt (nachts um reloadAt Uhr), sonst Stunden, 0 = aus
   DISP.reloadHours = (typeof msg.reloadHours==='number') ? Math.max(0, msg.reloadHours) : null;
   DISP.reloadAt = (typeof msg.reloadAt==='number') ? msg.reloadAt : null;
