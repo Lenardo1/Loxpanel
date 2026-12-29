@@ -321,7 +321,7 @@ function renderEditor(){
        T('Wie die Hausübersicht dieser Ansicht aufgebaut ist. „Status zuerst“: oben, was gerade an ist, mit Aus-Taste. „Räume direkt“: jede Raumkarte schaltet Licht, Musik und Co. mit runden Tasten. „Spalte links“: Uhr, Energie, „Auf einen Blick“ und die Schnellaktionen in einer Spalte links, für breite Schirme; wo sie nicht passt (hochkant, schmal), zeigt das Gerät „Status zuerst“.')+' '+
        T('Was unter „Gerade aktiv“ zählt, zählt auch in „n an“ der Raumkarten; ohne Haken gibt es die Zeile nicht. „Energie im Kopf“: automatisch der erste Energiefluss bzw. Energiemanager der Seite, sonst der Anlage.'))+
      aussehenGruppe(T('Anzeige'), anzeigeOptionen(p.ui||{}),
-       T('Ohne Raumnamen: Kacheln, Kopfzeile und Uhr-Seite nennen nur den Baustein. Uhr-Seite schwarz: statt Uhr und Wetter bleibt der Schirm dunkel (Sparmodus). Kopfzeile ohne Kästen: Werte frei ohne Rahmen. Schirm-Hinweis: regnet es oder ist in den nächsten 6 Stunden Regen angesagt, steht beim Wetter ein Schirm.'))+
+       T('Ohne Raumnamen: Kacheln, Kopfzeile und Uhr-Seite nennen nur den Baustein. Uhr-Seite schwarz: statt Uhr und Wetter bleibt der Schirm dunkel (Sparmodus). Kopfzeile ohne Kästen: Werte frei ohne Rahmen. Schirm-Hinweis: regnet es oder ist in den nächsten 6 Stunden Regen angesagt, steht beim Wetter ein Schirm. Schieber und Tasten auf Kacheln: Schalter zeigen oben rechts einen Schieber, Taster einen runden Knopf, die Lichtsteuerung ‹ › für die vorige und nächste Stimmung.'))+
      groessenGruppe(p.ui||{}, sizeStd((p.ui||{}).tileLayout,true,(p.ui||{}).tileSet,(p.ui||{}).tileAufbau),
        T('Ein leeres Feld übernimmt die Vorgabe, sonst den Standard des Kachel-Aufbaus; grau steht, was dann gilt.'))+
    '</div>'+

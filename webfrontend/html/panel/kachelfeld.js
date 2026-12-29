@@ -166,8 +166,8 @@ function updateGrid(items){
     // Klassen, die tastenEinpassen()/fitTile()/paintSpark() nach dem Messen
     // setzen, bleiben stehen: sonst verloere eine enge Kachel bei jedem
     // Zustandswechsel, der ihren Text nicht aendert (Player: Pause), ihre Stufen.
-    const cls='tile'+tileTone(it)+aufbauKlassen(it)+kachelKlassen(groessen[i])+spielerKlasse(it, groessen[i])+(snapAt(i)?' snap':'')+
-      [...n.classList].filter(c=>c.startsWith('spark')||c==='ohnetasten'||c==='ohnecover'||c==='spbreit'||/^(eng|kst)\d$/.test(c)).map(c=>' '+c).join('');
+    const cls='tile'+tileTone(it)+aufbauKlassen(it)+kachelKlassen(groessen[i])+spielerKlasse(it, groessen[i])+kopfKlasse(it)+(snapAt(i)?' snap':'')+
+      [...n.classList].filter(c=>c.startsWith('spark')||c==='ohnetasten'||c==='ohnecover'||c==='spbreit'||c==='kt-raum'||/^(eng|kst)\d$/.test(c)).map(c=>' '+c).join('');
     // Spieler-Spalte: kommt sie oder ihr Cover hinzu oder fallen sie weg, aendert
     // sich der Aufbau der Kachel; sonst nur das Bild nachziehen
     const spieler=spielerKachel(it, groessen[i]), coverEl=n.querySelector('.tcover');
@@ -197,6 +197,8 @@ function updateGrid(items){
     if(!!bigEl!==mitBig) ok=false;
     else if(bigEl){ const h=bigHtml(it.big); if(bigEl.innerHTML!==h) bigEl.innerHTML=h; }
     // Tasten kommen oder gehen (z. B. Wallbox-Modi erst nach dem Laden der States): neu aufbauen
+    // ... oder aendert sich ihre Zahl (Stimmungen geladen, gesperrt): sonst blieben alte Befehle an den Tasten
+    if((it.controls ? it.controls.length : 0)!==n.querySelectorAll('.tctrls .tb').length) ok=false;
     if(!!(it.controls && it.controls.length)!==!!n.querySelector('.tctrls')) ok=false;
     if(it.controls){ const tbs=n.querySelectorAll('.tctrls .tb');
       if(tbs.length===it.controls.length) it.controls.forEach((c,ci)=>{ const b=tbs[ci]; if(!b) return;
@@ -204,6 +206,11 @@ function updateGrid(items){
         const nh=tastenSymbol(c.icon); if(b.innerHTML!==nh) b.innerHTML=nh; });
       const tc=n.querySelector('.tctrls'); if(tc && tbs.length) tc.classList.toggle('aufab', tastenAufAb(it));
       tastenEinpassen(n); }
+    // Taste oben rechts: Art gewechselt (gesperrt) -> neu, sonst nur der Zustand
+    const kt=n.querySelector('.ktaste');
+    if((kt ? kt.classList[1] : '')!==(kopfKlasse(it) ? it.kopfTaste : '')) ok=false;
+    else if(kt && kt.getAttribute('role')==='switch' && kt.getAttribute('aria-checked')!==String(!!it.on))
+      kt.setAttribute('aria-checked', String(!!it.on));
     fitTile(n);
     if(!updateTileRing(n,it)) ok=false;   // Positionsring live nachziehen
     // Mini-Verlauf: dazu oder weg -> neu aufbauen, sonst nur bei Aenderung neu zeichnen
@@ -302,6 +309,20 @@ function kachelGroesse(it){
 // im Aufbau "zeile" ist jede Kachel eine Zeile
 function kachelGroesseRoh(it){ return zeilenAufbau() ? {w:1, h:1} : {w:it.w===2?2:1, h:it.h===2?2:1}; }
 function kachelKlassen(g){ return (g.w===2?' w2':'')+(g.h===2?' h2':''); }
+// Taste oben rechts (it.kopfTaste vom Server): Schieber (Schalter, Zeitschalter;
+// er zeigt den Zustand) oder runder Knopf (Taster). Ohne eigenen Befehl: ein
+// Tipp darauf ist ein Tipp auf die Kachel, die schon schaltet (it.cmd) - so
+// sendet er genau einmal, und ein Wischer, der dort beginnt, scrollt.
+// Nur mit ui.kachelTasten (der Server schickt kopfTaste sonst nicht) und nicht im
+// Aufbau "zeile", der fuer Schalter schon die Wippe der Loxone-App zeichnet.
+const KOPF_TASTEN = ['schieber', 'rund'];
+function kopfTasteAn(it){ return KOPF_TASTEN.indexOf(it.kopfTaste)>-1 && !zeilenAufbau(); }
+function kopfTasteHtml(it){
+  if(!kopfTasteAn(it)) return '';
+  const rolle=it.kopfTaste==='schieber' ? 'role="switch" aria-checked="'+(!!it.on)+'"' : 'role="button"';
+  return '<span class="ktaste '+it.kopfTaste+'" '+rolle+' aria-label="'+esc(it.label||'')+'"></span>';
+}
+function kopfKlasse(it){ return kopfTasteAn(it) ? ' kt' : ''; }
 // Breite Kachel mit Tasten im neuen Aufbau: rechts die Spieler-Spalte (Cover
 // und Tasten, CSS .spieler), nicht in der Liste und nicht im klassischen Aufbau
 function spielerKachel(it, g){ return kachelNeu() && view.layout!=='list' && g.w===2 && !!(it.controls && it.controls.length); }
@@ -460,9 +481,9 @@ function render(){
     const nst = nsv.length?' style="'+esc(nsv.join(';'))+'"':'';
     // Neuer Aufbau: Raum im Kopf rechts, die Angabe zum Mini-Verlauf als Zeile
     // im Text (im Kopf stuende sie neben dem Raum).
-    const kachel = '<div class="tile'+tone+aufbauKlassen(it)+kachelKlassen(groessen[_i])+spielerKlasse(it, groessen[_i])+(snapAt(_i)?' snap':'')+'" data-id="'+esc(it.id)+'"'+(it.catKey?' data-cat="'+esc(it.catKey)+'"':'')+st+'>'+
+    const kachel = '<div class="tile'+tone+aufbauKlassen(it)+kachelKlassen(groessen[_i])+spielerKlasse(it, groessen[_i])+kopfKlasse(it)+(snapAt(_i)?' snap':'')+'" data-id="'+esc(it.id)+'"'+(it.catKey?' data-cat="'+esc(it.catKey)+'"':'')+st+'>'+
               '<div class="head">'+kopf+(!lx&&it.spark&&it.spark.badge?'<span class="tsbadge">'+esc(it.spark.badge)+'</span>':'')+
-                (lx&&it.room&&kachelAufbau!=='mitte'&&!zl?'<span class="room">'+esc(it.room)+'</span>':'')+chev+'</div>'+
+                (lx&&it.room&&kachelAufbau!=='mitte'&&!zl?'<span class="room">'+esc(it.room)+'</span>':'')+chev+kopfTasteHtml(it)+'</div>'+
               (it.spark&&!zl?'<div class="tspark"></div>':'')+
               '<div class="body">'+
               (!lx&&it.room?'<div class="room">'+esc(it.room)+'</div>':'')+
