@@ -465,9 +465,15 @@ function devRow(name){
 function presenceOptions(sel){
   const opts=ACTIVE_OPTS.slice();
   if(sel && !opts.some(o=>o.uuid===sel)) opts.unshift({uuid:sel, name:sel, type:T('nicht in der Struktur'), room:''});
+  // Oben die Loxone-Praesenzmelder, darunter die uebrigen Ein/Aus-Bausteine
+  // (Bewegungsmelder am Digitaleingang, Merker ...); ohne Praesenzmelder eine Liste
+  const opt=o=>'<option value="'+esc(o.uuid)+'"'+(o.uuid===sel?' selected':'')+'>'+
+    esc((o.room?o.room+' · ':'')+o.name+' ('+o.type+')')+'</option>';
+  const pm=opts.filter(o=>o.type==='PresenceDetector'), rest=opts.filter(o=>o.type!=='PresenceDetector');
   return '<option value="">'+T('— keiner (Display nach der Leerlaufzeit aus) —')+'</option>'+
-    opts.map(o=>'<option value="'+esc(o.uuid)+'"'+(o.uuid===sel?' selected':'')+'>'+
-      esc((o.room?o.room+' · ':'')+o.name+' ('+o.type+')')+'</option>').join('');
+    (pm.length ? '<optgroup label="'+esc(T('Präsenzmelder'))+'">'+pm.map(opt).join('')+'</optgroup>'+
+      (rest.length ? '<optgroup label="'+esc(T('Andere Ein/Aus-Bausteine'))+'">'+rest.map(opt).join('')+'</optgroup>' : '')
+     : rest.map(opt).join(''));
 }
 // Stimmung beim Einschalten (Gesten): Wert im Feld "Lichtsteuerung|Stimmungs-ID",
 // gespeichert als {lc, mood}. Die Auswahl listet der Server (/api/meta

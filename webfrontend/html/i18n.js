@@ -490,6 +490,7 @@
       'Display bleibt an': 'Display stays on',
       '0 = Display bleibt an.': '0 = display stays on.',
       'kein Präsenzmelder': 'no presence sensor',
+      'Andere Ein/Aus-Bausteine': 'Other on/off blocks',
       'Automatik aus': 'automation off',
       'Loxone schaltet die Ansicht über /api/mode/<modus> um; „Ansicht wechseln“ hebt den Modus für dieses Gerät auf.': 'Loxone switches the view via /api/mode/<mode>; "Switch view" overrides the mode for this device.',
       'Erst nötig, wenn Loxone die Ansicht umschalten soll (Gäste, Nacht, Urlaub).': 'Only needed when Loxone should switch the view (guests, night, holiday).',
