@@ -23,7 +23,8 @@ function tileVarStyle(it){
   if(ts.ringW!=null) sv.push('--posring-w:'+ts.ringW);
   return sv.join(';');
 }
-function tileTone(it){ return it.tone==='good'?' good':(it.tone==='crit'?' crit':(it.on?' on':'')); }
+// warnAn (Server, z. B. Tor offen ohne eigene Kategorie-Farbe): An-Zustand in der Warnfarbe
+function tileTone(it){ return it.tone==='good'?' good':(it.tone==='crit'?' crit':(it.on?(it.warnAn?' on warnan':' on'):'')); }
 // Neuer Kachel-Aufbau (.lx): Standard, ausser das Profil waehlt "classic". Die
 // Listen-Ansicht behaelt ihren Aufbau.
 function kachelNeu(){ return tileLayout!=='classic' && !(view && view.layout==='list'); }
