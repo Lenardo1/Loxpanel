@@ -366,6 +366,8 @@
       "Noch kein Gerät bekannt. Ein Gerät muss die Visu einmal öffnen und im Konfigurator einen Namen bekommen, oder einen Agent haben.": "No device known yet. A device must open the visu once and get a name in the configurator, or have an agent.",
       "Die Modus-Zuordnung gilt für alle gewählten Geräte gleich. Feinabstimmung je Gerät danach in der Detail-Tabelle.": "The mode assignment applies equally to all selected devices. Fine-tune per device afterwards in the detail table.",
       "Welche Betriebsmodi?": "Which operating modes?",
+      "Die Betriebsmodi aus deiner Loxone-Konfiguration:": "The operating modes from your Loxone configuration:",
+      "Keine Betriebsmodi vom Miniserver bekommen, darum Beispiele:": "No operating modes received from the Miniserver, so here are examples:",
       "Loxone sendet": "Loxone sends",
       "Eigener Modus": "Custom mode",
       "z. B. Kino": "e.g. Cinema",
