@@ -19,7 +19,7 @@ from konfig import (
     _clean_haus_aktiv_ohne, _clean_kennung, _clean_pane_spalten, _clean_scale, _clean_svpane, _clean_tabpane,
     _clean_werteleiste, _clean_zielgeraet, DEFAULT_THEME, GESTEN_HINWEIS_STANDARD, GESTEN_STANDARD,
     GROESSEN_STANDARD, HAUS_AKTIV_ARTEN, HAUS_AUFBAU_STANDARD, HAUS_AUFBAUTEN, _is_tab, KACHEL_ZIEL_STANDARD,
-    load_theme, _pane_gross, _pick_tabs, _pin_merken, THEME_UI_KEYS, VALID_TABS)
+    load_theme, _pane_gross, _pick_tabs, _pin_merken, THEME_UI_KEYS, ui_mit_standard, VALID_TABS)
 
 
 def _kachel_art(ui: dict) -> tuple[str, str]:
@@ -346,12 +346,12 @@ class Ansicht:
         prof = entwurf if entwurf is not None else \
             (self.panels.get(pid or "") or self.panels.get("default") or {})
         pid = pid if pid and (entwurf is not None or pid in self.panels) else "default"
-        ui = {**self.theme.get("ui", {}), **(prof.get("ui") or {})}   # Testversion: Vorgaben wie bisher vor Set-Groessen
+        ui = ui_mit_standard(self.theme.get("ui", {}), prof.get("ui"))   # Testversion: Vorgaben wie bisher vor Set-Groessen
         if probe:
             # Die Vorgaben der Probe ersetzen die gespeicherten ganz (THEME_UI_KEYS):
             # was dort fehlt, ist im Konfigurator zurueckgesetzt
             ui = {**{k: v for k, v in self.theme.get("ui", {}).items() if k not in THEME_UI_KEYS},
-                  **probe["ui"], **(prof.get("ui") or {}), "gesten": True}
+                  **ui_mit_standard(probe["ui"], prof.get("ui")), "gesten": True}
         states = {**self.theme.get("states", {}), **(prof.get("states") or {})}
         tabs = [t for t in (prof.get("tabs") or ui.get("tabs") or []) if _is_tab(t)] or \
             ["favoriten", "zentral", "raeume", "kategorien"]
@@ -461,7 +461,7 @@ class Ansicht:
                        "cols", "rows", "fill", "baseColor",
                        "overlay", "textColor", "bold", "lang", "player", "panes", "split",
                        "svPane", "scale", "catFilter", "tileLayout", "tileSet", "tileHue", "tileActive",
-                       "tileAufbau", "tileLeiste", "tileRadius", "tileBorder", "kachelTasten",
+                       "tileAufbau", "tileLeiste", "tileRadius", "tileBorder", "kachelTasten", "kachelEigen",
                        "grid", "tileSize", "pinMerken", "paneGross",
                        "valueBar", "paneCols", "gesten", "gestenRaum", "gestenHinweis",
                        "nightClock", "nightClockBright", "hausAufbau", "hausAktivOhne", "hausEnergie", "schirm", "kopfFrei", "ohneRaum", "saverAus")}

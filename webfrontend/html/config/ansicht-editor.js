@@ -16,7 +16,7 @@ function gesetzt(v){ return v!==undefined && v!==null && v!==''; }
 const GERAET_SCHLUESSEL={scale:'scale', tileSize:'tileTarget', dpmsOff:'dpmsOff', nightDim:'nightDim', nightWake:'nightWake'};
 // Was ganz ohne Eintrag gilt; null = das Standard-Aussehen (Schrift, Farben, Sprache)
 function standardWert(k, ui){
-  if(SIZE_KEYS.indexOf(k)>=0) return sizeStd((ui||{}).tileLayout,false,(ui||{}).tileSet,(ui||{}).tileAufbau)[k];
+  if(SIZE_KEYS.indexOf(k)>=0){ const e=uiMitStandard(ui); return sizeStd(e.tileLayout,false,e.tileSet,e.tileAufbau)[k]; }
   if(k==='nightDim'||k==='nightWake') return ((META||{}).nightDefaults||{})[k];
   if(k==='scale') return 'off';
   if(k==='tileSize') return kachelZiel().std;
@@ -53,8 +53,9 @@ function ansichtName(id){ return (PANELS[id]||{}).title||id; }
 // Was in einer Ansicht ohne ihren eigenen Eintrag gilt: Vorgabe, sonst Standard
 function wasGiltOhneEigenen(k, ui){
   const g=((PANELS.__global__||{}).ui)||{};
-  if(setGroesse(k,(ui||{}).tileSet,(ui||{}).tileAufbau)!=null) return {v:setGroesse(k,ui.tileSet,ui.tileAufbau), quelle:T('vom Kachel-Set')};
-  if(hatVorgabe(k) && gesetzt(g[k])) return {v:g[k], quelle:T('aus den Vorgaben')};
+  const e=uiMitStandard(ui);
+  if(setGroesse(k,e.tileSet,e.tileAufbau)!=null) return {v:setGroesse(k,e.tileSet,e.tileAufbau), quelle:T('vom Kachel-Set')};
+  if(hatVorgabe(k) && gesetzt(g[k])) return {v:g[k], quelle:T('aus dem Standard')};
   return {v:standardWert(k,ui), quelle:T('Standard')};
 }
 // Was in einer Ansicht gilt, ihr eigener Eintrag eingeschlossen
@@ -100,7 +101,7 @@ function erbtZeichnen(){
     let knopf='';
     if(p.__global){
       const ids=ansichtIds(), eigene=ids.filter(id=>gesetzt(((PANELS[id]||{}).ui||{})[k]));
-      const vomSet=ids.filter(id=>eigene.indexOf(id)<0 && setGroesse(k,((PANELS[id]||{}).ui||{}).tileSet,((PANELS[id]||{}).ui||{}).tileAufbau)!=null);
+      const vomSet=ids.filter(id=>{ const e=uiMitStandard((PANELS[id]||{}).ui); return eigene.indexOf(id)<0 && setGroesse(k,e.tileSet,e.tileAufbau)!=null; });
       const std=giltText(k,{v:standardWert(k,{}), quelle:T('Standard')});
       if(gesetzt(ui[k])) knopf=zurueckKnopf('data-erbt-zurueck',k,std);
       else teile.push(std);
@@ -138,6 +139,75 @@ function geraetErbtZeichnen(){
         dann=giltText(k,w)+(w.eigen?'':' ('+T('Ansicht {a}').replace('{a}',ansichtName(id))+')'); }
       el.innerHTML=eigen ? zurueckKnopf('data-gerbt-zurueck',gk,dann) : '<span>'+esc(dann)+'</span>';
     });
+  });
+}
+
+// ---- "Wie Standard" oder "Eigene" (Standard fuer alle Ansichten in den Ansichten) ----
+// Eine Gruppe im Aussehen einer Ansicht zeigt zuerst "Wie Standard" und daneben, was
+// dann gilt; die Felder erst bei "Eigene". "Eigene" ist sie, sobald die Ansicht einen
+// Wert der Gruppe traegt (bestehende Ansichten bleiben so, wie sie sind), die Kacheln
+// auch mit ui.kachelEigen. "Wie Standard" loescht die Werte der Gruppe; ein Klick
+// zurueck auf "Eigene" holt sie wieder (bis zum Neuladen der Seite). Ohne eigene Werte
+// beginnt "Eigene" mit denen des Standards.
+// Kacheln gelten als Ganzes (Server: konfig.py KACHEL_UI_KEYS, ui_mit_standard)
+const KACHEL_KEYS=['tileSet','tileHue','tileActive','tileAufbau','tileLeiste','tileRadius','tileBorder','tileLayout'];
+const WST_GRUPPEN={kacheln:KACHEL_KEYS, farbe:['baseColor'], schrift:['font','textColor','bold'],
+                   groessen:['iconSize','nameSize','subSize','roomSize','bigSize']};
+const WST_MERK={}, WST_OFFEN=new Set();
+function kachelnEigen(ui){ ui=ui||{}; return ui.kachelEigen===true || KACHEL_KEYS.some(k=>gesetzt(ui[k])); }
+// ui einer Ansicht ueber dem Standard, wie der Server sie aufloest (ui_mit_standard)
+function uiMitStandard(ui){
+  ui=ui||{}; const g=Object.assign({}, ((PANELS.__global__||{}).ui)||{});
+  if(kachelnEigen(ui)) KACHEL_KEYS.forEach(k=>delete g[k]);
+  return Object.assign(g, ui);
+}
+function wstEigen(p, gid){
+  const ui=p.ui||{};
+  return WST_OFFEN.has(cur+'/'+gid) || (gid==='kacheln' ? kachelnEigen(ui) : WST_GRUPPEN[gid].some(k=>gesetzt(ui[k])));
+}
+// Was "Wie Standard" in der Gruppe bringt, kurz
+function wstGilt(gid){
+  const g=((PANELS.__global__||{}).ui)||{};
+  if(gid==='kacheln'){
+    const ks=kachelSetMeta(g.tileSet), art=kachelArtUi(g), t=[];
+    t.push(ks ? T(ks.label) : T('Eigene Farben'));
+    t.push(T((kachelArtMeta('aufbauten', art.aufbau)||{}).label||''));
+    if(gesetzt(g.tileRadius)) t.push(T('Ecken')+' '+g.tileRadius+' px');
+    if(gesetzt(g.tileBorder)) t.push(T('Rahmen')+' '+g.tileBorder+' px');
+    return t.filter(Boolean).join(' · ');
+  }
+  if(gid==='farbe') return wertText('baseColor', g.baseColor);
+  if(gid==='schrift') return [wertText('font', g.font), gesetzt(g.textColor)?g.textColor:'', wertText('bold', !!g.bold)].filter(Boolean).join(' · ');
+  if(gid==='groessen'){ const e=uiMitStandard({}), std=sizeStd(e.tileLayout,true,e.tileSet,e.tileAufbau);
+    return [['iconSize','Icon'],['nameSize','Haupttext'],['subSize','Zweittext'],['roomSize','Raum']].map(([k,n])=>T(n)+' '+std[k]).join(' · ')+' px'; }
+  return '';
+}
+function wstGruppe(gid, p, titel, felder, hinweis, mehr, attr){
+  const eigen=wstEigen(p, gid);
+  const kopf='<div class="wst" data-wst="'+gid+'"><div class="segmode" role="group">'+
+      '<button type="button" data-wst-wahl="std"'+(eigen?'':' class="on"')+' aria-pressed="'+!eigen+'">'+T('Wie Standard')+'</button>'+
+      '<button type="button" data-wst-wahl="eigen"'+(eigen?' class="on"':'')+' aria-pressed="'+eigen+'">'+T('Eigene')+'</button></div>'+
+    (eigen ? '' : '<span class="wst-gilt">'+esc(T('gilt: {w}').replace('{w}', wstGilt(gid)))+'</span>')+'</div>';
+  return aussehenGruppe(titel, kopf+(eigen ? felder : ''), eigen?hinweis:'', eigen?mehr:null, attr);
+}
+function wstBinden(p){
+  document.querySelectorAll('#pconfHost [data-wst] [data-wst-wahl]').forEach(b=>b.onclick=()=>{
+    const gid=b.closest('[data-wst]').dataset.wst, eigen=b.dataset.wstWahl==='eigen', key=cur+'/'+gid;
+    if(eigen===wstEigen(p, gid)) return;
+    p.ui=p.ui||{}; const ui=p.ui, keys=WST_GRUPPEN[gid];
+    if(!eigen){
+      const merk={}; keys.forEach(k=>{ if(k in ui) merk[k]=ui[k]; delete ui[k]; });
+      if(gid==='kacheln'){ if(ui.kachelEigen) merk.kachelEigen=true; delete ui.kachelEigen; }
+      WST_MERK[key]=merk; WST_OFFEN.delete(key);
+    } else {
+      const merk=WST_MERK[key], g=((PANELS.__global__||{}).ui)||{};
+      if(merk && Object.keys(merk).length) Object.assign(ui, merk);
+      else if(gid!=='groessen') keys.forEach(k=>{ if(gesetzt(g[k])) ui[k]=g[k]; });   // Groessen bleiben leer: grau steht der Standard
+      if(gid==='kacheln') ui.kachelEigen=true;
+      WST_OFFEN.add(key);
+    }
+    const sc=$('#scroll'), y=sc?sc.scrollTop:0;
+    markDirty(); renderEditor(); if(sc) sc.scrollTop=y;
   });
 }
 
@@ -261,7 +331,7 @@ function renderEditor(){
      '<div class="cclist" id="sePaneBox"></div></div></section>'+
 
    '<section class="spane" data-sub="raster"><div class="card"><h3>'+T('Raster')+'</h3>'+
-     '<p class="note">'+T('Überschreibt die Vorgaben nur für diese Ansicht. Leer = Vorgabe.')+'</p>'+
+     '<p class="note">'+T('Überschreibt den Standard für alle Ansichten nur für diese Ansicht. Leer = wie Standard.')+'</p>'+
      '<div class="grph">'+T('Kachel-Layout')+'</div>'+
      '<div class="sizes">'+
        '<div class="field" style="max-width:220px"><label class="lbl">Kachel-Layout</label>'+
@@ -304,26 +374,27 @@ function renderEditor(){
    '</div></section>'+
 
    '<section class="spane" data-sub="aussehen"><div class="card"><h3>'+T('Aussehen')+'</h3>'+
-     '<p class="note">'+T('Überschreibt die Vorgaben nur für diese Ansicht. Leer = Vorgabe.')+'</p>'+
-     aussehenGruppe(T('Kachel-Set'), kachelSetKarten(p.ui||{})+'<div id="fKsExtra">'+kachelSetExtraHtml(p.ui||{})+'</div>')+
-     aussehenGruppe(T('Akzentfarbe'), akzentField(p))+
-     aussehenGruppe(T('Grundfarbe'), baseField(p.ui||{}), '',
-       null, ' id="fAgFarbe"'+((p.ui||{}).tileSet?' hidden':''))+
-     aussehenGruppe(T('Grundfarbe'), '',
-       T('Die Farben kommen aus dem gewählten Set.')+' '+T('Eigene Zustandsfarben und Farben aus „Kacheln gestalten“ gelten weiter.'),
-       null, ' id="fAgAusSet"'+((p.ui||{}).tileSet?'':' hidden'))+
-     aussehenGruppe(T('Kachelgestaltung'), kachelGestaltungFelder(p.ui||{}),
+     '<p class="note">'+T('„Wie Standard“ übernimmt, was unter „Standard für alle Ansichten“ steht. „Eigene“ stellt es nur für diese Ansicht ein.')+'</p>'+
+     wstGruppe('kacheln', p, T('Kacheln'),
+       '<div class="grph">'+T('Kachel-Set')+'</div>'+kachelSetKarten(p.ui||{})+'<div id="fKsExtra">'+kachelSetExtraHtml(p.ui||{})+'</div>'+
+       '<div class="grph">'+T('Kachelgestaltung')+'</div>'+kachelGestaltungFelder(p.ui||{}),
        T('Aufbau, Tab-Leiste, Ecken und Rahmen gehen mit jedem Farbschema. „Wie Farbschema“ nimmt, was das gewählte Set mitbringt.'),
        [T('Was bedeuten die Aufbauten?'), T('„Status oben“: der Zustand groß, der Name darunter, Raum klein oben rechts, Tasten als Leiste unten. „Status unten“: der Name groß, der Zustand darunter (der bisherige klassische Aufbau). „Status oben, flach“: flache Kacheln mit einfarbigen Symbolen wie in der Loxone-App, „… Symbol im Kreis“ dazu das Symbol in einem Kreis, der sich aktiv füllt. „Status mittig“: Symbol und Text mittig, die aktive Kachel kippt ganz um. „Status seitlich“: breite Zeilen, Symbol links, Zustand und Name daneben, Tasten rechts; das Raster rechnet sich dann selbst. Ecken und Rahmen gehen mit jedem Aufbau, also z. B. „Status oben“ rund oder eckig. Der Rahmen gilt für alle Kacheln und geht vor die Rahmenbreiten im Aktiv-Overlay.')],
        ' id="fAgGestaltung"')+
-     aussehenGruppe(T('Schrift'), schriftFelder(p.ui||{}))+
+     aussehenGruppe(T('Akzentfarbe'), akzentField(p))+
+     wstGruppe('farbe', p, T('Grundfarbe'), baseField(p.ui||{}), '', null, ' id="fAgFarbe"'+(uiMitStandard(p.ui).tileSet?' hidden':''))+
+     aussehenGruppe(T('Grundfarbe'), '',
+       T('Die Farben kommen aus dem gewählten Set.')+' '+T('Eigene Zustandsfarben und Farben aus „Kacheln gestalten“ gelten weiter.'),
+       null, ' id="fAgAusSet"'+(uiMitStandard(p.ui).tileSet?'':' hidden'))+
+     wstGruppe('schrift', p, T('Schrift'), schriftFelder(p.ui||{}))+
      aussehenGruppe(T('Hausübersicht'), hausAufbauFeld(p.ui||{})+hausAktivFeld(p.ui||{})+hausEnergieFeld(p.ui||{}),
        T('Wie die Hausübersicht dieser Ansicht aufgebaut ist. „Status zuerst“: oben, was gerade an ist, mit Aus-Taste. „Räume direkt“: jede Raumkarte schaltet Licht, Musik und Co. mit runden Tasten. „Spalte links“: Uhr, Energie, „Auf einen Blick“ und die Schnellaktionen in einer Spalte links, für breite Schirme; wo sie nicht passt (hochkant, schmal), zeigt das Gerät „Status zuerst“.')+' '+
        T('Was unter „Gerade aktiv“ zählt, zählt auch in „n an“ der Raumkarten; ohne Haken gibt es die Zeile nicht. „Energie im Kopf“: automatisch der erste Energiefluss bzw. Energiemanager der Seite, sonst der Anlage.'))+
      aussehenGruppe(T('Anzeige'), anzeigeOptionen(p.ui||{}),
        T('Ohne Raumnamen: Kacheln, Kopfzeile und Uhr-Seite nennen nur den Baustein. Uhr-Seite schwarz: statt Uhr und Wetter bleibt der Schirm dunkel (Sparmodus). Kopfzeile ohne Kästen: Werte frei ohne Rahmen. Schirm-Hinweis: regnet es oder ist in den nächsten 6 Stunden Regen angesagt, steht beim Wetter ein Schirm. Schieber und Tasten auf Kacheln: Schalter zeigen oben rechts einen Schieber, Taster einen runden Knopf, die Lichtsteuerung ‹ › für die vorige und nächste Stimmung.'))+
-     groessenGruppe(p.ui||{}, sizeStd((p.ui||{}).tileLayout,true,(p.ui||{}).tileSet,(p.ui||{}).tileAufbau),
-       T('Ein leeres Feld übernimmt die Vorgabe, sonst den Standard des Kachel-Aufbaus; grau steht, was dann gilt.'))+
+     wstGruppe('groessen', p, T('Größen'), groessenFelder(p.ui||{}, sizeStd(uiMitStandard(p.ui).tileLayout,true,uiMitStandard(p.ui).tileSet,uiMitStandard(p.ui).tileAufbau)),
+       T('Ein leeres Feld übernimmt den Standard für alle Ansichten, sonst den des Kachel-Aufbaus; grau steht, was dann gilt.'),
+       [T('Was bedeuten die Größen?'), GROESSEN_ERKLAERUNG()])+
    '</div>'+
    '<div class="card"><h3>Kacheln gestalten</h3>'+
      '<p class="note">'+T('Klicke eine Kachel an und ändere <b>Farben, Schrift und Icon nur für diese Kachel</b> (in dieser Ansicht). Farbiger Punkt = schon angepasst. Mit dem <b>Auge</b> rechts blendest du eine Kachel in dieser Ansicht ganz aus. ')+'<span id="tileHidden" class="thidden"></span></p>'+
@@ -341,7 +412,7 @@ function renderEditor(){
    '</section>'+
 
    '<section class="spane" data-sub="verhalten"><div class="card"><h3>'+T('Verhalten')+'</h3>'+
-     '<p class="note">'+T('Überschreibt die Vorgaben nur für diese Ansicht. Leer = Vorgabe.')+'</p>'+
+     '<p class="note">'+T('Überschreibt den Standard für alle Ansichten nur für diese Ansicht. Leer = wie Standard.')+'</p>'+
      '<div id="svPaneField">'+
        '<div class="grph">'+T('Screensaver (Uhr-Seite)')+'</div>'+
        '<div class="field" style="max-width:none"><label class="lbl">Zweite Fläche (quer rechts, hochkant unten)</label>'+
@@ -351,7 +422,7 @@ function renderEditor(){
      '<div class="sizes">'+
        neustartFeld(p.ui||{}, vorgabeWert('reloadHours'))+
      '</div>'+
-     '<div class="hint" style="padding-top:4px">'+T('„Display aus nach“, Nachts abdunkeln und Aufhellen stehen in den Vorgaben und auf der Karte jedes Geräts (Zeile Display), die Nacht-Uhr in den Vorgaben.')+'</div>'+
+     '<div class="hint" style="padding-top:4px">'+T('„Display aus nach“, Nachts abdunkeln und Aufhellen stehen im Standard für alle Ansichten und auf der Karte jedes Geräts (Zeile Display), die Nacht-Uhr im Standard.')+'</div>'+
      altEintragHtml(p, ['dpmsOff','nightDim','nightWake','nightClock','nightClockBright'], 'fVerhaltenAlt')+
      '<div class="hint" style="padding-top:4px">'+esc(autoNeustartHinweis())+'</div>'+
      '<div class="grph">'+T('Gesicherte Bausteine')+'</div>'+
@@ -364,13 +435,13 @@ function renderEditor(){
      '<div class="grph">'+T('Gesten')+'</div>'+
      '<div class="sizes">'+
        '<div class="field" style="max-width:240px"><label class="lbl">'+T('Zwei-Finger-Gesten')+'</label>'+
-         gestenWahl('fGesten', (p.ui||{}).gesten, T('Wie Vorgabe'))+erbtFeld('gesten')+'</div>'+
+         gestenWahl('fGesten', (p.ui||{}).gesten, T('Wie Standard'))+erbtFeld('gesten')+'</div>'+
        '<div class="field" style="max-width:320px"><label class="lbl">'+T('Raum außerhalb von Raumseiten')+'</label>'+
          '<select id="fGestenRaum">'+gestenRaumOptionen((p.ui||{}).gestenRaum)+'</select></div>'+
        '<div class="field" style="max-width:240px"><label class="lbl">'+T('Hinweis-Symbol')+'</label>'+
-         gestenWahl('fHinweis', (p.ui||{}).gestenHinweis, T('Wie Vorgabe'))+erbtFeld('gestenHinweis')+'</div>'+
+         gestenWahl('fHinweis', (p.ui||{}).gestenHinweis, T('Wie Standard'))+erbtFeld('gestenHinweis')+'</div>'+
      '</div>'+
-     '<div class="hint" style="padding-top:4px">'+T('Auf einer Raumseite gelten die Gesten diesem Raum. Auf anderen Seiten (Favoriten, Hausübersicht …) gelten sie dem hier gewählten Raum, ohne Auswahl dort gar nicht. Was Doppel- und Dreifachtipp auslösen, steht unter Vorgaben → Verhalten.')+'</div>'+
+     '<div class="hint" style="padding-top:4px">'+T('Auf einer Raumseite gelten die Gesten diesem Raum. Auf anderen Seiten (Favoriten, Hausübersicht …) gelten sie dem hier gewählten Raum, ohne Auswahl dort gar nicht. Was Doppel- und Dreifachtipp auslösen, steht unter Einstellungen → Nacht & Gesten.')+'</div>'+
    '</div></section>';
 
   // Allgemein: Duplizieren und Loeschen der Ansicht; die Speicherleiste behaelt die Vorschau
@@ -383,6 +454,7 @@ function renderEditor(){
   // Titel live
   $('#fTitle').oninput=e=>{ p.title=e.target.value; const h=$('#hTitle'); if(h)h.textContent=e.target.value||cur; markDirty(); };
   bindAppearance(p);
+  wstBinden(p);
   { const fl=$('#fLayout'); if(fl) fl.onchange=e=>{ p.ui=p.ui||{}; const v=e.target.value;
       if(v==='auto'){ p.ui.grid='auto'; delete p.ui.cols; delete p.ui.rows; }
       else { delete p.ui.grid; delete p.ui.tileSize;
@@ -408,7 +480,7 @@ function renderEditor(){
       markDirty(); }; }
   // Kachelgestaltung (Aufbau, Leiste, Ecken, Rahmen): leer = vom Farbschema, wird nicht gespeichert
   kachelGestaltungBinden(()=>{ p.ui=p.ui||{}; return p.ui; },
-    ()=>{ sizePlatzhalter(sizeStd(p.ui.tileLayout,true,p.ui.tileSet,p.ui.tileAufbau)); markDirty(); });
+    ()=>{ p.ui.kachelEigen=true; const e=uiMitStandard(p.ui); sizePlatzhalter(sizeStd(e.tileLayout,true,e.tileSet,e.tileAufbau)); markDirty(); });
   // ... "Gerade aktiv": gespeichert wird, was nicht zaehlt (alle angehakt = nichts)
   { const arten=[...document.querySelectorAll('[data-haus-art]')];
     arten.forEach(cb=>cb.onchange=()=>{ p.ui=p.ui||{};
@@ -423,10 +495,11 @@ function renderEditor(){
     host.querySelectorAll('[data-ks-set]').forEach(b=>{ b.onclick=()=>{ p.ui=p.ui||{};
       if(b.dataset.ksSet) p.ui.tileSet=b.dataset.ksSet; else delete p.ui.tileSet;
       kachelSetKartenWahl(host, p.ui.tileSet);
+      p.ui.kachelEigen=true;   // auch "Eigene Farben" ohne Set bleibt eigen
       const mitSet=!!p.ui.tileSet;
       kachelGestaltungStd(p.ui);   // "Wie Farbschema" nennt, was das neue Set mitbringt
       const fa=$('#fAgFarbe'), fs=$('#fAgAusSet'); if(fa) fa.hidden=mitSet; if(fs) fs.hidden=!mitSet;
-      sizePlatzhalter(sizeStd(p.ui.tileLayout,true,p.ui.tileSet,p.ui.tileAufbau));   // leere Felder zeigen die Groessen des Sets
+      { const e=uiMitStandard(p.ui); sizePlatzhalter(sizeStd(e.tileLayout,true,e.tileSet,e.tileAufbau)); }   // leere Felder zeigen die Groessen des Sets
       extra(); markDirty(); }; });
     if(ex) kachelSetExtraBinden(ex, ()=>{ p.ui=p.ui||{}; return p.ui; }, markDirty); }
   { const fs=$('#fSplit'); if(fs) fs.onchange=e=>{ p.ui=p.ui||{};

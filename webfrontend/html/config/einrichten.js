@@ -389,7 +389,7 @@ function geVorschau(){
       GE.token=j.token;
       if(j.url!==GE.url){ GE.url=j.url; f.src=j.url; }
       if(h) h.textContent=(j.verworfen||[]).length ? T('Nicht übernommen:')+' '+j.verworfen.join('; ')
-        : T('Die Vorschau ist die echte Visu mit den Vorgaben, in der gemeldeten Größe des Geräts.');
+        : T('Die Vorschau ist die echte Visu mit dem Standard für alle Ansichten, in der gemeldeten Größe des Geräts.');
     }catch(e){ if(h) h.textContent=T('Vorschau nicht möglich:')+' '+e.message; }
   }, 350);
 }
@@ -426,7 +426,7 @@ function geRender(){
       aufbauSel, quadrat ? T('Auf einem 4″-Wandpanel zu klein – dort einen Raum oder eine Kopie.') : '')+
     geKarte('wie','ext',T('Wie ein anderes Gerät'),T('Dieselbe Ansicht wie ein vorhandenes Gerät, auf Wunsch mit getauschtem Raum.'),
       wieSel, vorlagen.length ? '' : T('Es gibt noch keine Ansicht zum Kopieren.'))+
-    '</div><p class="wznote" style="margin-top:14px">'+T('Raster, Farben, Schrift, Screensaver und Display aus kommen aus den Vorgaben und passen zur Bildschirmgröße. Änderbar danach unter Ansichten.')+'</p>';
+    '</div><p class="wznote" style="margin-top:14px">'+T('Raster, Farben, Kacheln, Schrift, Screensaver und Display aus kommen aus dem Standard für alle Ansichten und passen zur Bildschirmgröße. Änderbar danach unter Ansichten.')+'</p>';
   const ni=$('#geName'); ni.oninput=()=>{ GE.name=ni.value; GE._nameT=true; $('#geIdText').textContent=geId(); geVorschau(); };
   b.querySelectorAll('[data-ge-art]').forEach(el=>{ el.onclick=e=>{
     if(el.classList.contains('aus') || e.target.closest('select,label')) return;

@@ -39,7 +39,6 @@
       <div class="rubrics">
         <button class="rub active" data-rub="overview">Anleitung</button>
         <button class="rub" data-rub="pconf">Ansichten</button>
-        <button class="rub" data-rub="vorgaben">Vorgaben</button>
         <button class="rub" data-rub="displays">Geräte</button>
         <button class="rub" data-rub="settings">Einstellungen</button>
       </div>
@@ -154,6 +153,8 @@
           <div class="card">
             <div id="ic_list"><div class="muted">…</div></div>
           </div>
+          <!-- Klingelton (theme.json ui.klingelTon, frueher Vorgaben -> Verhalten): klingelEinstellungZeichnen() -->
+          <div id="klingelHost"></div>
         </section>
 
         <!-- SIP: Zugang der Tuerstation aus den gesicherten Details (/api/sip), Pruefung (/api/sip/pruefen) -->
@@ -209,6 +210,20 @@
           </div>
         </section>
 
+
+        <!-- Nacht & Gesten: was fuer das ganze Haus gilt (frueher Vorgaben -> Verhalten).
+             Nacht-Ausloeser (/api/settings/night), Taster fuer Haus aus / Raum verlassen und
+             die Gesten-Probe (theme.json ui, hausEinstellungenZeichnen()) -->
+        <section class="spane" data-sub="nacht">
+          <p class="lead" data-i18n>Was für das ganze Haus gilt und keine Ansicht überschreibt. Wie stark die Geräte nachts abdunkeln und ob Gesten an sind, steht unter Ansichten → Standard für alle Ansichten → Verhalten.</p>
+          <div class="card">
+            <h3 data-i18n>Nacht</h3>
+            <p class="note" data-i18n>Wann die Geräte abdunkeln. Ohne Auslöser entscheidet der Sonnenuntergang — die Zeiten kommen vom Miniserver, ersatzweise vom Wetterdienst. Als Auslöser lässt sich jeder Baustein mit Ein/Aus-Zustand wählen; sein Ein-Zustand bedeutet Nacht. Damit auch ein Loxone-Betriebsmodus, sobald er in Loxone Config auf einen Status-Baustein mit Raum und Kategorie gelegt ist — der Modus selbst steht nicht in der Visu.</p>
+            <div class="row2"><div class="field" style="max-width:460px"><label class="lbl" data-i18n>Auslöser (optional)</label><select id="nt_control"></select></div></div>
+            <div class="picked" id="nt_chips" style="margin:6px 0 2px"></div>
+          </div>
+          <div id="gestenHost"></div>
+        </section>
 
         <!-- LoxBerry-Plugins: Adresse des LoxBerry, Icons ueber das LoxPanel-Plugin (bin/loxberry.py, bin/loxlib.py) -->
         <section class="spane" data-sub="loxberry" id="sp_loxberry">

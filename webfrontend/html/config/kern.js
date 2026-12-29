@@ -7,9 +7,11 @@ let META=null, PANELS={}, cur=null, tileSel=null;
 // Zuletzt gespeicherter Stand der Ansichten (wie an /api/panels geschickt): "Ansicht loeschen"
 // schickt ihn ohne die geloeschte, damit andere offene Aenderungen nicht nebenbei mitgehen.
 let GESPEICHERT={};
-let rubric='overview', subPconf='inhalt', subSet='miniserver', subVg='appearance';
-// Die Vorgaben bearbeitet derselbe Editor wie eine Ansicht (cur='__global__'), aber nur in
-// ihrer Rubrik; jede andere Rubrik kehrt zu der Ansicht zurueck, die vorher gewaehlt war.
+let rubric='overview', subPconf='inhalt', subSet='miniserver', subVg='aussehen';
+// "Standard fuer alle Ansichten" (frueher die Rubrik Vorgaben) bearbeitet derselbe Editor
+// wie eine Ansicht (cur='__global__'). Er steht oben in der Liste der Ansichten; intern
+// heisst seine Rubrik weiter 'vorgaben' (oben ist dann "Ansichten" markiert). Jede andere
+// Rubrik kehrt zu der Ansicht zurueck, die vorher gewaehlt war.
 let letzteAnsicht=null;
 // Ersteinrichtung (siehe einrichtungAnwenden): Stand aus /api/settings, solange
 // der Server keine Struktur hat, sonst null; dazu der Zugang aus der Config und
@@ -87,11 +89,14 @@ const PICK_TAB='auswahl';
 const PCONF_TABS=[
   {k:'allgemein',label:'Allgemein'},{k:'inhalt',label:'Inhalt'},{k:'seiten',label:'Seiten'},
   {k:'raster',label:'Raster'},{k:'aussehen',label:'Aussehen'},{k:'verhalten',label:'Verhalten'}];
-const VG_TABS=[{k:'appearance',label:'Darstellung'},{k:'catcolors',label:'Kategorie-Farben'},{k:'verhalten',label:'Verhalten'}];
+const VG_TABS=[{k:'aussehen',label:'Aussehen'},{k:'verhalten',label:'Verhalten'}];
+// Alte Reiter der Vorgaben (Anleitung, Lesezeichen): Darstellung und Kategorie-Farben
+// stehen heute unter Aussehen
+const VG_ALIAS={appearance:'aussehen', catcolors:'aussehen'};
 const SET_TABS=[
   {k:'miniserver',label:'Miniserver'},{k:'intercom',label:'Kameras / Türstation'},
   {k:'sip',label:'SIP'},{k:'audio',label:'Audio'},{k:'calendar',label:'Kalender & Wetter'},
-  {k:'loxberry',label:'LoxBerry-Plugins'},{k:'backup',label:'Sicherung'},{k:'zugang',label:'Zugang'}];
+  {k:'nacht',label:'Nacht & Gesten'},{k:'loxberry',label:'LoxBerry-Plugins'},{k:'backup',label:'Sicherung'},{k:'zugang',label:'Zugang'}];
 // Grafana war frueher ein eigener Reiter und ist heute Teil von "LoxBerry-Plugins":
 // alte Sprungziele (settings:grafana in Anleitung und Lesezeichen) landen dort.
 const SET_ALIAS={grafana:'loxberry'};
@@ -101,7 +106,7 @@ async function load(){
   PANELS = JSON.parse(JSON.stringify(META.panels||{}));
   GESPEICHERT = JSON.parse(JSON.stringify(META.panels||{}));
   if(!PANELS.default) PANELS.default = {title:'LoxPanel', tabs:defaultTabs(), rooms:[], cats:[], ui:{}, states:{}};
-  PANELS.__global__ = {title:T('Vorgaben (alle Ansichten)'), ui: JSON.parse(JSON.stringify((META.theme||{}).ui||{})),
+  PANELS.__global__ = {title:T('Standard für alle Ansichten'), ui: JSON.parse(JSON.stringify((META.theme||{}).ui||{})),
                        catColors: JSON.parse(JSON.stringify((META.theme||{}).categories||{})), __global:true};
   cur = PANELS.default ? 'default' : Object.keys(PANELS)[0];
   renderList(); setRubric('overview'); verbundenZeigen(); leisteZeigen();
@@ -109,6 +114,14 @@ async function load(){
 
 function renderList(){
   const box=$('#plist'); box.innerHTML='';
+  // Fester erster Eintrag: Standard fuer alle Ansichten (Rubrik 'vorgaben')
+  if(PANELS.__global__){
+    const d=document.createElement('div');
+    d.className='pitem std'+(cur==='__global__'?' active':'');
+    d.innerHTML='<span class="pn">🌐 '+esc(T('Standard für alle Ansichten'))+'</span><span class="pid">'+esc(T('gilt, wo eine Ansicht nichts Eigenes hat'))+'</span>';
+    d.onclick=()=>setRubric('vorgaben');
+    box.appendChild(d);
+  }
   for(const id of Object.keys(PANELS)){
     if(id==='__global__') continue;
     const p=PANELS[id];
@@ -129,7 +142,7 @@ function setRubric(r){
   hilfeLink();
   if(r==='vorgaben'){ if(cur!=='__global__'){ letzteAnsicht=cur; cur='__global__'; tileSel=null; renderList(); } }
   else if(cur==='__global__'){ cur=(letzteAnsicht&&PANELS[letzteAnsicht])?letzteAnsicht:ersteAnsicht(); tileSel=null; renderList(); }
-  document.querySelectorAll('.rub').forEach(b=>b.classList.toggle('active',b.dataset.rub===r));
+  document.querySelectorAll('.rub').forEach(b=>b.classList.toggle('active',b.dataset.rub===r || (r==='vorgaben' && b.dataset.rub==='pconf')));
   const ov=r==='overview', pc=r==='pconf', vg=r==='vorgaben', dv=r==='devices', dp=r==='displays';
   const oh=$('#overviewHost'); if(oh) oh.style.display = ov?'':'none';
   if(ov) hilfeLaden();
@@ -147,7 +160,7 @@ function setRubric(r){
 // Reiter "Anleitung" (frueher Uebersicht): hilfe/hilfe.js laedt hilfe/inhalt.html beim ersten Oeffnen.
 // Knopf "Hilfe" in der Seitenleiste: merkt sich den Abschnitt zum Bereich, in dem man gerade
 // ist, und springt beim Klick dorthin. Die Anker heissen wie die Reiter-Schluessel.
-const HILFE_RUBRIK={pconf:'ansicht-', vorgaben:'vorgaben-', settings:'einstellungen-'};
+const HILFE_RUBRIK={pconf:'ansicht-', vorgaben:'standard-', settings:'einstellungen-'};
 function hilfeLink(sub){
   const a=$('#openHilfe'); if(!a || rubric==='overview') return;
   let z='konfigurator';
@@ -194,7 +207,7 @@ function subTabs(){
   return rubric==='vorgaben' ? VG_TABS : PCONF_TABS;
 }
 function subAktiv(){ return rubric==='settings' ? subSet : (rubric==='vorgaben' ? subVg : subPconf); }
-function subMerken(r,k){ if(r==='settings') subSet=SET_ALIAS[k]||k; else if(r==='vorgaben') subVg=k; else subPconf=k; }
+function subMerken(r,k){ if(r==='settings') subSet=SET_ALIAS[k]||k; else if(r==='vorgaben') subVg=VG_ALIAS[k]||k; else subPconf=k; }
 function renderSubtabs(){
   const tabs=subTabs(), active=subAktiv();
   const bar=$('#subtabs');
@@ -209,6 +222,7 @@ function renderSubtabs(){
   if(window.I18N) I18N.autoChrome('.stab');
 }
 function showSub(k){
+  if(rubric==='vorgaben' && VG_ALIAS[k]) k=VG_ALIAS[k];
   if(rubric==='settings' && SET_ALIAS[k]){ const alt=k; k=SET_ALIAS[k];
     setTimeout(()=>{ const z=$('#sp_'+alt); if(z) z.scrollIntoView({block:'start'}); },0); }
   hilfeLink(k);
@@ -222,5 +236,7 @@ function showSub(k){
   if(rubric==='settings'&&k==='sip') loadSip();
   if(rubric==='settings'&&(k==='audio'||k==='intercom')) quellenErkennen(k,true);
   if(rubric==='pconf'&&k==='seiten') seReiterZeichnen();   // Auswahl unter Inhalt inzwischen geaendert
-  if(rubric==='vorgaben'&&k==='verhalten') gestenProbeZeigen();   // Gesten-Probe laedt erst, wenn sie zu sehen ist
+  if(rubric==='settings'&&k==='nacht') hausEinstellungenZeichnen();
+  if(rubric==='settings'&&k==='intercom') klingelEinstellungZeichnen();
+  if(rubric==='settings'&&k==='nacht') gestenProbeZeigen();   // Gesten-Probe laedt erst, wenn sie zu sehen ist
 }

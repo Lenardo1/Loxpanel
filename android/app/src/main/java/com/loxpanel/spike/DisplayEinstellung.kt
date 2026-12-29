@@ -42,7 +42,7 @@ object DisplayEinstellung {
             "So lange bleibt es nach Annäherung oder Berührung voll hell, dann dimmt es weich ab.", true) { v ->
             p.edit().putInt("halten", v).apply()
         })
-        box.addView(text("Nachts abdunkeln stellst du im LoxPanel-Konfigurator ein (Vorgaben → Verhalten → Nacht); " +
+        box.addView(text("Nachts abdunkeln stellst du im LoxPanel-Konfigurator ein (Ansichten → Standard für alle Ansichten → Verhalten); " +
             "es wirkt zusätzlich.", 13f, false))
         return box
     }
