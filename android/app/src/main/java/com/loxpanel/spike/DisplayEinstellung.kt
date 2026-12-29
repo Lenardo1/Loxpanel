@@ -45,9 +45,11 @@ object DisplayEinstellung {
                 "Stays at full brightness this long after an approach or touch, then dims smoothly."), true) { v ->
             p.edit().putInt("halten", v).apply()
         })
-        box.addView(text(tx("Nachts abdunkeln stellst du im LoxPanel-Konfigurator ein (Vorgaben → Verhalten → Nacht); " +
-            "es wirkt zusätzlich.", "Dimming at night is set in the LoxPanel configurator (Defaults → Behaviour → Night); " +
-            "it applies in addition."), 13f, false))
+        box.addView(text("Nachts abdunkeln stellst du im LoxPanel-Konfigurator ein (Vorgaben → Verhalten → Nacht); " +
+            "es wirkt zusätzlich.", 13f, false))
+        // Englisch: den Hinweis darueber ersetzen (Zeile oben bleibt unveraendert)
+        if (!Sprache.deutsch()) (box.getChildAt(box.childCount - 1) as? TextView)?.text =
+            "Dimming at night is set in the LoxPanel configurator (Views → Default for all views → Behaviour); it applies in addition."
         return box
     }
 
