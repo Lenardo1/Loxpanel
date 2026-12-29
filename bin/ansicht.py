@@ -16,9 +16,9 @@ from bausteine.gemeinsam import _clean
 from konfig import (
     _atomic_write, _clean_kachel_aktiv, _clean_kachel_aufbau, _clean_kachel_farbton, _clean_kachel_leiste,
     _clean_kachel_px, _clean_kachel_set, _clean_kachelziel,
-    _clean_kennung, _clean_pane_spalten, _clean_scale, _clean_svpane, _clean_tabpane,
+    _clean_haus_aktiv_ohne, _clean_kennung, _clean_pane_spalten, _clean_scale, _clean_svpane, _clean_tabpane,
     _clean_werteleiste, _clean_zielgeraet, DEFAULT_THEME, GESTEN_HINWEIS_STANDARD, GESTEN_STANDARD,
-    GROESSEN_STANDARD, HAUS_AUFBAU_STANDARD, HAUS_AUFBAUTEN, _is_tab, KACHEL_ZIEL_STANDARD,
+    GROESSEN_STANDARD, HAUS_AKTIV_ARTEN, HAUS_AUFBAU_STANDARD, HAUS_AUFBAUTEN, _is_tab, KACHEL_ZIEL_STANDARD,
     load_theme, _pane_gross, _pick_tabs, _pin_merken, THEME_UI_KEYS, VALID_TABS)
 
 
@@ -424,6 +424,11 @@ class Ansicht:
                               else GESTEN_HINWEIS_STANDARD),
             # Aufbau der Hausseite (HAUS_AUFBAUTEN)
             "hausAufbau": ui["hausAufbau"] if ui.get("hausAufbau") in HAUS_AUFBAUTEN else HAUS_AUFBAU_STANDARD,
+            # ... welche Arten dort unter "Gerade aktiv" zaehlen (HAUS_AKTIV_ARTEN
+            # ohne ui.hausAktivOhne; leer = keine Zeile) ...
+            "hausAktiv": [a for a in HAUS_AKTIV_ARTEN if a not in _clean_haus_aktiv_ohne(ui.get("hausAktivOhne"))],
+            # ... und woher die Energie im Kopf kommt ("" = automatisch)
+            "hausEnergie": _clean_kennung(ui.get("hausEnergie")),
             # Schirm-Hinweis in der Kopfzeile (eigene Version)
             "schirm": ui.get("schirm") is True,
             "kopfFrei": ui.get("kopfFrei") is True,
@@ -447,7 +452,7 @@ class Ansicht:
                        "tileAufbau", "tileLeiste", "tileRadius", "tileBorder",
                        "grid", "tileSize", "pinMerken", "paneGross",
                        "valueBar", "paneCols", "gesten", "gestenRaum", "gestenHinweis",
-                       "nightClock", "nightClockBright", "hausAufbau", "schirm", "kopfFrei", "ohneRaum", "saverAus")}
+                       "nightClock", "nightClockBright", "hausAufbau", "hausAktivOhne", "hausEnergie", "schirm", "kopfFrei", "ohneRaum", "saverAus")}
         # Widget je Tab: nur gueltige Tab-Kennung und gueltiger Pane-Wert, und
         # zwar der NORMIERTE ("header:A, B" -> "header:A,B"): Dateien von Hand
         # oder ueber die API koennen Leerzeichen tragen, die das Panel sonst
