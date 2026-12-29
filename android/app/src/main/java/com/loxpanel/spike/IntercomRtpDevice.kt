@@ -43,7 +43,7 @@ class IntercomRtpDevice(context: Context, private val ui: Handler,
     @Volatile private var focusLost = false
     private val focusListener = AudioManager.OnAudioFocusChangeListener { change ->
         focusLost = change < 0
-        if (focusLost && alive.get()) onError("Das Gespräch wurde durch eine andere Audioanwendung beendet")
+        if (focusLost && alive.get()) onError(tx("Das Gespräch wurde durch eine andere Audioanwendung beendet", "The call was ended by another audio app"))
     }
 
     fun start() {
@@ -60,7 +60,7 @@ class IntercomRtpDevice(context: Context, private val ui: Handler,
             } else manager.requestAudioFocus(focusListener, AudioManager.STREAM_VOICE_CALL,
                 AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
             if (granted != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) {
-                throw IllegalStateException("Audio wird gerade von einer anderen Anwendung verwendet")
+                throw IllegalStateException(tx("Audio wird gerade von einer anderen Anwendung verwendet", "Audio is in use by another app"))
             }
             focusHeld = true
             previousMode = manager.mode
@@ -73,7 +73,7 @@ class IntercomRtpDevice(context: Context, private val ui: Handler,
                     it.type == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER
                 }
                 if (speaker == null || !manager.setCommunicationDevice(speaker)) {
-                    throw IllegalStateException("Der Gerätelautsprecher ist nicht verfügbar")
+                    throw IllegalStateException(tx("Der Gerätelautsprecher ist nicht verfügbar", "The device speaker is not available"))
                 }
             } else manager.isSpeakerphoneOn = true
             routeChanged = true
@@ -83,7 +83,7 @@ class IntercomRtpDevice(context: Context, private val ui: Handler,
             val outputBuffer = AudioTrack.getMinBufferSize(8000, AudioFormat.CHANNEL_OUT_MONO,
                 AudioFormat.ENCODING_PCM_16BIT)
             if (inputBuffer <= 0 || outputBuffer <= 0) {
-                throw IllegalStateException("Das Gerät unterstützt kein Sprach-Audio mit 8 kHz")
+                throw IllegalStateException(tx("Das Gerät unterstützt kein Sprach-Audio mit 8 kHz", "The device does not support 8 kHz voice audio"))
             }
             recorder = AudioRecord(MediaRecorder.AudioSource.VOICE_COMMUNICATION, 8000,
                 AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, maxOf(inputBuffer, 640))
@@ -92,7 +92,7 @@ class IntercomRtpDevice(context: Context, private val ui: Handler,
                 .setEncoding(AudioFormat.ENCODING_PCM_16BIT).build())
                 .setTransferMode(AudioTrack.MODE_STREAM).setBufferSizeInBytes(maxOf(outputBuffer, 960)).build()
             if (recorder?.state != AudioRecord.STATE_INITIALIZED || player?.state != AudioTrack.STATE_INITIALIZED) {
-                throw IllegalStateException("Mikrofon oder Lautsprecher konnte nicht geöffnet werden")
+                throw IllegalStateException(tx("Mikrofon oder Lautsprecher konnte nicht geöffnet werden", "Microphone or speaker could not be opened"))
             }
             val audioSession = recorder!!.audioSessionId
             if (AcousticEchoCanceler.isAvailable()) runCatching {
@@ -105,11 +105,11 @@ class IntercomRtpDevice(context: Context, private val ui: Handler,
             }
             recorder!!.startRecording()
             if (recorder!!.recordingState != AudioRecord.RECORDSTATE_RECORDING) {
-                throw IllegalStateException("Das Mikrofon konnte nicht gestartet werden")
+                throw IllegalStateException(tx("Das Mikrofon konnte nicht gestartet werden", "The microphone could not be started"))
             }
             player!!.play()
             alive.set(true)
-            if (focusLost) throw IllegalStateException("Audio wird gerade von einer anderen Anwendung verwendet")
+            if (focusLost) throw IllegalStateException(tx("Audio wird gerade von einer anderen Anwendung verwendet", "Audio is in use by another app"))
             thread("loxpanel-rtp-send") { send() }
             thread("loxpanel-rtp-receive") { receive() }
         } catch (e: Exception) {

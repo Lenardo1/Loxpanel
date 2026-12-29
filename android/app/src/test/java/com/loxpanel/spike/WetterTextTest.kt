@@ -4,6 +4,9 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class WetterTextTest {
+    // Erwartete Texte sind deutsch: die Tests laufen mit deutschem Geraet
+    init { java.util.Locale.setDefault(java.util.Locale.GERMANY) }
+
     @Test fun codes() {
         assertEquals("Klar", WetterText.art(0, true).second)
         assertEquals("🌙", WetterText.art(0, false).first)

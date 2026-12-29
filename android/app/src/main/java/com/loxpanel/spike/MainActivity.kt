@@ -25,18 +25,19 @@ class MainActivity : Activity() {
             gravity = Gravity.TOP or Gravity.START
             text = buildString {
                 appendLine(when {
-                    !eingerichtet -> "Noch nicht eingerichtet: Die Anzeige fragt beim Start, wo der Server läuft."
-                    eigener -> "LoxPanel-Server auf diesem Gerät wird gestartet …"
-                    else -> "Server im Netz: ${Visu.server(this@MainActivity)}"
+                    !eingerichtet -> tx("Noch nicht eingerichtet: Die Anzeige fragt beim Start, wo der Server läuft.",
+                        "Not set up yet: the display asks at startup where the server runs.")
+                    eigener -> tx("LoxPanel-Server auf diesem Gerät wird gestartet …", "Starting the LoxPanel server on this device …")
+                    else -> tx("Server im Netz: ", "Server on the network: ") + Visu.server(this@MainActivity)
                 })
                 appendLine()
                 appendLine("Visu:")
                 appendLine("    $basis")
                 appendLine()
-                appendLine("Konfiguration:")
+                appendLine(tx("Konfiguration:", "Configuration:"))
                 appendLine("    ${basis}config")
                 appendLine()
-                appendLine("Log ansehen:")
+                appendLine(tx("Log ansehen:", "View log:"))
                 appendLine("    adb logcat -s LPSERVER LPANZEIGE python.stdout python.stderr")
             }
         }

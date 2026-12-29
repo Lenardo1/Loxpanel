@@ -179,7 +179,7 @@ class WachDienst : Service(), SensorEventListener {
         }
         @Suppress("DEPRECATION")
         val b = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) Notification.Builder(this, kanal) else Notification.Builder(this)
-        return b.setContentTitle("LoxPanel").setContentText("Display-Standby bereit")
+        return b.setContentTitle("LoxPanel").setContentText(tx("Display-Standby bereit", "Display standby ready"))
             .setSmallIcon(android.R.drawable.ic_lock_idle_lock).setOngoing(true).build()
     }
 }
