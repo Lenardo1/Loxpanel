@@ -326,7 +326,7 @@ function renderEditor(){
    '</div>'+
    '<div class="card"><h3>Kacheln gestalten</h3>'+
      '<p class="note">'+T('Klicke eine Kachel an und ändere <b>Farben, Schrift und Icon nur für diese Kachel</b> (in dieser Ansicht). Farbiger Punkt = schon angepasst. Mit dem <b>Auge</b> rechts blendest du eine Kachel in dieser Ansicht ganz aus. ')+'<span id="tileHidden" class="thidden"></span></p>'+
-     '<input type="text" id="tileSearch" placeholder="'+T('Kachel suchen…')+'" style="max-width:280px;margin-bottom:10px">'+
+     '<input type="text" id="tileSearch" placeholder="'+T('Suchen: Name, Raum oder Art …')+'" style="max-width:280px;margin-bottom:10px">'+
      '<div class="tlist" id="tiles"></div>'+
      '<div id="tileEditor"></div></div>'+
    '<div class="card"><h3>Aktiv-Overlay</h3>'+
