@@ -21,6 +21,9 @@
   .pitem.active{background:var(--panel2);border-color:var(--accent);}
   .pitem .pn{font-weight:550;}
   .pitem .pid{color:var(--muted);font-size:12px;font-family:ui-monospace,monospace;}
+  /* Standard fuer alle Ansichten: fester erster Eintrag der Liste */
+  .pitem.std{border-style:dashed;}
+  .pitem.std .pid{font-family:var(--font);}
   .addbtn{background:transparent;color:var(--accent);border:1px dashed #3a3f49;border-radius:4px;padding:9px;cursor:pointer;font:inherit;}
   .addbtn:hover{border-color:var(--accent);}
   .hint{color:var(--muted);font-size:12.5px;padding-top:2px;}
@@ -797,3 +800,7 @@
   .lbtab{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px;}
   .lbtab th{text-align:left;color:var(--muted);font-weight:500;padding:4px 8px 4px 0;border-bottom:1px solid var(--line);}
   .lbtab td{padding:5px 8px 5px 0;border-bottom:1px solid var(--line);vertical-align:top;}
+  /* "Wie Standard" / "Eigene" je Gruppe im Aussehen einer Ansicht (wstGruppe) */
+  .wst{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 10px;}
+  .wst .segmode{margin:0;}
+  .wst-gilt{color:var(--muted);font-size:13px;}

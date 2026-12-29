@@ -4,20 +4,24 @@
 
 // ---- Eine Speicherleiste fuer alles (Konzept "Konfigurator neu ordnen", Schritt 2) ----
 // OFFEN haelt fest, was noch nicht gespeichert ist: je Ansicht 'ansicht:<Kennung>'
-// ('ansicht:__global__' = Vorgaben), dazu die Bereiche ausserhalb der Ansichten. Der Wert
+// ('ansicht:__global__' = Standard fuer alle Ansichten), dazu die Bereiche ausserhalb der Ansichten.
+// Klingelton und Gesten-Taster (Einstellungen) stehen im Standard und gehen mit ihm
+// (STANDARD_BEREICHE), heissen in der Leiste aber nach ihrem Bereich. Der Wert
 // ist eine laufende Nummer: Speichern hakt nur ab, was seit dem Absenden nicht wieder
 // geaendert wurde. Ein Rubrikwechsel verliert nichts (alles bleibt in der Arbeitskopie
 // bzw. in den Feldern), nur Neuladen oder Schliessen der Seite fragt nach.
 const OFFEN=new Map();
 let OFFEN_NR=0;
-const BEREICH_NAME={geraete:'Geräte', nacht:'Nachtmodus', intercom:'Kameras / Türstation', audio:'Audio', kalender:'Kalender & Wetter', grafana:'Grafana', loxberry:'LoxBerry-Plugins'};
+const BEREICH_NAME={geraete:'Geräte', nacht:'Nachtmodus', klingel:'Klingelton', gesten:'Gesten (Taster)', intercom:'Kameras / Türstation', audio:'Audio', kalender:'Kalender & Wetter', grafana:'Grafana', loxberry:'LoxBerry-Plugins'};
 function markieren(k){
   OFFEN.set(k, ++OFFEN_NR);
   const t=$('#toast'); if(t){ t.className='toast'; t.textContent=''; }
   leisteZeigen();
 }
 function bereichOffen(k){ markieren(k); }
-function ansichtenOffen(){ for(const k of OFFEN.keys()) if(k.indexOf('ansicht:')===0) return true; return false; }
+const STANDARD_BEREICHE=['klingel','gesten'];
+function mitAnsichten(k){ return k.indexOf('ansicht:')===0 || STANDARD_BEREICHE.indexOf(k)>=0; }
+function ansichtenOffen(){ for(const k of OFFEN.keys()) if(mitAnsichten(k)) return true; return false; }
 function allesOffen(){ return OFFEN.size>0; }
 function offenStand(filter){ const m=new Map(); OFFEN.forEach((n,k)=>{ if(filter(k)) m.set(k,n); }); return m; }
 function erledigt(stand){ stand.forEach((n,k)=>{ if(OFFEN.get(k)===n) OFFEN.delete(k); }); }
@@ -26,7 +30,7 @@ function offenNamen(){
   OFFEN.forEach((_,k)=>{
     if(k.indexOf('ansicht:')!==0) return;
     const id=k.slice(8);
-    if(id==='__global__') n.push(T('Vorgaben'));
+    if(id==='__global__') n.push(T('Standard für alle Ansichten'));
     else if(PANELS[id]) n.push(T('Ansicht')+' '+(PANELS[id].title||id));
   });
   Object.keys(BEREICH_NAME).forEach(k=>{ if(OFFEN.has(k)) n.push(T(BEREICH_NAME[k])); });
@@ -229,7 +233,7 @@ function gespeichertSetzen(j, gesendet){ GESPEICHERT=(j.panels && typeof j.panel
 async function ansichtenSpeichern(){
   clearTimeout(ENTWURF.timer); ENTWURF.gen++;   // Vorschau: ab jetzt nichts mehr nachziehen, Verspaetetes verwerfen
   return ansichtenAuftrag(async()=>{
-    const stand=offenStand(k=>k.indexOf('ansicht:')===0);
+    const stand=offenStand(mitAnsichten);
     const panels={}; for(const k in PANELS){ if(k!=='__global__') panels[k]=tiefKopie(PANELS[k]); }
     const g=PANELS.__global__;
     const vorgaben=g ? {ui:tiefKopie(g.ui||{}), categories:tiefKopie(g.catColors||{})} : null;

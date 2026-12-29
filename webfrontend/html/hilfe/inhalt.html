@@ -1,6 +1,6 @@
 <!-- Inhalt der LoxPanel-Anleitung. Wird geladen von hilfe/hilfe.js, im Konfigurator
      (Reiter "Anleitung") und auf der Seite /hilfe. Gestaltung: config.css (.hl-text, .ovw).
-     Anker: #ansicht-<reiter>, #vorgaben-<reiter>, #einstellungen-<reiter>, #geraete. -->
+     Anker: #ansicht-<reiter>, #standard-<reiter>, #einstellungen-<reiter>, #geraete. -->
     <h1>LoxPanel-Anleitung</h1>
     <p class="lead">LoxPanel macht aus einem Wandpanel, Tablet oder Handy eine Bedienoberfläche für den Loxone Miniserver. Hier steht, wie man es installiert, einrichtet und bedient. Links suchen oder in der Gliederung springen. Im Konfigurator steht dieselbe Anleitung unter „Anleitung“, und „Hilfe“ in der Seitenleiste springt zum Abschnitt des Bereichs, in dem man gerade ist. Konfigurator und Anleitung lassen sich unten in der Seitenleiste auf Englisch umstellen; die Visu selbst ist noch deutsch.</p>
     <p class="hl-leer" hidden>Nichts gefunden. Andere Wörter probieren, z. B. den Namen eines Reiters im Konfigurator.</p>
@@ -27,7 +27,7 @@
         <dt>Gerät</dt><dd>Ein Display, das die Visu zeigt: Wandpanel, Tablet, Handy, Browser. Es meldet sich im Konfigurator unter <a href="#geraete">Geräte</a>.</dd>
         <dt>Pane</dt><dd>Eine quadratische Fläche von 480 × 480 Punkten, so groß wie ein 4″-Wandpanel. Ein 4″-Panel zeigt eine, ein Tablet zwei.</dd>
         <dt>Widget</dt><dd>Eine fertige Fläche statt Kacheln: Wetter, <a href="#einstellungen-calendar">Kalender</a>, Energiefluss, <a href="#einstellungen-intercom">Kamera</a>, Verlauf, Werte oder Audio. Es steht als <a href="#aufteilung">Pane</a> 2 neben den Kacheln, auf der <a href="#visu-uhr">Uhr-Seite</a> oder als ganze Seite.</dd>
-        <dt>Vorgaben</dt><dd>Einstellungen für alle Ansichten. Eine Ansicht übernimmt sie, solange sie ein Feld leer lässt.</dd>
+        <dt>Standard für alle Ansichten</dt><dd>Aussehen und Verhalten für alle Ansichten. Eine Ansicht übernimmt sie, solange sie „Wie Standard“ zeigt oder ein Feld leer lässt.</dd>
         <dt>Uhr-Seite</dt><dd>Der Bildschirmschoner der Visu mit Uhr, Wetter und Terminen. Er erscheint nach der eingestellten Leerlaufzeit.</dd>
       </dl>
 
@@ -207,7 +207,7 @@ volumes:
 
       <h3 id="geraet-einrichten">Gerät einrichten</h3>
       <p class="ort">Konfigurator → Seitenleiste oder <b>Geräte</b> → <b>＋ Gerät einrichten</b></p>
-      <p>Der Assistent fragt nur, was das Gerät zeigen soll: einen Raum, das ganze Haus oder dasselbe wie ein anderes Gerät. Rechts steht eine Vorschau in der Größe des Geräts. „Fertig“ legt die Ansicht an und schickt sie sofort aufs Gerät. Raster, Farben, Schrift, <a href="#visu-uhr">Uhr-Seite</a> und Display-Abschaltung kommen aus den <a href="#vorgaben">Vorgaben</a> und lassen sich danach unter <a href="#ansichten">Ansichten</a> ändern. „Leer anlegen“ legt eine Ansicht ohne Vorschlag an. Eine neue Ansicht entsteht immer über „Gerät einrichten“.</p>
+      <p>Der Assistent fragt nur, was das Gerät zeigen soll: einen Raum, das ganze Haus oder dasselbe wie ein anderes Gerät. Rechts steht eine Vorschau in der Größe des Geräts. „Fertig“ legt die Ansicht an und schickt sie sofort aufs Gerät. Raster, Farben, Schrift, <a href="#visu-uhr">Uhr-Seite</a> und Display-Abschaltung kommen aus dem <a href="#standard">Standard für alle Ansichten</a> und lassen sich danach unter <a href="#ansichten">Ansichten</a> ändern. „Leer anlegen“ legt eine Ansicht ohne Vorschlag an. Eine neue Ansicht entsteht immer über „Gerät einrichten“.</p>
     </section>
 
     <!-- ================================================================ -->
@@ -233,7 +233,7 @@ volumes:
 
       <h3 id="visu-uhr">Uhr-Seite (Bildschirmschoner)</h3>
       <p>Nach der Leerlaufzeit erscheint die Uhr-Seite mit Uhr, Wetter und den nächsten Terminen. Auf dem Tablet ist daneben bzw. darunter Platz für eine zweite Fläche (<a href="#ansicht-verhalten">Verhalten → Screensaver</a>). Ein Tipp weckt die Visu. Danach schaltet das Display ab, wenn „Display aus nach“ gesetzt ist.</p>
-      <p>Nachts kann die Uhr-Seite nur die Uhrzeit zeigen, gedimmt auf Schwarz (Nacht-Uhr), und das Display abdunkeln. Siehe <a href="#vorgaben-verhalten">Vorgaben → Verhalten</a>.</p>
+      <p>Nachts kann die Uhr-Seite nur die Uhrzeit zeigen, gedimmt auf Schwarz (Nacht-Uhr), und das Display abdunkeln. Siehe <a href="#standard-verhalten">Standard für alle Ansichten → Verhalten</a>.</p>
 
       <h3 id="visu-gesten">Zwei-Finger-Gesten</h3>
       <p>Wenn eingeschaltet, bedienen zwei Finger den Raum der Seite wie ein Loxone-Taster:</p>
@@ -242,13 +242,13 @@ volumes:
         <li><b>Links:</b> Beschattung. <b>Rechts:</b> <a href="#visu-musik">Musik</a>.</li>
         <li><b>Doppeltipp:</b> Raum verlassen. <b>Dreifachtipp:</b> Haus aus.</li>
       </ul>
-      <p>Ein Finger bedient die Visu wie gewohnt. In der <a href="#install-android">LoxPanel-App</a> wirken Gesten auch auf der <a href="#visu-uhr">Uhr-Seite</a> und bei dunklem Display, ohne es zu wecken. Ein Hinweis-Symbol unter den Kacheln zeigt auf Wunsch, was zwei Finger dort tun. Einstellungen unter <a href="#vorgaben-verhalten">Vorgaben → Verhalten</a> und je Ansicht unter <a href="#ansicht-verhalten">Verhalten</a>. Am PC lassen sie sich dort unter <a href="#gesten-probe">Gesten ausprobieren</a> mit der Maus testen.</p>
+      <p>Ein Finger bedient die Visu wie gewohnt. In der <a href="#install-android">LoxPanel-App</a> wirken Gesten auch auf der <a href="#visu-uhr">Uhr-Seite</a> und bei dunklem Display, ohne es zu wecken. Ein Hinweis-Symbol unter den Kacheln zeigt auf Wunsch, was zwei Finger dort tun. Einstellungen unter <a href="#standard-verhalten">Standard für alle Ansichten → Verhalten</a> und je Ansicht unter <a href="#ansicht-verhalten">Verhalten</a>, die Taster für Doppel- und Dreifachtipp unter <a href="#einstellungen-nacht">Einstellungen → Nacht &amp; Gesten</a>. Am PC lassen sie sich dort unter <a href="#gesten-probe">Gesten ausprobieren</a> mit der Maus testen.</p>
 
       <h3 id="visu-pin">Gesicherte Bausteine (PIN)</h3>
       <p>Bausteine mit Visu-Passwort fragen nach der PIN. Nach der richtigen PIN fragt die Visu so lange nicht erneut, wie „PIN merken“ es erlaubt, und nur auf derselben Seite. <a href="#visu-uhr">Uhr-Seite</a>, Display aus und Seitenwechsel vergessen die PIN sofort.</p>
 
       <h3 id="visu-klingel">Klingel, Kamera und Gegensprechen</h3>
-      <p>Klingelt es an einer <a href="#einstellungen-intercom">Intercom</a>, schaltet das Display ein und die Türsprechanlage wird groß. Auf Wunsch spielt das Display dazu zweimal Ding-Dong (<a href="#vorgaben-verhalten">Vorgaben → Verhalten → Klingelton</a>). Auf der Detailseite oder im Kamera-Widget gibt es Livebild, Tür öffnen und Außenlicht.</p>
+      <p>Klingelt es an einer <a href="#einstellungen-intercom">Intercom</a>, schaltet das Display ein und die Türsprechanlage wird groß. Auf Wunsch spielt das Display dazu zweimal Ding-Dong (<a href="#klingelton">Einstellungen → Kameras / Türstation → Klingelton</a>). Auf der Detailseite oder im Kamera-Widget gibt es Livebild, Tür öffnen und Außenlicht.</p>
       <p id="visu-wecker">Klingelt ein <b>Loxone-Wecker</b>, schaltet jedes Display ein, dessen Ansicht diesen Wecker zeigt, und piept, bis der Wecker aus ist. Siehe <a href="#fehler-wecker">Display piept beim Wecker mit</a>.</p>
       <p><b>Gegensprechen</b> (<a href="#einstellungen-sip">SIP</a>, Intercom Gen1) gibt es in der Android-App, mit eigenem Server oder mit einem Server im Netz. Mit einem Server im Netz meldet sich das Display beim ersten „Sprechen“ und muss unter <a href="#einstellungen-sip">Einstellungen → SIP → Displays im Netz</a> freigegeben werden. Den Ton tauschen Türstation und Display direkt aus.</p>
 
@@ -265,7 +265,7 @@ volumes:
       <h2><span class="nr">5</span>Der Konfigurator</h2>
 
       <h3 id="konfig-aufbau">Aufbau</h3>
-      <p>Den Konfigurator öffnet man unter <code>http://&lt;server&gt;:8099/config</code>, auf dem LoxBerry über „Panels &amp; Kacheln öffnen“. Links stehen die Ansichten, oben die Bereiche Anleitung, Ansichten, <a href="#vorgaben">Vorgaben</a>, Geräte und Einstellungen.</p>
+      <p>Den Konfigurator öffnet man unter <code>http://&lt;server&gt;:8099/config</code>, auf dem LoxBerry über „Panels &amp; Kacheln öffnen“. Links stehen die Ansichten, oben die Bereiche Anleitung, Ansichten, Geräte und Einstellungen. Ganz oben in der Liste der Ansichten steht der <a href="#standard">Standard für alle Ansichten</a>.</p>
       <p>Ein Klick auf einen Kasten öffnet den Bereich im Konfigurator.</p>
         <div class="ovcols">
           <div class="ovcol"><h4>Ansichten</h4>
@@ -276,9 +276,9 @@ volumes:
             <button class="ovbox" data-goto="pconf:aussehen"><b>Aussehen</b><span>Kachel-Set, Grundfarbe, Kachelgestaltung (Aufbau, Tab-Leiste, Ecken, Rahmen), Schrift und Größen, einzelne Kacheln gestalten oder ausblenden, Aktiv-Overlay.</span></button>
             <button class="ovbox" data-goto="pconf:verhalten"><b>Verhalten</b><span>Screensaver (Uhr-Seite), Display aus, nachts abdunkeln, Auto-Neustart, PIN merken.</span></button>
           </div>
-          <div class="ovcol"><h4>Vorgaben, Geräte &amp; Einstellungen</h4>
-            <button class="ovbox" data-goto="vorgaben:appearance"><b>Vorgaben</b><span>Grundfarbe, Schrift und Größen, Skalierung und Kategorie-Farben für alle Ansichten, die sie nicht selbst setzen.</span></button>
-            <button class="ovbox" data-goto="vorgaben:verhalten"><b>Verhalten</b><span>Wann die Geräte nachts abdunkeln (Auslöser oder Sonnenuntergang) und wie stark, Display aus und Auto-Neustart für alle Ansichten.</span></button>
+          <div class="ovcol"><h4>Standard, Geräte &amp; Einstellungen</h4>
+            <button class="ovbox" data-goto="vorgaben:aussehen"><b>Standard für alle Ansichten</b><span>Kachel-Set und Kachelgestaltung, Grundfarbe, Schrift und Größen und Kategorie-Farben für alle Ansichten, die „Wie Standard“ zeigen.</span></button>
+            <button class="ovbox" data-goto="vorgaben:verhalten"><b>Verhalten</b><span>Wie stark die Geräte nachts abdunkeln, Nacht-Uhr, Display aus, Auto-Neustart und Gesten für alle Ansichten.</span></button>
             <button class="ovbox" data-goto="settings:miniserver"><b>Miniserver</b><span>Zugang zum Loxone Miniserver (Host, Benutzer, Passwort). HTTPS/443.</span></button>
             <button class="ovbox" data-goto="settings:calendar"><b>Kalender &amp; Wetter</b><span>iCal-Abo + Feiertags-iCal, Wetter (Loxone-Wetterserver, sonst Open-Meteo mit dem Standort des Miniservers).</span></button>
             <button class="ovbox" data-goto="settings:audio"><b>Audio</b><span>Erkennt Audioserver, Musikserver (MS4H) und Sonos4Loxone; Audioserver-Live-Daten (Cover/Titel/Favoriten).</span></button>
@@ -292,7 +292,7 @@ volumes:
 
       <h4 id="speichern">Speichern und Vorschau</h4>
       <p>Änderungen sammelt die Leiste unten und speichert sie mit „Speichern“. „Vorschau“ zeigt die Ansicht mit allen Änderungen in der echten Visu, auch ungespeichert, und zieht Änderungen nach. Die Vorschau auf dem Gerät schickt die Ansicht auf das Gerät; ohne Änderungen kehrt es nach 15 Minuten zur vorigen Ansicht zurück.</p>
-      <div class="tipp"><p><b>Leer heißt Vorgabe:</b> In einer Ansicht übernimmt jedes leere Feld den Wert aus den Vorgaben. Grau im Feld steht, was dann gilt.</p></div>
+      <div class="tipp"><p><b>Wie Standard:</b> Unter Aussehen zeigt eine Ansicht bei Kacheln, Grundfarbe, Schrift und Größen zuerst „Wie Standard“ und daneben, was dann gilt; die Felder erscheinen erst bei „Eigene“. Sonst übernimmt jedes leere Feld den Wert aus dem <a href="#standard">Standard für alle Ansichten</a>. Grau im Feld steht, was dann gilt.</p></div>
     </section>
 
     <!-- ================================================================ -->
@@ -396,34 +396,28 @@ volumes:
         <dt>PIN merken (Sek.)</dt><dd>Siehe <a href="#visu-pin">PIN</a>. 0 = jedes Mal fragen.</dd>
         <dt>Gesten</dt><dd><a href="#visu-gesten">Zwei-Finger-Gesten</a> an oder aus, welcher Raum außerhalb von Raumseiten gilt, Hinweis-Symbol.</dd>
       </dl>
-      <p>„Display aus nach“, Nachts abdunkeln und Aufhellen stehen in den <a href="#vorgaben-verhalten">Vorgaben</a> und auf der Karte jedes Geräts, dort auch der <a href="#praesenz">Präsenzmelder</a>.</p>
+      <p>„Display aus nach“, Nachts abdunkeln und Aufhellen stehen im <a href="#standard-verhalten">Standard für alle Ansichten</a> und auf der Karte jedes Geräts, dort auch der <a href="#praesenz">Präsenzmelder</a>.</p>
     </section>
 
     <!-- ================================================================ -->
-    <section class="kap" id="vorgaben">
-      <h2><span class="nr">7</span>Vorgaben</h2>
-      <p>Vorgaben gelten für jede Ansicht, die das Feld leer lässt.</p>
+    <section class="kap" id="standard">
+      <h2><span class="nr">7</span>Standard für alle Ansichten</h2>
+      <p>Der Standard steht ganz oben in der Liste der Ansichten. Er gilt für jede Ansicht, die „Wie Standard“ zeigt oder das Feld leer lässt. Was für das ganze Haus gilt und keine Ansicht überschreibt (Nacht-Auslöser, Taster für die Gesten, Klingelton), steht unter <a href="#einstellungen">Einstellungen</a>.</p>
 
-      <h3 id="vorgaben-appearance">Darstellung</h3>
-      <p class="ort">Vorgaben → <b>Darstellung</b></p>
-      <p>Grundfarbe, <a href="#ansicht-aussehen">Kachel-Set</a>, Schrift und Größen, Skalierung, Aktiv-Overlay. Dieselben Felder wie unter <a href="#ansicht-aussehen">Aussehen</a>, nur für alle Ansichten.</p>
+      <h3 id="standard-aussehen">Aussehen</h3>
+      <p class="ort">Ansichten → Standard für alle Ansichten → <b>Aussehen</b></p>
+      <p>Kachel-Set, Kachelgestaltung (Aufbau, Tab-Leiste, Ecken, Rahmen), Grundfarbe, Sprache, Schrift und Größen. Dieselben Felder wie unter <a href="#ansicht-aussehen">Aussehen</a> einer Ansicht, nur für alle. In einer Ansicht stehen Kacheln, Grundfarbe, Schrift und Größen zuerst auf „Wie Standard“; erst „Eigene“ zeigt die Felder. Die Kacheln gelten dabei als Ganzes: Wählt eine Ansicht dort etwas Eigenes, gilt nichts davon aus dem Standard.</p>
+      <p>Darunter die <b>Kategorie-Farben</b>: je Kategorie eine Zustands-Ampel (◐) mit Aktiv- und OK-Farbe, z. B. Sicherheit rot bei Alarm, grün wenn alles in Ordnung ist. Ohne Ampel eine einfache Farbe oder neutral. „Standard“ übernimmt die Farbe aus Loxone Config.</p>
 
-      <h3 id="vorgaben-catcolors">Kategorie-Farben</h3>
-      <p class="ort">Vorgaben → <b>Kategorie-Farben</b></p>
-      <p>Je Kategorie eine Zustands-Ampel (◐) mit Aktiv- und OK-Farbe, z. B. Sicherheit rot bei Alarm, grün wenn alles in Ordnung ist. Ohne Ampel eine einfache Farbe oder neutral. „Standard“ übernimmt die Farbe aus Loxone Config.</p>
-
-      <h3 id="vorgaben-verhalten">Verhalten</h3>
-      <p class="ort">Vorgaben → <b>Verhalten</b></p>
+      <h3 id="standard-verhalten">Verhalten</h3>
+      <p class="ort">Ansichten → Standard für alle Ansichten → <b>Verhalten</b></p>
       <dl>
-        <dt>Nacht · Auslöser</dt><dd>Es ist Nacht, sobald einer der gewählten Bausteine an ist. Ohne Auslöser entscheidet der Sonnenuntergang (Zeiten vom Miniserver, sonst vom Wetterdienst). Auch ein <a href="#betriebsmodus">Loxone-Betriebsmodus</a> geht, wenn er in Loxone Config auf einen Status-Baustein mit Raum und Kategorie gelegt ist.</dd>
-        <dt>Nachts abdunkeln (%)</dt><dd>Wie stark das Display nachts dunkler wird. In der <a href="#install-android">LoxPanel-App</a> senkt das die echte Helligkeit.</dd>
+        <dt>Nachts abdunkeln (%)</dt><dd>Wie stark das Display nachts dunkler wird. In der <a href="#install-android">LoxPanel-App</a> senkt das die echte Helligkeit. Wann es Nacht ist, steht unter <a href="#einstellungen-nacht">Einstellungen → Nacht &amp; Gesten</a>.</dd>
         <dt>Aufhellen bei Berührung (Sek.)</dt><dd>Nachts hellt eine Berührung das Display so lange voll auf.</dd>
         <dt>Nacht-Uhr</dt><dd>Nachts zeigt die <a href="#visu-uhr">Uhr-Seite</a> nur die Uhrzeit, gedimmt, wie die Nachtanzeige der Loxone-Taster. Helligkeit einstellbar.</dd>
         <dt>Display aus nach (Sek.)</dt><dd>Für jedes Gerät ohne eigenen Wert. 0 = Display bleibt an. Solange ein <a href="#praesenz">Präsenzmelder</a> des Geräts jemanden meldet, bleibt es hell.</dd>
         <dt>Auto-Neustart alle (Std.)</dt><dd>Für alle Ansichten, die selbst nichts eintragen.</dd>
-        <dt id="klingelton">Klingelton</dt><dd>Aus, nur in der LoxPanel-App oder auf allen Displays. Im Browser spielt er nur, wenn der Browser Audio ohne Antippen erlaubt; die App und <a href="#display-steuerung">Fully Kiosk</a> tun das. Ein Testton prüft es. Bleibt es still: <a href="#fehler-ton">Kein Klingelton im Browser</a>.</dd>
-        <dt>Gesten für alle Ansichten</dt><dd><a href="#visu-gesten">Zwei-Finger-Gesten</a> und Hinweis-Symbol. Für „Raum verlassen“ (Doppeltipp) und „Haus aus“ (Dreifachtipp) je Raum einen Taster aus Loxone Config wählen, dann regelt die Loxone-Logik alles. Ohne Taster schaltet LoxPanel aus, was im Raum an ist; das Raumklima bleibt dann unberührt. Bausteine mit Visu-Passwort fehlen in der Auswahl, weil eine Geste keine <a href="#visu-pin">PIN</a> abfragen kann.</dd>
-        <dt id="gesten-probe">Gesten ausprobieren</dt><dd>Die echte Visu in der Größe eines Geräts, auf der Seite eines Raums; Gerät, Ansicht und Raum sind wählbar. Es gelten die Einstellungen, wie sie gerade im Konfigurator stehen, auch ungespeichert. Die Maus spielt zwei Finger: Ziehen wischt hoch/runter oder quer, ein Klick tippt, zwei und drei schnelle Klicks sind Doppel- und Dreifachtipp. Im <b>Probelauf</b> stehen die Befehle jeder Geste unter dem Bild, an den Miniserver geht keiner. Mit „Wirklich schalten“ reagieren Licht, Beschattung und Musik wie am Gerät.</dd>
+        <dt>Gesten für alle Ansichten</dt><dd><a href="#visu-gesten">Zwei-Finger-Gesten</a> und Hinweis-Symbol an oder aus. Was Doppel- und Dreifachtipp auslösen, steht unter <a href="#einstellungen-nacht">Einstellungen → Nacht &amp; Gesten</a>.</dd>
       </dl>
     </section>
 
@@ -437,7 +431,7 @@ volumes:
       <p>Eine Karte je Gerät mit fünf Zeilen. „Ändern“ klappt den Editor der Zeile auf, gespeichert wird mit der Leiste unten.</p>
       <dl>
         <dt>Zeigt</dt><dd>Welche Ansicht das Gerät zeigt. Ein Wechsel lädt die Visu auf dem Gerät sofort neu.</dd>
-        <dt>Display</dt><dd>„Display aus nach“, Nachts abdunkeln, Aufhellen, <a href="#praesenz">Präsenzmelder</a>. Leer gilt der Wert aus den <a href="#vorgaben">Vorgaben</a>. Nur für die <a href="#install-android">LoxPanel-App</a>: „Zurück nach vorne nach“ holt die App nach dieser Zeit selbst zurück, wenn eine andere App sie verdeckt, etwa die Shelly-Oberfläche. Sofort geht das mit „Nach vorne“ im Kopf der Karte. Beides wirkt nur, solange die App läuft; hat eine andere App sie beendet, muss sie am Gerät neu gestartet werden.</dd>
+        <dt>Display</dt><dd>„Display aus nach“, Nachts abdunkeln, Aufhellen, <a href="#praesenz">Präsenzmelder</a>. Leer gilt der Wert aus dem <a href="#standard">Standard für alle Ansichten</a>. Nur für die <a href="#install-android">LoxPanel-App</a>: „Zurück nach vorne nach“ holt die App nach dieser Zeit selbst zurück, wenn eine andere App sie verdeckt, etwa die Shelly-Oberfläche. Sofort geht das mit „Nach vorne“ im Kopf der Karte. Beides wirkt nur, solange die App läuft; hat eine andere App sie beendet, muss sie am Gerät neu gestartet werden.</dd>
         <dt>Betriebsmodi</dt><dd>Welche Ansicht bei welchem <a href="#betriebsmodus">Loxone-Betriebsmodus</a> erscheint.</dd>
         <dt>Technik</dt><dd>Gemeldete Bildschirmgröße, Zielkachel und Skalierung (mit Vorschlag), <a href="#display-steuerung">Display-Steuerung</a> für Fully Kiosk oder WallPanel. Je Gerät gibt es hier auch ein <a href="#einstellungen-backup">Diagnose-Paket</a>.</dd>
         <dt>Entfernen</dt><dd>Nimmt das Gerät aus der Liste.</dd>
@@ -567,6 +561,9 @@ volumes:
       <p class="ort">Einstellungen → <b>Kameras / Türstation</b></p>
       <p><b>Erkannte Kameras:</b> Beim Öffnen sucht LoxPanel die Kamerabausteine im Miniserver (Intercom Gen 1 und Gen 2), Webseiten-Bausteine, deren Adresse nach einem Kamerabild aussieht, und das Plugin motionEye auf dem LoxBerry (Adresse unter <a href="#einstellungen-loxberry">LoxBerry-Plugins</a>). Bei Intercoms steht dabei, ob gerade ein Bild kommt. Kameras aus motionEye und Webseiten-Bausteinen lassen sich noch nicht als Kamera-Pane wählen.</p>
       <p>Video-URL (MJPEG) und Login je Türstation. Leer lassen, dann nimmt LoxPanel die Kamera, die der Miniserver nennt (in Loxone Config am Intercom-Baustein eingetragen). Ein Strom je Kamera versorgt alle Displays und verbindet von selbst neu. Was beim Klingeln passiert: <a href="#visu-klingel">Klingel, Kamera und Gegensprechen</a>.</p>
+      <dl>
+        <dt id="klingelton">Klingelton</dt><dd>Aus, nur in der LoxPanel-App oder auf allen Displays. Im Browser spielt er nur, wenn der Browser Audio ohne Antippen erlaubt; die App und <a href="#display-steuerung">Fully Kiosk</a> tun das. Ein Testton prüft es. Bleibt es still: <a href="#fehler-ton">Kein Klingelton im Browser</a>.</dd>
+      </dl>
 
       <h3 id="einstellungen-sip">SIP (Gegensprechen)</h3>
       <p class="ort">Einstellungen → <b>SIP</b></p>
@@ -588,6 +585,15 @@ volumes:
         <dt>Feiertags-iCal</dt><dd>Optional. Feiertage werden im Monatsraster rot markiert.</dd>
         <dt>Wetter</dt><dd>Hat die Anlage den Loxone-Wetterdienst, kommt das Wetter von dort. Sonst von Open-Meteo, kostenlos und ohne Konto; dafür Breiten- und Längengrad eintragen (z. B. 47.071 / 15.439).</dd>
         <dt>Anzeige</dt><dd>Termine der nächsten Tage, Tage Wettervorschau, höchstens so viele Termine auf der <a href="#visu-uhr">Uhr-Seite</a>, Kalenderfarben an oder aus.</dd>
+      </dl>
+
+      <h3 id="einstellungen-nacht">Nacht &amp; Gesten</h3>
+      <p class="ort">Einstellungen → <b>Nacht &amp; Gesten</b></p>
+      <p>Was für das ganze Haus gilt und keine Ansicht überschreibt. Wie stark nachts abgedunkelt wird und ob Gesten an sind, steht im <a href="#standard-verhalten">Standard für alle Ansichten</a>.</p>
+      <dl>
+        <dt>Nacht · Auslöser</dt><dd>Es ist Nacht, sobald einer der gewählten Bausteine an ist. Ohne Auslöser entscheidet der Sonnenuntergang (Zeiten vom Miniserver, sonst vom Wetterdienst). Auch ein <a href="#betriebsmodus">Loxone-Betriebsmodus</a> geht, wenn er in Loxone Config auf einen Status-Baustein mit Raum und Kategorie gelegt ist.</dd>
+        <dt>Haus aus und Raum verlassen</dt><dd>Für „Raum verlassen“ (Doppeltipp) je Raum und für „Haus aus“ (Dreifachtipp) einen Taster aus Loxone Config wählen, dann regelt die Loxone-Logik alles. Ohne Taster schaltet LoxPanel aus, was im Raum an ist; das Raumklima bleibt dann unberührt. Bausteine mit Visu-Passwort fehlen in der Auswahl, weil eine Geste keine <a href="#visu-pin">PIN</a> abfragen kann.</dd>
+        <dt id="gesten-probe">Gesten ausprobieren</dt><dd>Die echte Visu in der Größe eines Geräts, auf der Seite eines Raums; Gerät, Ansicht und Raum sind wählbar. Es gelten die Einstellungen, wie sie gerade im Konfigurator stehen, auch ungespeichert. Die Maus spielt zwei Finger: Ziehen wischt hoch/runter oder quer, ein Klick tippt, zwei und drei schnelle Klicks sind Doppel- und Dreifachtipp. Im <b>Probelauf</b> stehen die Befehle jeder Geste unter dem Bild, an den Miniserver geht keiner. Mit „Wirklich schalten“ reagieren Licht, Beschattung und Musik wie am Gerät.</dd>
       </dl>
 
       <h3 id="einstellungen-grafana">Grafana</h3>
@@ -763,7 +769,7 @@ volumes:
       </ul>
 
       <h3 id="fehler-ton">Kein Klingelton im Browser</h3>
-      <p>Browser spielen Ton meist erst nach einem Antippen. Die <a href="#install-android">LoxPanel-App</a> und <a href="#display-steuerung">Fully Kiosk</a> erlauben ihn ohne. Testen unter <a href="#vorgaben-verhalten">Vorgaben → Verhalten</a> oder mit dem <a href="#einstellungen-audio">Test-Ton</a>.</p>
+      <p>Browser spielen Ton meist erst nach einem Antippen. Die <a href="#install-android">LoxPanel-App</a> und <a href="#display-steuerung">Fully Kiosk</a> erlauben ihn ohne. Testen unter <a href="#klingelton">Einstellungen → Kameras / Türstation → Klingelton</a> oder mit dem <a href="#einstellungen-audio">Test-Ton</a>.</p>
 
       <h3 id="fehler-wecker">Display piept beim Wecker mit</h3>
       <p>Ein Display piept beim Loxone-Wecker, wenn seine Ansicht den Wecker zeigt, auch wenn er auf keiner Seite liegt: Es reicht, dass Raum und Kategorie des Weckers in der Ansicht enthalten sind. Soll ein Display still bleiben (etwa im Esszimmer, wenn der Wecker im Schlafzimmer klingelt), in seiner Ansicht unter <a href="#ansicht-aussehen">Aussehen</a> die Kachel des Weckers ausblenden oder den Raum des Weckers aus der Ansicht nehmen (<a href="#ansicht-inhalt">Inhalt</a>). Besteht die Ansicht aus freien Seiten, zeigt Aussehen nur die dort eingefügten Bausteine: Dann den Wecker zuerst auf einer Seite einfügen und anschließend ausblenden. Auf dem Display ist er danach nicht zu sehen. Dann piept es nicht und schaltet beim Wecker auch nicht ein. Die anderen Displays und der Wecker selbst bleiben unberührt.</p>

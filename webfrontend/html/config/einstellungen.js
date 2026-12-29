@@ -49,7 +49,7 @@ async function loadSettings(){
     srv.innerHTML = list.length
       ? T('Erkannte Audioserver:')+' '+list.map(esc).join(', ')
       : T('Kein Audioserver in der Loxone-Struktur gefunden.'); }
-  // Nacht-Ausloeser (Vorgaben -> Nacht)
+  // Nacht-Ausloeser (Einstellungen -> Nacht & Gesten)
   { const nt=SET.night||{};
     NACHT.options=nt.options||[];
     if(!OFFEN.has('nacht')) NACHT.control=nt.control||'';
@@ -331,9 +331,8 @@ function sipErgebnis(j){
     (d.length?'<div class="sipdet">'+d.join(' · ')+'</div>':'');
 }
 
-// Nacht-Ausloeser: Arbeitskopie wie CALS. Das Feld steht unter Vorgaben -> Nacht und wird
-// mit dem Editor neu gezeichnet; solange 'nacht' offen ist, ueberschreibt loadSettings()
-// die Wahl nicht.
+// Nacht-Ausloeser: Arbeitskopie wie CALS. Das Feld steht unter Einstellungen -> Nacht &
+// Gesten; solange 'nacht' offen ist, ueberschreibt loadSettings() die Wahl nicht.
 let NACHT={control:'', options:[]};
 // Mehrere Ausloeser: NACHT.control ist eine Komma-Liste, Nacht ist, sobald einer an ist.
 function nachtListe(){ return String(NACHT.control||'').split(',').map(s=>s.trim()).filter(Boolean); }
@@ -353,6 +352,8 @@ function nachtZeichnen(){
   chips.querySelectorAll('[data-nt]').forEach(c=>c.onclick=()=>{
     NACHT.control=nachtListe().filter(u=>u!==c.dataset.nt).join(','); bereichOffen('nacht'); nachtZeichnen(); });
 }
+{ const s=$('#nt_control'); if(s) s.onchange=()=>{ const u=s.value; s.value='';
+    if(u && nachtListe().indexOf(u)<0){ NACHT.control=nachtListe().concat([u]).join(','); bereichOffen('nacht'); nachtZeichnen(); } }; }
 function nachtSpeichern(){ return postJson('/api/settings/night', {control:NACHT.control||''}); }
 function audioSpeichern(){ return postJson('/api/settings/audiometa', {enabled:$('#am_enabled').checked}); }
 

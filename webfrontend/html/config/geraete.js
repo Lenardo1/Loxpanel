@@ -102,7 +102,7 @@ function zeigtHtml(name, d, sel){
   const id=geraetAnsicht(name), p=PANELS[id]||null, teile=[];
   if(p){ teile.push(T('Ansicht')+' „'+id+'“');
     const ui=p.ui||{}; teile.push(T('Raster')+' '+(layoutWert(ui)==='auto'?T('automatisch'):layoutWert(ui).replace('x',' × ')));
-    const ks=kachelSetMeta(ui.tileSet||vorgabeWert('tileSet')); teile.push(T('Set')+' '+(ks?T(ks.label):T('Standard'))+(ui.tileSet?'':' · '+T('aus den Vorgaben'))); }
+    const ks=kachelSetMeta(uiMitStandard(ui).tileSet); teile.push(T('Set')+' '+(ks?T(ks.label):T('ohne'))+(kachelnEigen(ui)?'':' · '+T('aus dem Standard'))); }
   else teile.push(d.online ? T('zeigt die Standardansicht, noch keine zugeordnet') : T('noch nicht gemeldet'));
   if(d.profile && d.zugeordnet && d.profile!==d.zugeordnet) teile.push(T('gerade durch einen Betriebsmodus: {a}').replace('{a}', ansichtName(d.profile)));
   return gzZeile('zeigt', T('Zeigt'), profSelect('agsel', cur)+'<button class="btn sm" data-act="switch">'+T('Ansicht wechseln')+'</button>',
@@ -452,7 +452,7 @@ function devRow(name){
         '<input type="number" class="dd_wake" min="0" max="300" step="5" placeholder="'+esc(nachtPlatzhalter('nightWake', nw.v))+'" value="'+esc(gesetzt(d.nightWake)?d.nightWake:'')+'" style="width:80px">'+
       '</div>'+
       '<div class="note">'+esc(T('Leer gilt:')+' '+giltText('nightDim', nd)+', '+giltText('nightWake', nw)+'. ')+
-        T('Wann es Nacht ist und ob die Nacht-Uhr läuft, steht in den Vorgaben. In der LoxPanel-App senkt „Nachts abdunkeln“ die echte Display-Helligkeit, statt das Bild abzudunkeln.')+'</div>'+
+        T('Wann es Nacht ist, steht unter Einstellungen → Nacht & Gesten, ob die Nacht-Uhr läuft im Standard für alle Ansichten. In der LoxPanel-App senkt „Nachts abdunkeln“ die echte Display-Helligkeit, statt das Bild abzudunkeln.')+'</div>'+
       '<div class="gk-teil">'+T('Präsenzmelder')+'</div>'+
       '<div class="dprow" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:8px 0 2px">'+
         '<select class="dp_presence" style="max-width:100%">'+presenceOptions(d.presence, name)+'</select>'+

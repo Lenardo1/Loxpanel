@@ -71,7 +71,7 @@ def test_kaesten_fuehren_zu_abschnitten():
     fehlt = []
     for g in set(re.findall(r'data-goto="([^"]+)"', HILFE)):
         r, _, sub = g.partition(":")
-        vorsilbe = {"pconf": "ansicht-", "vorgaben": "vorgaben-", "settings": "einstellungen-"}.get(r)
+        vorsilbe = {"pconf": "ansicht-", "vorgaben": "standard-", "settings": "einstellungen-"}.get(r)
         ziel = vorsilbe + sub if vorsilbe and sub else {"displays": "geraete", "wizard": "geraet-einrichten",
                                                        "verbinden": "geraet-verbinden"}.get(r)
         if ziel not in IDS:
@@ -86,7 +86,7 @@ def test_verweise_im_konfigurator():
 
 def test_jeder_reiter_hat_einen_abschnitt():
     fehlt = []
-    for liste, vorsilbe in (("PCONF_TABS", "ansicht-"), ("VG_TABS", "vorgaben-"), ("SET_TABS", "einstellungen-")):
+    for liste, vorsilbe in (("PCONF_TABS", "ansicht-"), ("VG_TABS", "standard-"), ("SET_TABS", "einstellungen-")):
         for k in _reiter(liste):
             if vorsilbe + k not in IDS:
                 fehlt.append(vorsilbe + k)

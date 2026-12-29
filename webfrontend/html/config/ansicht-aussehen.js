@@ -427,40 +427,43 @@ function schriftFelder(ui){
   '</div>';
 }
 // Groessen der Kachel-Beschriftung; leer erklaert, was ein leeres Feld nimmt
+function groessenFelder(ui,std){
+  return '<div class="sizes">'+sizeField('Icon-Größe','iconSize',ui,std)+sizeField(T('Haupttext-Größe'),'nameSize',ui,std)+
+    sizeField(T('Zweittext-Größe'),'subSize',ui,std)+sizeField(T('Raum-Größe'),'roomSize',ui,std)+sizeField(T('Messwert-Größe'),'bigSize',ui,std)+'</div>';
+}
+function GROESSEN_ERKLAERUNG(){ return T('Haupttext ist die große Zeile der Kachel, Zweittext die kleine darunter. Im klassischen Aufbau ist das der Name und darunter der Zustand, im neuen steht meist der Zustand groß und der Name klein. Raum ist die Raumangabe, Messwert die große Temperatur an Stelle des Symbols.'); }
 function groessenGruppe(ui,std,leer){
-  return aussehenGruppe(T('Größen'), '<div class="sizes">'+sizeField('Icon-Größe','iconSize',ui,std)+sizeField(T('Haupttext-Größe'),'nameSize',ui,std)+
-    sizeField(T('Zweittext-Größe'),'subSize',ui,std)+sizeField(T('Raum-Größe'),'roomSize',ui,std)+sizeField(T('Messwert-Größe'),'bigSize',ui,std)+'</div>',
-    leer, [T('Was bedeuten die Größen?'), T('Haupttext ist die große Zeile der Kachel, Zweittext die kleine darunter. Im klassischen Aufbau ist das der Name und darunter der Zustand, im neuen steht meist der Zustand groß und der Name klein. Raum ist die Raumangabe, Messwert die große Temperatur an Stelle des Symbols.')]);
+  return aussehenGruppe(T('Größen'), groessenFelder(ui,std), leer, [T('Was bedeuten die Größen?'), GROESSEN_ERKLAERUNG()]);
 }
-// Vorgaben: Grundfarbe, Sprache, Schrift, Groessen
-function appearanceFields(ui,std,leer){
-  ui=ui||{};
-  return aussehenGruppe(T('Grundfarbe'), baseField(ui))+
-    aussehenGruppe(T('Sprache'), '<div class="sizes">'+langField(ui)+'</div>')+
-    aussehenGruppe(T('Schrift'), schriftFelder(ui))+
-    groessenGruppe(ui,std,leer);
-}
-
+// Standard fuer alle Ansichten (frueher Rubrik Vorgaben): derselbe Editor wie eine
+// Ansicht (cur='__global__'), zwei Reiter. Aussehen: Kacheln (Set, Aufbau, Leiste,
+// Ecken, Rahmen), Grundfarbe, Sprache, Schrift, Groessen, Kategorie-Farben. Verhalten:
+// Nacht (Abdunkeln, Aufhellen, Nacht-Uhr), Display & Neustart, Gesten an/aus. Was
+// fuer das ganze Haus gilt und keine Ansicht ueberschreibt (Nacht-Ausloeser, Taster
+// fuer Haus aus / Raum verlassen, Klingelton), steht unter Einstellungen.
 function renderGlobalEditor(p){
-  if(!VG_TABS.some(t=>t.k===subVg)) subVg='appearance';
-  const ui=p.ui||{}, nstd=META.nightDefaults||{};
-  $('#phead').innerHTML='<h2>🌐 Vorgaben</h2><span class="badge">für alle Ansichten</span>'+
-    '<span class="kurl">'+T('Werte für alle Ansichten, die sie nicht selbst setzen. Eine Ansicht überschreibt sie unter Raster, Aussehen und Verhalten.')+'</span>';
+  if(!VG_TABS.some(t=>t.k===subVg)) subVg='aussehen';
+  p.ui=p.ui||{};
+  const ui=p.ui, nstd=META.nightDefaults||{};
+  $('#phead').innerHTML='<h2>🌐 '+T('Standard für alle Ansichten')+'</h2>'+
+    '<span class="kurl">'+T('Jede Ansicht übernimmt das, solange sie dort „Wie Standard“ zeigt. Unter Aussehen und Verhalten einer Ansicht stellt „Eigene“ etwas nur für sie ein.')+'</span>';
   $('#pconfHost').innerHTML =
-    '<section class="spane" data-sub="appearance"><div class="card"><h3>Darstellung</h3>'+
-      '<p class="note">Schrift, Größe, Farbe und Stärke der Kachel-Beschriftung — gilt für alle Ansichten.</p>'+
-      appearanceFields(p.ui,sizeStd('',false),
-        T('Ein leeres Feld nimmt den Standard des Kachel-Aufbaus; grau steht der des neuen Aufbaus.'))+
+    '<section class="spane" data-sub="aussehen"><div class="card"><h3>'+T('Aussehen')+'</h3>'+
+      aussehenGruppe(T('Kachel-Set'), kachelSetKarten(ui)+'<div id="fKsExtra">'+kachelSetExtraHtml(ui)+'</div>')+
+      aussehenGruppe(T('Kachelgestaltung'), kachelGestaltungFelder(ui),
+        T('Aufbau, Tab-Leiste, Ecken und Rahmen gehen mit jedem Farbschema. „Wie Farbschema“ nimmt, was das gewählte Set mitbringt.'))+
+      aussehenGruppe(T('Grundfarbe'), baseField(ui), '', null, ' id="fAgFarbe"'+(ui.tileSet?' hidden':''))+
+      aussehenGruppe(T('Grundfarbe'), '', T('Die Farben kommen aus dem gewählten Set.'), null, ' id="fAgAusSet"'+(ui.tileSet?'':' hidden'))+
+      aussehenGruppe(T('Sprache'), '<div class="sizes">'+langField(ui)+'</div>')+
+      aussehenGruppe(T('Schrift'), schriftFelder(ui))+
+      groessenGruppe(ui, sizeStd(ui.tileLayout,false,ui.tileSet,ui.tileAufbau),
+        T('Ein leeres Feld nimmt den Standard des Kachel-Aufbaus; grau steht, was dann gilt.'))+
       altEintragHtml(p, ['scale'], 'gAlt')+
-      '</div></section>'+
-    '<section class="spane" data-sub="catcolors"><div class="card"><h3>Kategorie-Farben (Ampel)</h3>'+
+    '</div><div class="card"><h3>'+T('Kategorie-Farben (Ampel)')+'</h3>'+
       '<p class="note">'+T('Pro Kategorie eine <b>Aktiv-</b> und <b>OK-Farbe</b> für Kachel-Hintergrund und Rahmen — gilt auf allen Geräten (Wiedererkennung). ◐ einschalten = Zustands-Ampel (z. B. Alarm rot/grün, Tor gelb/grün). Aus = neutral. Analoge Messwerte bleiben immer neutral.')+'</p>'+
       '<div class="cclist" id="catcolors"></div></div></section>'+
     '<section class="spane" data-sub="verhalten"><div class="card"><h3>'+T('Nacht')+'</h3>'+
-      '<p class="note">'+T('Wann die Geräte abdunkeln. Ohne Auslöser entscheidet der Sonnenuntergang — die Zeiten kommen vom Miniserver, ersatzweise vom Wetterdienst. Als Auslöser lässt sich jeder Baustein mit Ein/Aus-Zustand wählen; sein Ein-Zustand bedeutet Nacht. Damit auch ein Loxone-Betriebsmodus, sobald er in Loxone Config auf einen Status-Baustein mit Raum und Kategorie gelegt ist — der Modus selbst steht nicht in der Visu.')+'</p>'+
-      '<div class="row2"><div class="field" style="max-width:460px"><label class="lbl">'+T('Auslöser (optional)')+'</label><select id="nt_control"></select></div></div>'+
-      '<div class="picked" id="nt_chips" style="margin:6px 0 2px"></div>'+
-      '<div class="grph">'+T('Abdunkelung')+'</div>'+
+      '<p class="note">'+T('Wie stark die Geräte nachts abdunkeln. Wann es Nacht ist (Sonnenuntergang oder ein Auslöser), steht unter Einstellungen → Nacht &amp; Gesten.')+'</p>'+
       '<div class="sizes">'+nachtFelder(ui, nstd.nightDim, nstd.nightWake)+'</div>'+
       '<p class="note">'+T('Nacht-Uhr: Nachts zeigt die Uhr-Seite nur die Uhrzeit, gedimmt auf Schwarz, wie die Nachtanzeige der Loxone-Taster. Sind Gesten an, stehen oben die Symbole ihrer Spalten. „Nachts abdunkeln“ wirkt zusätzlich.')+'</p>'+
       '<p class="note">'+T('Abdunkeln und Aufhellen gelten für jedes Gerät ohne eigenen Wert (Karte des Geräts, Zeile Display), die Nacht-Uhr für alle Geräte.')+'</p>'+
@@ -468,24 +471,31 @@ function renderGlobalEditor(p){
       '<div class="sizes">'+displayFelder(ui, null, null)+'</div>'+
       '<div class="hint" style="padding-top:4px">'+esc(autoNeustartHinweis())+'</div>'+
       '<p class="note">'+T('„Display aus nach“ gilt für jedes Gerät ohne eigenen Wert (Zeile Display), der Auto-Neustart für alle Ansichten, die unter Verhalten nichts eintragen.')+'</p>'+
-    '</div>'+klingelVorgabenKarte(ui)+'<div class="gp-reihe">'+gestenVorgabenKarte(ui)+gestenProbeKarte()+'</div></section>';
+    '</div>'+gestenStandardKarte(ui)+'</section>';
   bindAppearance(p);
-  nachtZeichnen();
-  { const s=$('#nt_control'); if(s) s.onchange=()=>{ const u=s.value; s.value='';
-      if(u && nachtListe().indexOf(u)<0){ NACHT.control=nachtListe().concat([u]).join(','); bereichOffen('nacht'); nachtZeichnen(); } }; }
   aufhellenZeigen(nstd.nightDim);
   altEintragBinden(p);
   renderCatColors(p);
-  gestenVorgabenBinden(p);
-  klingelVorgabenBinden(p);
-  gestenProbeBinden();
+  gestenStandardBinden(p);
+  // Kachel-Set und Kachelgestaltung: leer = ohne Set bzw. vom Set, wird nicht gespeichert
+  kachelGestaltungBinden(()=>p.ui, ()=>{ sizePlatzhalter(sizeStd(p.ui.tileLayout,false,p.ui.tileSet,p.ui.tileAufbau)); markDirty(); });
+  { const host=$('#pconfHost'), ex=$('#fKsExtra');
+    const extra=()=>{ if(!ex) return; ex.innerHTML=kachelSetExtraHtml(p.ui); kachelSetExtraBinden(ex, ()=>p.ui, markDirty); };
+    host.querySelectorAll('[data-ks-set]').forEach(b=>{ b.onclick=()=>{
+      if(b.dataset.ksSet) p.ui.tileSet=b.dataset.ksSet; else delete p.ui.tileSet;
+      kachelSetKartenWahl(host, p.ui.tileSet);
+      kachelGestaltungStd(p.ui);
+      const fa=$('#fAgFarbe'), fs=$('#fAgAusSet'); if(fa) fa.hidden=!!p.ui.tileSet; if(fs) fs.hidden=!p.ui.tileSet;
+      sizePlatzhalter(sizeStd(p.ui.tileLayout,false,p.ui.tileSet,p.ui.tileAufbau));
+      extra(); markDirty(); }; });
+    extra(); }
   $('#delSlot').innerHTML='';
   erbtZeichnen();
   renderSubtabs(); showSub(subVg);
 }
 // ---- Gesten (Loxone-Standard wie auf den Tastern) ----
-// Vorgaben -> Verhalten: an/aus fuer alle Ansichten, Taster fuer "Haus aus"
-// (Dreifachtipp) und je Raum fuer "Raum verlassen" (Doppeltipp). Die Taster
+// Standard -> Verhalten: an/aus fuer alle Ansichten. Einstellungen -> Nacht & Gesten:
+// Taster fuer "Haus aus" (Dreifachtipp) und je Raum fuer "Raum verlassen" (Doppeltipp). Die Taster
 // listet der Server (/api/meta gestenTaster: nur Pushbutton, nur er nimmt einen
 // Impuls). Ansicht -> Verhalten: an/aus und der Raum ausserhalb von Raumseiten.
 function gestenWahl(id, wert, leer){
@@ -506,35 +516,60 @@ function gestenRaumOptionen(sel){
   return '<option value="">'+T('— keiner (nur auf Raumseiten) —')+'</option>'+
     raeume.map(r=>'<option value="'+esc(r.uuid)+'"'+(r.uuid===sel?' selected':'')+'>'+esc(r.name)+'</option>').join('');
 }
-// Klingelton, wenn es an einer Intercom klingelt (ui.klingelTon: "" | "app" | "alle")
-function klingelVorgabenKarte(ui){
+// Arbeitskopie des Standards fuer die Einstellungen (Klingelton, Taster): dieselbe wie
+// unter Ansichten, gespeichert mit ihr (/api/theme). Offen als eigene Bereiche
+// 'klingel' und 'gesten' (speichern.js), damit die Leiste sie beim Namen nennt.
+function standardUi(){ const g=PANELS.__global__; if(!g) return null; g.ui=g.ui||{}; return g.ui; }
+// Klingelton, wenn es an einer Intercom klingelt (ui.klingelTon: "" | "app" | "alle");
+// Einstellungen -> Kameras / Tuerstation
+function klingelEinstellungZeichnen(){
+  const host=$('#klingelHost'), ui=standardUi(); if(!host || !ui) return;
   const w=ui.klingelTon||'';
   const opt=(v,txt)=>'<option value="'+v+'"'+(w===v?' selected':'')+'>'+T(txt)+'</option>';
-  return '<div class="card"><h3>'+T('Klingelton')+'</h3>'+
+  host.innerHTML='<div class="card"><h3>'+T('Klingelton')+'</h3>'+
     '<p class="note">'+T('Wenn es an einer Intercom klingelt, schaltet das Display ein und zeigt die Türstation. Dazu kann es zweimal Ding-Dong spielen. Im Browser spielt der Ton nur, wenn der Browser Audio ohne Antippen erlaubt; die LoxPanel-App und Fully Kiosk tun das.')+'</p>'+
     '<div class="row2"><div class="field" style="max-width:320px"><label class="lbl">'+T('Klingelton')+'</label>'+
       '<select id="gKlingel">'+opt('','Aus')+opt('app','Nur in der LoxPanel-App')+opt('alle','Auf allen Displays')+'</select></div></div>'+
     '<div class="actions"><button class="btn ghost" id="gKlingelTest">'+T('Klingelton auf allen offenen Displays testen')+'</button></div>'+
   '</div>';
-}
-function klingelVorgabenBinden(p){
   const s=$('#gKlingel');
-  if(s) s.onchange=()=>{ p.ui=p.ui||{}; if(s.value) p.ui.klingelTon=s.value; else delete p.ui.klingelTon; markDirty(); };
+  if(s) s.onchange=()=>{ const u=standardUi(); if(s.value) u.klingelTon=s.value; else delete u.klingelTon; bereichOffen('klingel'); };
   const b=$('#gKlingelTest');
   if(b) b.onclick=()=>{ fetch('/api/testtone',{method:'POST',headers:{'Content-Type':'application/json'},
     body:JSON.stringify({art:'klingel'})}).catch(()=>{}); };
 }
-function gestenVorgabenKarte(ui){
-  const rv=ui.raumVerlassen||{};
+// Gesten an/aus und Hinweis-Symbol fuer alle Ansichten (Standard -> Verhalten);
+// eine Ansicht stellt beides unter Verhalten selbst ein
+function gestenStandardKarte(ui){
   return '<div class="card"><h3>'+T('Gesten')+'</h3>'+
     '<p class="note">'+T('Zwei Finger bedienen den Raum der Seite wie ein Loxone-Taster: Mitte Licht (hoch/runter dimmt, ein Tipp schaltet ein bzw. zur nächsten Stimmung), links Beschattung, rechts Musik, Doppeltipp Raum verlassen, Dreifachtipp Haus aus. Ein Finger bedient die Visu wie bisher.')+'</p>'+
     '<div class="row2"><div class="field" style="max-width:320px"><label class="lbl">'+T('Gesten für alle Ansichten')+'</label>'+
-      gestenWahl('gGesten', ui.gesten, T('Standard ({w})').replace('{w}', wertText('gesten', standardWert('gesten'))))+
+      gestenWahl('gGesten', ui.gesten, T('Ab Werk ({w})').replace('{w}', wertText('gesten', standardWert('gesten'))))+
       erbtFeld('gesten')+'</div>'+
       '<div class="field" style="max-width:320px"><label class="lbl">'+T('Hinweis-Symbol')+'</label>'+
-      gestenWahl('gHinweis', ui.gestenHinweis, T('Standard ({w})').replace('{w}', wertText('gestenHinweis', standardWert('gestenHinweis'))))+
+      gestenWahl('gHinweis', ui.gestenHinweis, T('Ab Werk ({w})').replace('{w}', wertText('gestenHinweis', standardWert('gestenHinweis'))))+
       erbtFeld('gestenHinweis')+'</div></div>'+
     '<p class="note">'+T('Hinweis-Symbol: rechts unter dem Kachelfeld, auf Seiten, auf denen Gesten wirken. Ein Tipp darauf zeigt, was zwei Finger dort tun. Es braucht eine Zeile unter den Kacheln, auf jeder Seite der Ansicht, damit die Kacheln gleich groß bleiben. Nicht auf kleinen Schirmen (4″-Panel).')+'</p>'+
+    '<p class="note">'+T('Was Doppel- und Dreifachtipp auslösen und „Gesten ausprobieren“ stehen unter Einstellungen → Nacht &amp; Gesten.')+'</p>'+
+  '</div>';
+}
+function gestenStandardBinden(p){
+  const ui=()=>{ p.ui=p.ui||{}; return p.ui; };
+  const gg=$('#gGesten');
+  if(gg) gg.onchange=()=>{ const u=ui();
+    if(gg.value==='an') u.gesten=true; else if(gg.value==='aus') u.gesten=false; else delete u.gesten;
+    markDirty(); erbtZeichnen(); gestenProbeSenden(); };
+  const gh=$('#gHinweis');
+  if(gh) gh.onchange=()=>{ const u=ui();
+    if(gh.value==='an') u.gestenHinweis=true; else if(gh.value==='aus') u.gestenHinweis=false; else delete u.gestenHinweis;
+    markDirty(); erbtZeichnen(); gestenProbeSenden(); };
+}
+// Taster fuer "Haus aus" (Dreifachtipp) und je Raum fuer "Raum verlassen" (Doppeltipp),
+// daneben die Probe: Einstellungen -> Nacht & Gesten. Gilt fuer das ganze Haus.
+function gestenTasterKarte(ui){
+  const rv=ui.raumVerlassen||{};
+  return '<div class="card"><h3>'+T('Haus aus und Raum verlassen')+'</h3>'+
+    '<p class="note">'+T('Was Doppel- und Dreifachtipp mit zwei Fingern auslösen, in jeder Ansicht. Ob Gesten an sind, steht unter Ansichten → Standard für alle Ansichten → Verhalten und je Ansicht unter Verhalten.')+'</p>'+
     '<div class="grph">'+T('Haus aus (Dreifachtipp)')+'</div>'+
     '<div class="row2"><div class="field" style="max-width:460px"><label class="lbl">'+T('Taster aus Loxone Config')+'</label>'+
       '<select id="gHausAus">'+tasterOptionen(ui.hausAus, T('— keiner (Dreifachtipp wirkt nicht) —'))+'</select></div></div>'+
@@ -546,25 +581,19 @@ function gestenVorgabenKarte(ui){
     '<p class="note">'+T('Zur Auswahl stehen Taster (virtueller Eingang): nur sie nehmen laut Loxone einen Impuls an. Bausteine mit Visu-Passwort fehlen, denn eine Geste kann keine PIN abfragen.')+'</p>'+
   '</div>';
 }
-function gestenVorgabenBinden(p){
-  const ui=()=>{ p.ui=p.ui||{}; return p.ui; };
-  const gg=$('#gGesten');
-  if(gg) gg.onchange=()=>{ const u=ui();
-    if(gg.value==='an') u.gesten=true; else if(gg.value==='aus') u.gesten=false; else delete u.gesten;
-    markDirty(); erbtZeichnen(); gestenProbeSenden(); };
-  const gh=$('#gHinweis');
-  if(gh) gh.onchange=()=>{ const u=ui();
-    if(gh.value==='an') u.gestenHinweis=true; else if(gh.value==='aus') u.gestenHinweis=false; else delete u.gestenHinweis;
-    markDirty(); erbtZeichnen(); gestenProbeSenden(); };
+function hausEinstellungenZeichnen(){
+  const host=$('#gestenHost'), ui=standardUi(); if(!host || !ui) return;
+  host.innerHTML='<div class="gp-reihe">'+gestenTasterKarte(ui)+gestenProbeKarte()+'</div>';
   const ha=$('#gHausAus');
-  if(ha) ha.onchange=()=>{ const u=ui(); if(ha.value) u.hausAus=ha.value; else delete u.hausAus; markDirty(); gestenProbeSenden(); };
-  document.querySelectorAll('#pconfHost [data-gv-raum]').forEach(sel=>sel.onchange=()=>{
-    const u=ui(), rv=Object.assign({}, u.raumVerlassen||{});
+  if(ha) ha.onchange=()=>{ const u=standardUi(); if(ha.value) u.hausAus=ha.value; else delete u.hausAus; bereichOffen('gesten'); gestenProbeSenden(); };
+  host.querySelectorAll('[data-gv-raum]').forEach(sel=>sel.onchange=()=>{
+    const u=standardUi(), rv=Object.assign({}, u.raumVerlassen||{});
     if(sel.value) rv[sel.dataset.gvRaum]=sel.value; else delete rv[sel.dataset.gvRaum];
     if(Object.keys(rv).length) u.raumVerlassen=rv; else delete u.raumVerlassen;
-    markDirty(); gestenProbeSenden(); });
+    bereichOffen('gesten'); gestenProbeSenden(); });
+  gestenProbeBinden();
 }
-// ---- Gesten ausprobieren (Vorgaben -> Verhalten, neben der Karte Gesten) ----
+// ---- Gesten ausprobieren (Einstellungen -> Nacht & Gesten, neben den Tastern) ----
 // Die echte Visu in der Groesse eines Geraets, auf der Seite eines Raums: ein
 // Entwurf der Ansicht mit dem Raum als erstem Tab und gestenProbe
 // (/api/entwurf). Die Maus spielt dort zwei Finger (panel/gesten.js). Es
@@ -759,7 +788,7 @@ function gestenProbeBinden(){
   $('#gpSchalten').onchange=e=>{ GP.schalten=e.target.checked; gpWahlZeichnen(); gpListe(); gestenProbeSenden(); };
   gpWahlZeichnen(); gpListe();
 }
-// Reiter Verhalten der Vorgaben sichtbar (showSub): erst dann laedt die Visu
+// Reiter Nacht & Gesten sichtbar (showSub): erst dann laedt die Visu
 function gestenProbeZeigen(){ if($('#gpKarte')){ gpWahlZeichnen(); gestenProbeSenden(); } }
 // Felder "Nachts abdunkeln" und "Aufhellen bei Beruehrung" (Vorgaben -> Nacht und
 // Ansicht -> Verhalten). Ein leeres Feld zeigt grau, was ohne Eintrag gilt.
@@ -780,8 +809,8 @@ function nachtFelder(ui, dimLeer, wakeLeer){
 // = Vorgabe bzw. Standard (/api/meta nightDefaults = NACHT_STANDARD).
 function nachtUhrFelder(ui){
   const vg=((PANELS[cur]||{}).__global), std=(META.nightDefaults||{});
-  const leer=vg ? T('Standard ({w})').replace('{w}', wertText('nightClock', std.nightClock))
-                : T('Wie Vorgabe');
+  const leer=vg ? T('Ab Werk ({w})').replace('{w}', wertText('nightClock', std.nightClock))
+                : T('Wie Standard');
   const hellLeer=vg ? std.nightClockBright : nachtVorgabe('nightClockBright');
   return '<div class="field" style="max-width:180px"><label class="lbl">'+T('Nacht-Uhr')+'</label>'+
       '<select data-ui-wahl="nightClock"><option value="">'+esc(leer)+'</option>'+
@@ -809,7 +838,7 @@ function altEintragHtml(p, keys, id){
   const ui=p.ui||{}, da=keys.filter(k=>gesetzt(ui[k])); if(!da.length) return '';
   const w=da.map(k=>T(ALT_NAMEN[k])+' '+wertText(k, ui[k])).join(', ');
   return '<div class="hint" style="padding-top:4px"><span id="'+id+'">'+esc((p.__global
-      ? T('Die Vorgaben tragen noch {w} aus einer älteren Fassung; das gilt für Geräte ohne eigenen Wert.')
+      ? T('Der Standard für alle Ansichten trägt noch {w} aus einer älteren Fassung; das gilt für Geräte ohne eigenen Wert.')
       : T('Diese Ansicht trägt noch {w} aus einer älteren Fassung; das gilt für Geräte ohne eigenen Wert.')).replace('{w}', w))+
     ' <button type="button" class="minibtn" data-alt-weg="'+esc(keys.join(','))+'" data-alt-span="'+id+'">'+T('Eintrag entfernen')+'</button></span></div>';
 }
