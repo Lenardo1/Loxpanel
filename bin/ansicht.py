@@ -446,10 +446,10 @@ class Ansicht:
                        "cols", "rows", "fill", "baseColor",
                        "overlay", "textColor", "bold", "lang", "player", "panes", "split",
                        "svPane", "scale", "catFilter", "tileLayout", "tileSet", "tileHue", "tileActive",
-                       "tileAufbau", "tileLeiste", "tileRadius", "tileBorder",
+                       "tileAufbau", "tileLeiste", "tileRadius", "tileBorder", "kachelTasten",
                        "grid", "tileSize", "pinMerken", "paneGross",
                        "valueBar", "paneCols", "gesten", "gestenRaum", "gestenHinweis",
-                       "nightClock", "nightClockBright", "hausAufbau", "schirm", "kopfFrei", "ohneRaum", "saverAus", "kachelTasten")}
+                       "nightClock", "nightClockBright", "hausAufbau", "schirm", "kopfFrei", "ohneRaum", "saverAus")}
         # Widget je Tab: nur gueltige Tab-Kennung und gueltiger Pane-Wert, und
         # zwar der NORMIERTE ("header:A, B" -> "header:A,B"): Dateien von Hand
         # oder ueber die API koennen Leerzeichen tragen, die das Panel sonst
