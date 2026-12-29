@@ -144,7 +144,8 @@ im Browser – ganz ohne Programmierung und ohne die Loxone-App.
   WallPanel) hält ein Loxone-Präsenzmelder das Display hell, solange jemand im
   Raum ist, und schaltet es aus, wenn der Raum leer wird – je Gerät einstellbar
   unter *Geräte → Display*. Die Auswahl zeigt zuerst nur die Präsenzmelder,
-  andere Ein/Aus-Bausteine gibt es über „Andere Bausteine anzeigen …“.
+  andere Ein/Aus-Bausteine gibt es über „Andere Bausteine anzeigen …“, zurück
+  über „Nur Präsenzmelder anzeigen …“.
 - **Betriebsmodi aus Loxone:** Der Betriebsmodus-Assistent und der Editor
   *Betriebsmodi* auf der Gerätekarte bieten die in Loxone Config angelegten
   Betriebsmodi zur Auswahl an, ein eigener Name geht weiterhin.
