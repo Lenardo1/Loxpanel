@@ -206,6 +206,20 @@ HAUS_AUFBAUTEN = {"status": "Status zuerst", "raeume": "Räume direkt", "spalte"
 
 HAUS_AUFBAU_STANDARD = "status"
 
+# "Gerade aktiv" der Hausseite je Ansicht: welche Arten dort (und in "n an" der
+# Raumkarten) zaehlen, Art -> (Beschriftung im Konfigurator, was die Zeile
+# sagt, wenn nichts davon an ist). Die Bausteintypen je Art stehen in
+# haus.HAUS_AUS. Gespeichert wird, was NICHT zaehlt (ui.hausAktivOhne, in
+# dieser Folge): fehlt = alle; zaehlt keine, hat die Seite keine Zeile.
+HAUS_AKTIV_ARTEN = {"licht": ("Licht", "kein Licht an"), "audio": ("Musik", "keine Musik"),
+                    "schalter": ("Schalter", "kein Schalter an"), "sauna": ("Sauna", "Sauna aus")}
+
+# Energie im Kopf der Hausseite je Ansicht (ui.hausEnergie): fehlt =
+# automatisch (der erste Energie-Baustein der Seite, sonst der Anlage),
+# HAUS_ENERGIE_AUS = keine, sonst die UUID eines Bausteins aus
+# haus.HAUS_ENERGIE_TYPEN.
+HAUS_ENERGIE_AUS = "aus"
+
 # Gesten (Loxone-Standard wie auf den Tastern, docs/TODO.md §9): zwei Finger
 # bedienen den Raum der Seite - Mitte Licht, links Beschattung, rechts Musik,
 # Doppeltipp Raum verlassen, Dreifachtipp Haus aus. Die Visu erkennt die
@@ -714,6 +728,13 @@ def _clean_werteleiste(v) -> list:
     return out
 
 
+def _clean_haus_aktiv_ohne(v) -> list:
+    """Arten, die unter "Gerade aktiv" der Hausseite nicht zaehlen
+    (ui.hausAktivOhne): nur bekannte (HAUS_AKTIV_ARTEN), jede einmal, in
+    deren Folge."""
+    return [a for a in HAUS_AKTIV_ARTEN if a in v] if isinstance(v, list) else []
+
+
 def _clean_kennung(v) -> str:
     """UUID eines Bausteins oder Raums aus einer Einstellung: getrimmt, hoechstens
     60 Zeichen, sonst "". Ob es ihn gibt, entscheidet erst die Struktur - wie bei
@@ -1211,6 +1232,12 @@ def _sanitize_panels(panels: dict) -> dict:
             cui["tileLayout"] = "classic"   # bisheriger Kachel-Aufbau; fehlt = neuer
         if ui.get("hausAufbau") in HAUS_AUFBAUTEN and ui["hausAufbau"] != HAUS_AUFBAU_STANDARD:
             cui["hausAufbau"] = ui["hausAufbau"]   # Aufbau der Hausseite; fehlt = HAUS_AUFBAU_STANDARD
+        _hao = _clean_haus_aktiv_ohne(ui.get("hausAktivOhne"))
+        if _hao:
+            cui["hausAktivOhne"] = _hao     # Arten ohne "Gerade aktiv"; fehlt = alle zaehlen
+        _he = _clean_kennung(ui.get("hausEnergie"))
+        if _he:
+            cui["hausEnergie"] = _he        # Energie der Hausseite (HAUS_ENERGIE_AUS, UUID); fehlt = automatisch
         _ks = _clean_kachel_set(ui.get("tileSet"))
         if _ks:
             cui["tileSet"] = _ks            # Kachel-Set (fertiger Look); fehlt = Farben aus der Grundfarbe
