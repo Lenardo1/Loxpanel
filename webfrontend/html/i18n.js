@@ -1224,6 +1224,8 @@
       'Raumtausch': 'Room swap',
       '— Ansicht wählen —': '— choose view —',
       'Modus (z.B. gaeste)': 'Mode (e.g. guests)',
+      '— Betriebsmodus wählen —': '— Choose operating mode —',
+      'Eigener Modus …': 'Custom mode …',
       'Automatik aktiv': 'Automation active',
       '+ Modus': '+ Mode',
       'Zeile entfernen': 'Remove row',
