@@ -222,4 +222,5 @@ function showSub(k){
   if(rubric==='settings'&&k==='sip') loadSip();
   if(rubric==='settings'&&(k==='audio'||k==='intercom')) quellenErkennen(k,true);
   if(rubric==='pconf'&&k==='seiten') seReiterZeichnen();   // Auswahl unter Inhalt inzwischen geaendert
+  if(rubric==='vorgaben'&&k==='verhalten') gestenProbeZeigen();   // Gesten-Probe laedt erst, wenn sie zu sehen ist
 }
