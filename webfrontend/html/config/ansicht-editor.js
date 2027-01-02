@@ -182,17 +182,23 @@ function wstGilt(gid){
     return [['iconSize','Icon'],['nameSize','Haupttext'],['subSize','Zweittext'],['roomSize','Raum']].map(([k,n])=>T(n)+' '+std[k]).join(' · ')+' px'; }
   return '';
 }
+// felder(ui) baut die Felder. Bei "Wie Standard" stehen sie trotzdem da, ausgegraut
+// mit den Werten des Standards; ein Tipp darauf schaltet die Gruppe auf "Eigene".
 function wstGruppe(gid, p, titel, felder, hinweis, mehr, attr){
   const eigen=wstEigen(p, gid);
   const kopf='<div class="wst" data-wst="'+gid+'"><div class="segmode" role="group">'+
       '<button type="button" data-wst-wahl="std"'+(eigen?'':' class="on"')+' aria-pressed="'+!eigen+'">'+T('Wie Standard')+'</button>'+
       '<button type="button" data-wst-wahl="eigen"'+(eigen?' class="on"':'')+' aria-pressed="'+eigen+'">'+T('Eigene')+'</button></div>'+
     (eigen ? '' : '<span class="wst-gilt">'+esc(T('gilt: {w}').replace('{w}', wstGilt(gid)))+'</span>')+'</div>';
-  return aussehenGruppe(titel, kopf+(eigen ? felder : ''), eigen?hinweis:'', eigen?mehr:null, attr);
+  const inhalt=eigen ? felder(p.ui||{}) :
+    '<div class="wst-std" data-wst-auf="'+gid+'" role="button" tabindex="0">'+
+      '<div class="wst-std-tipp">'+T('Übernommen von „Standard für alle Ansichten“. Antippen, um es nur für diese Ansicht zu ändern.')+'</div>'+
+      '<fieldset disabled>'+felder(gid==='groessen' ? {} : uiMitStandard({}))+'</fieldset></div>';
+  return aussehenGruppe(titel, kopf+inhalt, eigen?hinweis:'', mehr, attr);
 }
 function wstBinden(p){
-  document.querySelectorAll('#pconfHost [data-wst] [data-wst-wahl]').forEach(b=>b.onclick=()=>{
-    const gid=b.closest('[data-wst]').dataset.wst, eigen=b.dataset.wstWahl==='eigen', key=cur+'/'+gid;
+  const setzen=(gid, eigen)=>{
+    const key=cur+'/'+gid;
     if(eigen===wstEigen(p, gid)) return;
     p.ui=p.ui||{}; const ui=p.ui, keys=WST_GRUPPEN[gid];
     if(!eigen){
@@ -208,6 +214,12 @@ function wstBinden(p){
     }
     const sc=$('#scroll'), y=sc?sc.scrollTop:0;
     markDirty(); renderEditor(); if(sc) sc.scrollTop=y;
+  };
+  document.querySelectorAll('#pconfHost [data-wst] [data-wst-wahl]').forEach(b=>b.onclick=()=>
+    setzen(b.closest('[data-wst]').dataset.wst, b.dataset.wstWahl==='eigen'));
+  document.querySelectorAll('#pconfHost [data-wst-auf]').forEach(el=>{
+    el.onclick=()=>setzen(el.dataset.wstAuf, true);
+    el.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); setzen(el.dataset.wstAuf, true); } };
   });
 }
 
@@ -375,24 +387,24 @@ function renderEditor(){
 
    '<section class="spane" data-sub="aussehen"><div class="card"><h3>'+T('Aussehen')+'</h3>'+
      '<p class="note">'+T('„Wie Standard“ übernimmt, was unter „Standard für alle Ansichten“ steht. „Eigene“ stellt es nur für diese Ansicht ein.')+'</p>'+
-     wstGruppe('kacheln', p, T('Kacheln'),
-       '<div class="grph">'+T('Kachel-Set')+'</div>'+kachelSetKarten(p.ui||{})+'<div id="fKsExtra">'+kachelSetExtraHtml(p.ui||{})+'</div>'+
-       '<div class="grph">'+T('Kachelgestaltung')+'</div>'+kachelGestaltungFelder(p.ui||{}),
+     wstGruppe('kacheln', p, T('Kacheln'), u=>
+       '<div class="grph">'+T('Kachel-Set')+'</div>'+kachelSetKarten(u)+'<div id="fKsExtra">'+kachelSetExtraHtml(u)+'</div>'+
+       '<div class="grph">'+T('Kachelgestaltung')+'</div>'+kachelGestaltungFelder(u),
        T('Aufbau, Tab-Leiste, Ecken und Rahmen gehen mit jedem Farbschema. „Wie Farbschema“ nimmt, was das gewählte Set mitbringt.'),
        [T('Was bedeuten die Aufbauten?'), T('„Status oben“: der Zustand groß, der Name darunter, Raum klein oben rechts, Tasten als Leiste unten. „Status unten“: der Name groß, der Zustand darunter (der bisherige klassische Aufbau). „Status oben, flach“: flache Kacheln mit einfarbigen Symbolen wie in der Loxone-App, „… Symbol im Kreis“ dazu das Symbol in einem Kreis, der sich aktiv füllt. „Status mittig“: Symbol und Text mittig, die aktive Kachel kippt ganz um. „Status seitlich“: breite Zeilen, Symbol links, Zustand und Name daneben, Tasten rechts; das Raster rechnet sich dann selbst. Ecken und Rahmen gehen mit jedem Aufbau, also z. B. „Status oben“ rund oder eckig. Der Rahmen gilt für alle Kacheln und geht vor die Rahmenbreiten im Aktiv-Overlay.')],
        ' id="fAgGestaltung"')+
      aussehenGruppe(T('Akzentfarbe'), akzentField(p))+
-     wstGruppe('farbe', p, T('Grundfarbe'), baseField(p.ui||{}), '', null, ' id="fAgFarbe"'+(uiMitStandard(p.ui).tileSet?' hidden':''))+
+     wstGruppe('farbe', p, T('Grundfarbe'), u=>baseField(u), '', null, ' id="fAgFarbe"'+(uiMitStandard(p.ui).tileSet?' hidden':''))+
      aussehenGruppe(T('Grundfarbe'), '',
        T('Die Farben kommen aus dem gewählten Set.')+' '+T('Eigene Zustandsfarben und Farben aus „Kacheln gestalten“ gelten weiter.'),
        null, ' id="fAgAusSet"'+(uiMitStandard(p.ui).tileSet?'':' hidden'))+
-     wstGruppe('schrift', p, T('Schrift'), schriftFelder(p.ui||{}))+
+     wstGruppe('schrift', p, T('Schrift'), u=>schriftFelder(u))+
      aussehenGruppe(T('Hausübersicht'), hausAufbauFeld(p.ui||{})+hausAktivFeld(p.ui||{})+hausEnergieFeld(p.ui||{}),
        T('Wie die Hausübersicht dieser Ansicht aufgebaut ist. „Status zuerst“: oben, was gerade an ist, mit Aus-Taste. „Räume direkt“: jede Raumkarte schaltet Licht, Musik und Co. mit runden Tasten. „Spalte links“: Uhr, Energie, „Auf einen Blick“ und die Schnellaktionen in einer Spalte links, für breite Schirme; wo sie nicht passt (hochkant, schmal), zeigt das Gerät „Status zuerst“.')+' '+
        T('Was unter „Gerade aktiv“ zählt, zählt auch in „n an“ der Raumkarten; ohne Haken gibt es die Zeile nicht. „Energie im Kopf“: automatisch der erste Energiefluss bzw. Energiemanager der Seite, sonst der Anlage.'))+
      aussehenGruppe(T('Anzeige'), anzeigeOptionen(p.ui||{}),
        T('Ohne Raumnamen: Kacheln, Kopfzeile und Uhr-Seite nennen nur den Baustein. Uhr-Seite schwarz: statt Uhr und Wetter bleibt der Schirm dunkel (Sparmodus). Kopfzeile ohne Kästen: Werte frei ohne Rahmen. Schirm-Hinweis: regnet es oder ist in den nächsten 6 Stunden Regen angesagt, steht beim Wetter ein Schirm. Schieber und Tasten auf Kacheln: Schalter zeigen oben rechts einen Schieber, Taster einen runden Knopf, die Lichtsteuerung ‹ › für die vorige und nächste Stimmung.'))+
-     wstGruppe('groessen', p, T('Größen'), groessenFelder(p.ui||{}, sizeStd(uiMitStandard(p.ui).tileLayout,true,uiMitStandard(p.ui).tileSet,uiMitStandard(p.ui).tileAufbau)),
+     wstGruppe('groessen', p, T('Größen'), u=>groessenFelder(u, sizeStd(uiMitStandard(p.ui).tileLayout,true,uiMitStandard(p.ui).tileSet,uiMitStandard(p.ui).tileAufbau)),
        T('Ein leeres Feld übernimmt den Standard für alle Ansichten, sonst den des Kachel-Aufbaus; grau steht, was dann gilt.'),
        [T('Was bedeuten die Größen?'), GROESSEN_ERKLAERUNG()])+
    '</div>'+
