@@ -525,6 +525,16 @@ class Verteilung:
             try:
                 await self._broadcast_tick()
             except asyncio.CancelledError:
-                raise
+                # Nur ein Abbruch DIESER Aufgabe (Herunterfahren) beendet die Schleife.
+                # Ein CancelledError aus dem Tick selbst (z. B. Senden an ein Panel,
+                # dessen Verbindung gerade abbricht: _send_or_drop faengt nur
+                # Exception) liess sie sonst still enden - keine Live-Updates und
+                # Display-Befehle mehr, Panels verbinden sich alle ~40 s neu,
+                # /api/health meldet "broadcaster: beendet".
+                t = asyncio.current_task()
+                if t is not None and t.cancelling():
+                    raise
+                log.warning("broadcaster-Tick: CancelledError aus dem Tick — Schleife laeuft weiter",
+                            exc_info=True)
             except Exception:
                 log.exception("broadcaster-Tick fehlgeschlagen — Schleife laeuft weiter")
