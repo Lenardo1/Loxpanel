@@ -85,7 +85,7 @@ class IntercomAudio(private val activity: Activity, private val ui: Handler) {
         if (!session.wanted(ticket)) { permissionTicket = null; return }
         if (!granted) {
             permissionTicket = null
-            failed(ticket, "Mikrofonzugriff nicht erlaubt. In den Android-Einstellungen freigeben.")
+            failed(ticket, tx("Mikrofonzugriff nicht erlaubt. In den Android-Einstellungen freigeben.", "Microphone access not allowed. Allow it in the Android settings."))
         } else if (resumed) {
             permissionTicket = null
             prepare(ticket)
@@ -115,7 +115,7 @@ class IntercomAudio(private val activity: Activity, private val ui: Handler) {
                 apply(ticket, reply)
                 if (session.wanted(ticket)) poll(ticket)
             } catch (e: Exception) {
-                failed(ticket, e.message ?: "Das Gespräch konnte nicht gestartet werden")
+                failed(ticket, e.message ?: tx("Das Gespräch konnte nicht gestartet werden", "The call could not be started"))
             }
         }
     }
@@ -130,7 +130,7 @@ class IntercomAudio(private val activity: Activity, private val ui: Handler) {
                     apply(ticket, calls.status(ticket))
                     poll(ticket)
                 } catch (e: Exception) {
-                    failed(ticket, e.message ?: "Die Verbindung zur Türstation ist abgebrochen")
+                    failed(ticket, e.message ?: tx("Die Verbindung zur Türstation ist abgebrochen", "The connection to the door station was lost"))
                 }
             }, 500, TimeUnit.MILLISECONDS)
         } catch (_: RejectedExecutionException) { /* Activity bereits beendet */ }
@@ -143,7 +143,7 @@ class IntercomAudio(private val activity: Activity, private val ui: Handler) {
                 if (!session.wanted(ticket)) return
                 if (audio == null) {
                     val bound = socket?.takeIf { socketTicket == ticket }
-                        ?: throw IllegalStateException("Der Audioport ist geschlossen")
+                        ?: throw IllegalStateException(tx("Der Audioport ist geschlossen", "The audio port is closed"))
                     audio = IntercomRtpDevice(activity, ui, bound, requireNotNull(reply.media)) {
                         message -> runJob { failed(ticket, message) }
                     }.also { it.start() }

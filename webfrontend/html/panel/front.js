@@ -229,7 +229,7 @@ function svStatusZeilen(){
   if(!items.length)
     return '<div class="fp-empty">'+(svStatusData===null?'Werte werden geladen …':'Keine Werte gewählt.')+'</div>';
   return items.map(it=>{
-    const ton=(it.tone==='good')?' good':((it.tone==='crit')?' crit':(it.on?' on':''));
+    const ton=tileTone(it);
     const ico = it.iconUrl ? '<span class="ico img" style="--u:url(\''+esc(it.iconUrl)+'\')"></span>'
       : '<span class="ico">'+svg(ICONS[it.icon]||ICONS.info)+'</span>';
     return '<div class="sv-st'+ton+'"'+(it.color?' style="--ico:'+esc(it.color)+'"':'')+'>'+ico+

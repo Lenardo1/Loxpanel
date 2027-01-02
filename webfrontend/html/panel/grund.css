@@ -480,6 +480,14 @@
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   #playerpane .pptrans{display:flex;gap:14px;justify-content:center;align-items:center;}
   #playerpane .ppvol{display:flex;align-items:center;gap:8px;}
+  /* ⋮ zur Musikauswahl rechts oben auf der Seite, wie .moreb der Detailseite */
+  #playerpane .pppage{position:relative;}
+  #playerpane .ppmehr{position:absolute;top:8px;right:8px;z-index:2;width:44px;height:44px;padding:0;border:0;
+    border-radius:50%;display:grid;place-items:center;color:var(--muted);cursor:pointer;
+    background:rgba(var(--wash,255,255,255),.06);}
+  #playerpane .ppmehr[hidden]{display:none;}
+  #playerpane .ppmehr:active{transform:scale(.92);}
+  #playerpane .ppmehr svg{width:22px;height:22px;}
   #playerpane .ppvol .sico{color:var(--muted);} #playerpane .ppvol .sico svg{width:20px;height:20px;}
   #playerpane .ppvol .sld{flex:1;}
   #playerpane .ppvol .sval{min-width:34px;text-align:right;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums;}
@@ -589,6 +597,11 @@
     color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums;}
   .tile .ico,.tile .icowrap{color:var(--ico,var(--muted));}
   .tile.on .ico,.tile.on .icowrap{color:var(--ico-fixed,var(--glow));}
+  /* Offen-Farbe statt Aktiv-Farbe (warnAn: Tuer/Tor/Fenster offen ohne Kategorie-Farbe,
+     states.open -> --offen): gilt in jedem Farbschema
+     und Kachel-Set; eigene Farben je Kachel (style, --ico-fixed) gewinnen weiter. */
+  .on.warnan{--on-rgb:var(--offen-rgb,214,162,74);--glow:var(--offen,#d6a24a);--an-text:var(--offen,#d6a24a);
+    --kachel-an:rgba(var(--offen-rgb,214,162,74),var(--ov-fill,.16));}
   .tile .ico svg{width:calc(var(--ico-size,38px) * var(--ks,1));height:calc(var(--ico-size,38px) * var(--ks,1));}
   /* Positionsring: Stellung von Rollladen, Tor, Fenster und Dimmer als Bogen
      um das Icon. Der Server schickt "pos" nur fuer diese Bausteine; ohne den

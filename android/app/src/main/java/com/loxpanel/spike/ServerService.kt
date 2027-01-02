@@ -284,7 +284,7 @@ class ServerService : Service() {
             Notification.Builder(this, channelId) else Notification.Builder(this)
         return builder
             .setContentTitle("LoxPanel Server")
-            .setContentText("läuft auf Port ${Visu.PORT}")
+            .setContentText(tx("läuft auf Port ", "running on port ") + Visu.PORT)
             .setSmallIcon(android.R.drawable.ic_dialog_info)
             .setOngoing(true)
             .build()

@@ -23,7 +23,8 @@ function tileVarStyle(it){
   if(ts.ringW!=null) sv.push('--posring-w:'+ts.ringW);
   return sv.join(';');
 }
-function tileTone(it){ return it.tone==='good'?' good':(it.tone==='crit'?' crit':(it.on?' on':'')); }
+// warnAn (Server, z. B. Tor offen ohne eigene Kategorie-Farbe): An-Zustand in der Warnfarbe
+function tileTone(it){ return it.tone==='good'?' good':(it.tone==='crit'?' crit':(it.on?(it.warnAn?' on warnan':' on'):'')); }
 // Neuer Kachel-Aufbau (.lx): Standard, ausser das Profil waehlt "classic". Die
 // Listen-Ansicht behaelt ihren Aufbau.
 function kachelNeu(){ return tileLayout!=='classic' && !(view && view.layout==='list'); }
@@ -84,7 +85,7 @@ function kachelTexte(it){
   const sub=subText(it);
   if(zeilenAufbau()){
     const flach=sub.replace(/\n/g,' · '), info=it.subInfo ? flach : '';
-    const zst=(it.subInfo || (it.schalter && /^(Ein|Aus)$/.test(flach))) ? '' : flach;
+    const zst=(it.subInfo || (it.schalter && /^(Ein|Aus|On|Off)$/.test(flach))) ? '' : flach;
     const haupt=it.big!=null ? [String(it.big), zst].filter(Boolean).join(' · ') : zst;
     const zweit=haupt ? [it.label, info, it.room] : [info, it.room];
     return {name:haupt||it.label, sub:[...new Set(zweit.filter(Boolean))].join(' · ')};

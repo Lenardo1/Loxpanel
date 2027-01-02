@@ -214,7 +214,7 @@ class KioskActivity : Activity(), SensorEventListener {
         }
         spalte.addView(fehlerText)
         spalte.addView(Button(this).apply {
-            text = "Server ändern"
+            text = tx("Server ändern", "Change server")
             setOnClickListener { einrichtungOeffnen() }
         }, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
@@ -226,12 +226,17 @@ class KioskActivity : Activity(), SensorEventListener {
      *  Minuten, ein Server im Netz fehlt oder ist nicht erreichbar. */
     private fun fehlerZeigen() {
         fehlerText.text = if (Visu.eigenerServer(this)) {
-            "Der LoxPanel-Server auf diesem Gerät antwortet noch nicht.\n\n" +
+            tx("Der LoxPanel-Server auf diesem Gerät antwortet noch nicht.\n\n" +
                 "Nach dem ersten Start oder einem Update kann das einige Minuten dauern; " +
-                "die Anzeige versucht es weiter."
+                "die Anzeige versucht es weiter.",
+                "The LoxPanel server on this device is not answering yet.\n\n" +
+                "After the first start or an update this can take a few minutes; " +
+                "the display keeps trying.")
         } else {
-            "Der LoxPanel-Server unter ${Visu.server(this)} antwortet nicht.\n\n" +
-                "Läuft er, und ist dieses Gerät im selben Netz? Die Anzeige versucht es weiter."
+            tx("Der LoxPanel-Server unter ${Visu.server(this)} antwortet nicht.\n\n" +
+                "Läuft er, und ist dieses Gerät im selben Netz? Die Anzeige versucht es weiter.",
+                "The LoxPanel server at ${Visu.server(this)} is not answering.\n\n" +
+                "Is it running, and is this device on the same network? The display keeps trying.")
         }
         fehler.visibility = View.VISIBLE
     }

@@ -2,6 +2,9 @@ name: Docker Image
 
 # Baut das LoxPanel-Image bei jedem Push auf main (und bei v*-Tags) und schiebt
 # es in die GitHub Container Registry: ghcr.io/<owner>/loxpanel
+# :latest gibt es nur beim Release-Tag (v*): Das LoxBerry-Plugin und Docker-
+# Nutzer ziehen :latest, ein Merge nach main soll sie noch nicht erreichen.
+# main selbst landet unter :main (und :sha-...).
 
 on:
   push:
@@ -34,8 +37,11 @@ jobs:
         uses: docker/metadata-action@v5
         with:
           images: ghcr.io/${{ github.repository }}
+          flavor: |
+            latest=false
           tags: |
-            type=raw,value=latest,enable={{is_default_branch}}
+            type=raw,value=latest,enable=${{ startsWith(github.ref, 'refs/tags/v') }}
+            type=raw,value=main,enable={{is_default_branch}}
             type=ref,event=tag
             type=sha,format=short
 

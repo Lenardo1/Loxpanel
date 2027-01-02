@@ -114,7 +114,16 @@ $BIN/loxpanel-ctl.sh zustand    # port, running, stopped since, who uses the por
         <dt>In the network</dt><dd>The app shows the visu of another LoxPanel server (LoxBerry, <a href="#install-docker">Docker</a>, another tablet). Enter <code>host</code> or <code>host:port</code>; the line from <a href="#geraet-verbinden">Connect device</a> may be pasted including <code>http://</code>. The app checks the server and then shows up in the configurator like a new device.</dd>
         <dt>Background only (companion tablet)</dt><dd>Another app stays in front, e.g. the Loxone app. See <a href="#begleit-tablet">Companion tablet</a>.</dd>
       </dl>
-      <p><b>Change later:</b> on the clock page keep a finger down for three seconds, then “Change server”. If the server does not answer, the button is on the error page of the app.</p>
+      <p><b>Change later:</b> on the clock page put a finger down and keep it there for three seconds, then “Change server”. The visu already opens after the tap; keep the finger down anyway, after three seconds the question appears. You have to start on the clock page, it does not work in the open visu. If the server does not answer, the button is on the error page of the app.</p>
+      <h4 id="android-im-netz">App and LoxBerry together (“In the network”)</h4>
+      <p>With “In the network” the app is the screen and the LoxPanel server on the LoxBerry is the brain. Install the <a href="#install-loxberry">LoxBerry plugin</a> and the app, then choose “In the network” in the app with the address of the LoxBerry, e.g. <code>10.0.0.55:8099</code>. Everything is then set up in the configurator on the LoxBerry. On the tablet the app does what the <a href="#install-agent">agent</a> does on a Linux wall panel:</p>
+      <ul>
+        <li>display on and off, e.g. when the <a href="#visu-klingel">doorbell</a> rings, by the <a href="#praesenz">presence sensor</a> or after “Display off after”, and lowering the real brightness at night,</li>
+        <li>full screen, its own <a href="#visu-uhr">screensaver</a> and start after booting,</li>
+        <li><a href="#visu-klingel">talking</a> at the intercom.</li>
+      </ul>
+      <p>A normal browser shows the same visu but cannot control the tablet.</p>
+      <p><b>Which one pays off when:</b> “In the network” with several displays, because you set everything up only once on the LoxBerry, and when the tablet is in a separate network such as an IoT VLAN. Then it only needs port 8099 to the LoxBerry; nothing has to be open to the Miniserver, and the camera image also comes via the LoxPanel server. Only for talking does the tablet have to reach the door station itself, because door station and display exchange the audio directly. For a single tablet in the home network “On this device” is simpler. Then the tablet itself talks to the Miniserver (port 443 for Gen2, 80 for Gen1) and to the Audio Server (port 7091).</p>
       <h4 id="android-stabil">What keeps the app running</h4>
       <ul>
         <li>With its own server a watchdog checks the server every 30 s. If it does not answer three times, Android restarts the app, at most three times per hour. If only the connection to the Miniserver is missing, the server reconnects by itself.</li>
@@ -358,7 +367,7 @@ volumes:
       <p class="ort">Views → <b>Appearance</b></p>
       <dl>
         <dt>Tile set</dt><dd>Ready-made look: Loxone app (dark), Loxone app (rows) with flat rows like in the Loxone app, Touch (hue selectable, light or dark), Chalk (light). A set brings base color and font and suggests a layout and a tab bar; your own colors still apply.</dd>
-        <dt>Accent color</dt><dd>Color for everything that is “on”: light on, window open, resident home, active page at the bottom.</dd>
+        <dt>Accent color</dt><dd>Color for everything that is “on”: light on, resident home, active page at the bottom. Below it the color for open doors, gates and windows (orange by default); closed they show green. A traffic light in the category colors takes precedence.</dd>
         <dt>Base color</dt><dd>Without a tile set: one base color from which background, tiles, bar, font and state colors are calculated.</dd>
         <dt>Tile design</dt><dd>Works with every color scheme, tile set or base color. Tile layout: “Status on top” (state large above the name), “Status below” (name large, state below it, the classic layout), “Status on top, flat” like the Loxone app, “Status on top, icon in a circle”, “Status centred” (the active tile flips completely) or “Status at the side” (wide rows). Tab bar: bottom, bottom as a pill, top with icons only, at the left side or bottom as a pill with names. Corners from square to very round and a border around all tiles with 1 to 6 px line width. “As colour scheme” takes what the set brings.</dd>
         <dt>Font</dt><dd>Typeface, size, color and weight.</dd>
