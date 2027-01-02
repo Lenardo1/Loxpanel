@@ -32,6 +32,22 @@
         <dt>Clock page</dt><dd>The screensaver of the visu with clock, weather and appointments. It appears after the set idle time.</dd>
       </dl>
 
+      <h3 id="visu-bauen">How to build your visu</h3>
+      <p>A visu is built in four steps. Every step is optional: what you do not set comes from the step above. Start at the top and go only as far as you need.</p>
+      <ol>
+        <li><b>What does the device show?</b> Create a <a href="#ansichten">view</a> and choose under <a href="#ansicht-inhalt">Content</a> how the bottom bar works. With “Room view” and “Classic” LoxPanel builds the tiles itself from the rooms and categories of your Miniserver. With “Custom selection” you place the blocks on pages yourself, in the <a href="#ansicht-seiten">page editor</a>.</li>
+        <li><b>How does everything look?</b> Under <a href="#standard">Standard for all views</a> → Appearance you choose once the tile set or base color, tile layout (e.g. status on top or below), tab bar, font and sizes. This applies to every view.</li>
+        <li><b>Should one view look different?</b> In the view under <a href="#ansicht-aussehen">Appearance</a> every group (tiles, base color, font, sizes) first shows “Same as standard”. The fields are then greyed out and show what applies. Tap them or choose “Own”, and you set this group for this view only. The other groups stay with the standard.</li>
+        <li><b>Should a single tile be different?</b> Under <a href="#kachel-optionen">Style tiles</a> you give a tile its own colors, another icon or a short name, or you hide it.</li>
+      </ol>
+      <p>Remember: “Custom selection” under Content decides <i>which</i> tiles are shown. “Own” under Appearance decides <i>how</i> they look. One does not depend on the other.</p>
+      <p>Three typical ways:</p>
+      <dl>
+        <dt>The same everywhere</dt><dd>Only steps 1 and 2. All devices look the same, each shows its rooms.</dd>
+        <dt>Own tiles, usual look</dt><dd>Content → “Custom selection” and fill the pages in the page editor. The appearance stays “Same as standard”.</dd>
+        <dt>One device completely its own</dt><dd>A view of its own for the device, there set the groups under Appearance to “Own”. For example a light tile set only for the bedroom.</dd>
+      </dl>
+
       <h3 id="aufteilung">Device classes and layout</h3>
       <p>Everything is built on the square 480 × 480 pane, the size of a 4″ wall panel. The 4″ wall panel shows one, the tablet two: side by side in landscape (tiles left, widget right), stacked in portrait. Wide wall panels like the Shelly Wall Display X2 also show two panes. With the tile layout “Automatic” the device works out columns and rows from its screen size, see <a href="#ansicht-raster">Grid</a>. Which devices have been tried is listed under <a href="#hardware">Tested hardware</a>.</p>
       <div class="ovw hl-bild">
@@ -410,7 +426,7 @@ volumes:
 
       <h3 id="standard-aussehen">Appearance</h3>
       <p class="ort">Views → Standard for all views → <b>Appearance</b></p>
-      <p>Tile set, tile design (layout, tab bar, corners, border), base color, language, font and sizes. The same fields as under <a href="#ansicht-aussehen">Appearance</a> of a view, only for all. In a view, tiles, base color, font and sizes first show “Same as standard”; only “Own” shows the fields. The tiles count as a whole: if a view chooses something of its own there, nothing of it comes from the standard.</p>
+      <p>Tile set, tile design (layout, tab bar, corners, border), base color, language, font and sizes. The same fields as under <a href="#ansicht-aussehen">Appearance</a> of a view, only for all. In a view, tiles, base color, font and sizes first show “Same as standard”; the fields are then greyed out, a tap on them or “Own” makes them selectable. The tiles count as a whole: if a view chooses something of its own there, nothing of it comes from the standard.</p>
       <p>Below that the <b>category colors</b>: per category a state traffic light (◐) with an active and an OK color, e.g. security red on alarm, green when everything is fine. Without the traffic light a simple color or neutral. “Default” takes the color from Loxone Config.</p>
 
       <h3 id="standard-verhalten">Behaviour</h3>

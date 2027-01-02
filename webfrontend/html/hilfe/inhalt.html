@@ -31,6 +31,22 @@
         <dt>Uhr-Seite</dt><dd>Der Bildschirmschoner der Visu mit Uhr, Wetter und Terminen. Er erscheint nach der eingestellten Leerlaufzeit.</dd>
       </dl>
 
+      <h3 id="visu-bauen">So baust du deine Visu</h3>
+      <p>Eine Visu entsteht in vier Stufen. Jede Stufe ist freiwillig: Was du nicht einstellst, kommt von der Stufe darüber. Fang oben an und geh nur so weit, wie du es brauchst.</p>
+      <ol>
+        <li><b>Was zeigt das Gerät?</b> Lege eine <a href="#ansichten">Ansicht</a> an und wähle unter <a href="#ansicht-inhalt">Inhalt</a>, wie die untere Leiste arbeitet. Bei „Raum-Ansicht“ und „Klassisch“ stellt LoxPanel die Kacheln selbst aus den Räumen und Kategorien deines Miniservers zusammen. Bei „Eigene Auswahl“ legst du die Bausteine selbst auf Seiten, im <a href="#ansicht-seiten">Seiten-Editor</a>.</li>
+        <li><b>Wie sieht alles aus?</b> Unter <a href="#standard">Standard für alle Ansichten</a> → Aussehen wählst du einmal Kachel-Set oder Grundfarbe, Kachel-Aufbau (z. B. Status oben oder unten), Tab-Leiste, Schrift und Größen. Das gilt für jede Ansicht.</li>
+        <li><b>Soll eine Ansicht anders aussehen?</b> In der Ansicht unter <a href="#ansicht-aussehen">Aussehen</a> steht jede Gruppe (Kacheln, Grundfarbe, Schrift, Größen) zuerst auf „Wie Standard“. Die Felder sind dann ausgegraut und zeigen, was gilt. Tippe sie an oder wähle „Eigene“, und du stellst diese Gruppe nur für diese Ansicht ein. Die anderen Gruppen bleiben beim Standard.</li>
+        <li><b>Soll eine einzelne Kachel anders sein?</b> Unter <a href="#kachel-optionen">Kacheln gestalten</a> gibst du einer Kachel eigene Farben, ein anderes Icon oder einen Kurznamen, oder du blendest sie aus.</li>
+      </ol>
+      <p>Merke: „Eigene Auswahl“ unter Inhalt bestimmt, <i>welche</i> Kacheln zu sehen sind. „Eigene“ unter Aussehen bestimmt, <i>wie</i> sie aussehen. Das eine hängt nicht vom anderen ab.</p>
+      <p>Drei typische Wege:</p>
+      <dl>
+        <dt>Überall gleich</dt><dd>Nur Stufe 1 und 2. Alle Geräte sehen gleich aus, jedes zeigt seine Räume.</dd>
+        <dt>Eigene Kacheln, gewohntes Aussehen</dt><dd>Inhalt → „Eigene Auswahl“ und die Seiten im Seiten-Editor füllen. Das Aussehen bleibt „Wie Standard“.</dd>
+        <dt>Ein Gerät ganz eigen</dt><dd>Eine eigene Ansicht für das Gerät, dort unter Aussehen die Gruppen auf „Eigene“. Zum Beispiel ein helles Kachel-Set nur fürs Schlafzimmer.</dd>
+      </dl>
+
       <h3 id="aufteilung">Geräteklassen und Aufteilung</h3>
       <p>Alles baut auf dem quadratischen 480 × 480-Pane auf, der Größe eines 4″-Wandpanels. Das 4″-Wandpanel zeigt eines, das Tablet zwei: quer nebeneinander (Kacheln links, Widget rechts), hochkant übereinander. Breite Wandpanels wie das Shelly Wall Display X2 zeigen ebenfalls zwei Panes. Mit dem Kachel-Layout „Automatisch“ rechnet das Gerät Spalten und Zeilen selbst aus seiner Bildschirmgröße aus, siehe <a href="#ansicht-raster">Raster</a>. Welche Geräte erprobt sind, steht unter <a href="#hardware">Erprobte Hardware</a>.</p>
       <div class="ovw hl-bild">
@@ -406,7 +422,7 @@ volumes:
 
       <h3 id="standard-aussehen">Aussehen</h3>
       <p class="ort">Ansichten → Standard für alle Ansichten → <b>Aussehen</b></p>
-      <p>Kachel-Set, Kachelgestaltung (Aufbau, Tab-Leiste, Ecken, Rahmen), Grundfarbe, Sprache, Schrift und Größen. Dieselben Felder wie unter <a href="#ansicht-aussehen">Aussehen</a> einer Ansicht, nur für alle. In einer Ansicht stehen Kacheln, Grundfarbe, Schrift und Größen zuerst auf „Wie Standard“; erst „Eigene“ zeigt die Felder. Die Kacheln gelten dabei als Ganzes: Wählt eine Ansicht dort etwas Eigenes, gilt nichts davon aus dem Standard.</p>
+      <p>Kachel-Set, Kachelgestaltung (Aufbau, Tab-Leiste, Ecken, Rahmen), Grundfarbe, Sprache, Schrift und Größen. Dieselben Felder wie unter <a href="#ansicht-aussehen">Aussehen</a> einer Ansicht, nur für alle. In einer Ansicht stehen Kacheln, Grundfarbe, Schrift und Größen zuerst auf „Wie Standard“; die Felder stehen dann ausgegraut da, ein Tipp darauf oder „Eigene“ macht sie wählbar. Die Kacheln gelten dabei als Ganzes: Wählt eine Ansicht dort etwas Eigenes, gilt nichts davon aus dem Standard.</p>
       <p>Darunter die <b>Kategorie-Farben</b>: je Kategorie eine Zustands-Ampel (◐) mit Aktiv- und OK-Farbe, z. B. Sicherheit rot bei Alarm, grün wenn alles in Ordnung ist. Ohne Ampel eine einfache Farbe oder neutral. „Standard“ übernimmt die Farbe aus Loxone Config.</p>
 
       <h3 id="standard-verhalten">Verhalten</h3>
