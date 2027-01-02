@@ -171,7 +171,7 @@ function seKontextReiter(){
     seiteLesen:()=>{ const t=p.pickTabs; if(Array.isArray(t)&&t[curPickIdx]) return t[curPickIdx];
       return curPickIdx===0 ? {name:p.pickName||'', picks:p.picks||[]} : null; },
     seite:()=>curPT(p), tab:tab,
-    ui:()=>{ const u=Object.assign({}, ((PANELS.__global__||{}).ui)||{}, p.ui||{}), g=seGeraetReiter(p);
+    ui:()=>{ const u=uiMitStandard(p.ui), g=seGeraetReiter(p);
       // Zielkachel wie effective_grid_auto(): die des Geraets (Displays) vor der des Profils
       const dz=(g && g.quelle==='geraet' && DEV[g.name]) ? (parseInt(DEV[g.name].tileTarget)||0) : 0;
       return {auto:u.grid==='auto', cols:u.cols==3?3:2, rows:u.rows==3?3:2, split:u.split!==false,
@@ -835,7 +835,7 @@ function kachelErweiterungen(c,ov){
       '<input type="number" step="any" id="tGwMin" placeholder="'+esc(T('min'))+'" value="'+(g.min!=null?esc(String(g.min)):'')+'" style="max-width:100px"> '+
       '<input type="number" step="any" id="tGwMax" placeholder="'+esc(T('max'))+'" value="'+(g.max!=null?esc(String(g.max)):'')+'" style="max-width:100px"></div>'+
       '<div class="hint" style="margin:2px 0 6px">'+T('Außerhalb von min … max wird die Kachel rot, z. B. pH oder Chlor.')+'</div>' : '')+
-    '<div class="hint" style="margin:2px 0 6px">'+T('Warnen und Grenzwerte gelten in allen Ansichten (Vorgaben).')+'</div>'+
+    '<div class="hint" style="margin:2px 0 6px">'+T('Warnen und Grenzwerte gelten in allen Ansichten.')+'</div>'+
     '<div class="grph" style="margin-top:10px">'+T('Kopfzeile und Uhr-Seite')+'</div>'+
     '<div class="frow"><label class="lbl">'+T('Kurzname')+'</label><input type="text" id="tKurz" maxlength="24" value="'+esc(ov.kurz||'')+'" placeholder="'+esc(c.name||'')+'" style="max-width:200px"></div>'+
     '<div class="frow"><label class="lbl"></label><label class="chk" style="margin:0"><input type="checkbox" id="tNurAn"'+(ov.nurAn?' checked':'')+'> '+T('Nur zeigen, wenn an (z. B. Müll heute/morgen)')+'</label></div>'+

@@ -415,14 +415,34 @@ SCALE_MIN, SCALE_MAX = 0.5, 2.0
 # Klingelton bei einer Klingel (Vorgaben -> Verhalten): wo er spielt. Fehlt = aus.
 KLINGELTON_WERTE = ("app", "alle")
 
-# Keys der globalen ui (theme.json), die der Konfigurator unter Vorgaben
-# (Darstellung, Verhalten) setzt. Einzige Liste: _write_theme() schreibt genau
+# Keys der globalen ui (theme.json), die der Konfigurator unter "Standard fuer
+# alle Ansichten" (Aussehen, Verhalten) und unter Einstellungen (Nacht & Gesten,
+# Klingelton) setzt. Einzige Liste: _write_theme() schreibt genau
 # diese, /api/meta liefert genau diese; was _sanitize_theme_ui() neu erlaubt,
 # muss auch hier stehen, sonst geht es beim Speichern still verloren.
 THEME_UI_KEYS = ("iconSize", "nameSize", "subSize", "roomSize", "bigSize", "font", "textColor",
                  "baseColor", "bold", "lang", "scale", "nightDim", "nightWake", "dpmsOff", "reloadHours",
                  "gesten", "gestenHinweis", "hausAus", "raumVerlassen", "nightClock", "nightClockBright",
-                 "klingelTon", "grenzwerte", "warnen")
+                 "klingelTon", "grenzwerte", "warnen",
+                 "tileSet", "tileHue", "tileActive", "tileAufbau", "tileLeiste", "tileRadius", "tileBorder")
+
+# Kacheln (Kachel-Set mit Farbton und aktiver Kachel, Aufbau, Leiste, Ecken,
+# Rahmen) gelten als ein Ganzes: Hat eine Ansicht davon etwas Eigenes (oder
+# ui.kachelEigen, "Eigene" ohne jede Aenderung), gilt nichts davon aus dem
+# Standard. Sonst passte ein Aufbau der Ansicht nicht zum Set des Standards.
+KACHEL_UI_KEYS = ("tileSet", "tileHue", "tileActive", "tileAufbau", "tileLeiste", "tileRadius",
+                  "tileBorder", "tileLayout")
+
+
+def ui_mit_standard(standard: dict | None, eigen: dict | None) -> dict:
+    """ui einer Ansicht ueber dem Standard fuer alle Ansichten (theme.json ui):
+    Schluessel fuer Schluessel die der Ansicht, die Kacheln als Ganzes
+    (KACHEL_UI_KEYS)."""
+    standard, eigen = dict(standard or {}), dict(eigen or {})
+    if eigen.get("kachelEigen") is True or any(k in eigen for k in KACHEL_UI_KEYS):
+        for k in KACHEL_UI_KEYS:
+            standard.pop(k, None)
+    return {**standard, **eigen}
 
 # Groessen (px), wenn weder das Panel noch die globale Darstellung eine setzt,
 # je Kachel-Aufbau. Der neue stellt meist den Zustand gross und den Namen klein
@@ -1255,6 +1275,8 @@ def _sanitize_panels(panels: dict) -> dict:
         _kb = _clean_kachel_px(ui.get("tileBorder"), theme_colors.KACHEL_RAHMEN_MAX)
         if _kb is not None:
             cui["tileBorder"] = _kb         # Rahmen-Strichstaerke in px (0 = ohne); fehlt = vom Farbschema
+        if ui.get("kachelEigen") is True:
+            cui["kachelEigen"] = True       # Kacheln "Eigene", auch ohne Aenderung; fehlt = Kacheln vom Standard, sobald keine eigenen
         _kh = _clean_kachel_farbton(ui.get("tileHue"))
         if _kh is not None and _kh != PANEL_STANDARD[("ui", "tileHue")]:
             cui["tileHue"] = _kh            # Farbton des Sets mit Rechnung (touch); fehlt = Standard
@@ -1630,6 +1652,29 @@ def _sanitize_theme_ui(ui: dict) -> dict:
     # LoxPanel-App, "alle" auf jedem Display; fehlt = aus
     if ui.get("klingelTon") in KLINGELTON_WERTE:
         out["klingelTon"] = ui["klingelTon"]
+    # Kacheln fuer alle Ansichten (Kachel-Set, Aufbau, Leiste, Ecken, Rahmen);
+    # Pruefung wie je Ansicht in _sanitize_panels
+    _ks = _clean_kachel_set(ui.get("tileSet"))
+    if _ks:
+        out["tileSet"] = _ks
+    _kau = _clean_kachel_aufbau(ui.get("tileAufbau"))
+    if _kau:
+        out["tileAufbau"] = _kau
+    _kle = _clean_kachel_leiste(ui.get("tileLeiste"))
+    if _kle:
+        out["tileLeiste"] = _kle
+    _kr = _clean_kachel_px(ui.get("tileRadius"), theme_colors.KACHEL_RADIUS_MAX)
+    if _kr is not None:
+        out["tileRadius"] = _kr
+    _kb = _clean_kachel_px(ui.get("tileBorder"), theme_colors.KACHEL_RAHMEN_MAX)
+    if _kb is not None:
+        out["tileBorder"] = _kb
+    _kh = _clean_kachel_farbton(ui.get("tileHue"))
+    if _kh is not None and _kh != PANEL_STANDARD[("ui", "tileHue")]:
+        out["tileHue"] = _kh
+    _ka = _clean_kachel_aktiv(ui.get("tileActive"))
+    if _ka and _ka != PANEL_STANDARD[("ui", "tileActive")]:
+        out["tileActive"] = _ka
     # Grenzwerte je Baustein (eigene Version): {uuid: {"min": x, "max": y}}
     gw = ui.get("grenzwerte")
     if isinstance(gw, dict):

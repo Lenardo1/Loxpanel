@@ -28,7 +28,7 @@
         <dt>Device</dt><dd>A display that shows the visu: wall panel, tablet, phone, browser. It shows up in the configurator under <a href="#geraete">Devices</a>.</dd>
         <dt>Pane</dt><dd>A square area of 480 × 480 points, as large as a 4″ wall panel. A 4″ panel shows one, a tablet two.</dd>
         <dt>Widget</dt><dd>A ready-made area instead of tiles: weather, <a href="#einstellungen-calendar">calendar</a>, energy flow, <a href="#einstellungen-intercom">camera</a>, history, values or audio. It sits as <a href="#aufteilung">pane</a> 2 next to the tiles, on the <a href="#visu-uhr">clock page</a> or as a whole page.</dd>
-        <dt>Defaults</dt><dd>Settings for all views. A view takes them over as long as it leaves a field empty.</dd>
+        <dt>Standard for all views</dt><dd>Appearance and behaviour for all views. A view takes them over as long as it shows “Same as standard” or leaves a field empty.</dd>
         <dt>Clock page</dt><dd>The screensaver of the visu with clock, weather and appointments. It appears after the set idle time.</dd>
       </dl>
 
@@ -218,7 +218,7 @@ volumes:
 
       <h3 id="geraet-einrichten">Set up device</h3>
       <p class="ort">Configurator → sidebar or <b>Devices</b> → <b>＋ Set up device</b></p>
-      <p>The assistant only asks what the device should show: a room, the whole house or the same as another device. On the right there is a preview in the size of the device. “Done” creates the view and sends it to the device immediately. Grid, colors, font, <a href="#visu-uhr">clock page</a> and display timeout come from the <a href="#vorgaben">Defaults</a> and can be changed afterwards under <a href="#ansichten">Views</a>. “Create empty” creates a view without a suggestion. A new view is always created via “Set up device”.</p>
+      <p>The assistant only asks what the device should show: a room, the whole house or the same as another device. On the right there is a preview in the size of the device. “Done” creates the view and sends it to the device immediately. Grid, colors, font, <a href="#visu-uhr">clock page</a> and display timeout come from the <a href="#standard">standard for all views</a> and can be changed afterwards under <a href="#ansichten">Views</a>. “Create empty” creates a view without a suggestion. A new view is always created via “Set up device”.</p>
     </section>
 
     <!-- ================================================================ -->
@@ -244,7 +244,7 @@ volumes:
 
       <h3 id="visu-uhr">Clock page (screensaver)</h3>
       <p>After the idle time the clock page appears with clock, weather and the next appointments. On the tablet there is room next to or below it for a second area (<a href="#ansicht-verhalten">Behaviour → Screensaver</a>). A tap wakes the visu. After that the display turns off if “Display off after” is set.</p>
-      <p>At night the clock page can show only the time, dimmed to black (night clock), and darken the display. See <a href="#vorgaben-verhalten">Defaults → Behaviour</a>.</p>
+      <p>At night the clock page can show only the time, dimmed to black (night clock), and darken the display. See <a href="#standard-verhalten">Standard for all views → Behaviour</a>.</p>
 
       <h3 id="visu-gesten">Two-finger gestures</h3>
       <p>When turned on, two fingers control the room of the page like a Loxone push button:</p>
@@ -253,13 +253,13 @@ volumes:
         <li><b>Left:</b> shading. <b>Right:</b> <a href="#visu-musik">music</a>.</li>
         <li><b>Double tap:</b> leave the room. <b>Triple tap:</b> house off.</li>
       </ul>
-      <p>One finger operates the visu as usual. In the <a href="#install-android">LoxPanel app</a> gestures also work on the <a href="#visu-uhr">clock page</a> and with a dark display, without waking it. If wanted, a hint icon below the tiles shows what two fingers do there. Settings under <a href="#vorgaben-verhalten">Defaults → Behaviour</a> and per view under <a href="#ansicht-verhalten">Behaviour</a>. On a PC you can test them there with the mouse under <a href="#gesten-probe">Try gestures</a>.</p>
+      <p>One finger operates the visu as usual. In the <a href="#install-android">LoxPanel app</a> gestures also work on the <a href="#visu-uhr">clock page</a> and with a dark display, without waking it. If wanted, a hint icon below the tiles shows what two fingers do there. Settings under <a href="#standard-verhalten">Standard for all views → Behaviour</a> and per view under <a href="#ansicht-verhalten">Behaviour</a>, the buttons for double and triple tap under <a href="#einstellungen-nacht">Settings → Night &amp; gestures</a>. On a PC you can test them there with the mouse under <a href="#gesten-probe">Try gestures</a>.</p>
 
       <h3 id="visu-pin">Secured blocks (PIN)</h3>
       <p>Blocks with a visu password ask for the PIN. After the right PIN the visu does not ask again for as long as “Remember PIN” allows, and only on the same page. <a href="#visu-uhr">Clock page</a>, display off and a page change forget the PIN immediately.</p>
 
       <h3 id="visu-klingel">Doorbell, camera and intercom</h3>
-      <p>When someone rings at an <a href="#einstellungen-intercom">intercom</a>, the display turns on and the door station becomes large. If wanted, the display also plays ding-dong twice (<a href="#vorgaben-verhalten">Defaults → Behaviour → Doorbell sound</a>). The detail page or the camera widget offers live image, door open and outside light.</p>
+      <p>When someone rings at an <a href="#einstellungen-intercom">intercom</a>, the display turns on and the door station becomes large. If wanted, the display also plays ding-dong twice (<a href="#klingelton">Settings → Cameras / door station → Doorbell sound</a>). The detail page or the camera widget offers live image, door open and outside light.</p>
       <p id="visu-wecker">When a <b>Loxone alarm clock</b> rings, every display whose view shows this alarm clock turns on and beeps until the alarm clock is off. See <a href="#fehler-wecker">Display beeps with the alarm clock</a>.</p>
       <p><b>Talking</b> (<a href="#einstellungen-sip">SIP</a>, Intercom Gen1) is available in the Android app, with its own server or with a server in the network. With a server in the network the display reports itself at the first “Talk” and has to be approved under <a href="#einstellungen-sip">Settings → SIP → Displays on the network</a>. Door station and display exchange the audio directly.</p>
 
@@ -277,7 +277,7 @@ volumes:
       <h2><span class="nr">5</span>The configurator</h2>
 
       <h3 id="konfig-aufbau">Layout</h3>
-      <p>The configurator is opened at <code>http://&lt;server&gt;:8099/config</code>, on the LoxBerry via “Open panels &amp; tiles”. The views are on the left, at the top the areas Guide, Views, <a href="#vorgaben">Defaults</a>, Devices and Settings.</p>
+      <p>The configurator is opened at <code>http://&lt;server&gt;:8099/config</code>, on the LoxBerry via “Open panels &amp; tiles”. The views are on the left, at the top the areas Guide, Views, Devices and Settings. At the very top of the list of views is the <a href="#standard">standard for all views</a>.</p>
       <p>A click on a box opens the area in the configurator.</p>
         <div class="ovcols">
           <div class="ovcol"><h4>Views</h4>
@@ -288,9 +288,9 @@ volumes:
             <button class="ovbox" data-goto="pconf:aussehen"><b>Appearance</b><span>Tile set, base color, tile design (layout, tab bar, corners, border), font and sizes, style or hide single tiles, active overlay.</span></button>
             <button class="ovbox" data-goto="pconf:verhalten"><b>Behaviour</b><span>Screensaver (clock page), display off, dim at night, auto restart, remember PIN.</span></button>
           </div>
-          <div class="ovcol"><h4>Defaults, devices &amp; settings</h4>
-            <button class="ovbox" data-goto="vorgaben:appearance"><b>Defaults</b><span>Base color, font and sizes, scaling and category colors for all views that do not set them themselves.</span></button>
-            <button class="ovbox" data-goto="vorgaben:verhalten"><b>Behaviour</b><span>When the devices dim at night (trigger or sunset) and how much, display off and auto restart for all views.</span></button>
+          <div class="ovcol"><h4>Standard, devices &amp; settings</h4>
+            <button class="ovbox" data-goto="vorgaben:aussehen"><b>Standard for all views</b><span>Tile set and tile design, base color, font and sizes and category colors for all views that show “Same as standard”.</span></button>
+            <button class="ovbox" data-goto="vorgaben:verhalten"><b>Behaviour</b><span>How much the devices dim at night, night clock, display off, auto restart and gestures for all views.</span></button>
             <button class="ovbox" data-goto="settings:miniserver"><b>Miniserver</b><span>Access to the Loxone Miniserver (host, user, password). HTTPS/443.</span></button>
             <button class="ovbox" data-goto="settings:calendar"><b>Calendar &amp; weather</b><span>iCal subscription + holiday iCal, weather (Loxone weather server, otherwise Open-Meteo with the location of the Miniserver).</span></button>
             <button class="ovbox" data-goto="settings:audio"><b>Audio</b><span>Detects Audio Server, Music Server (MS4H) and Sonos4Loxone; Audio Server live data (cover/title/favorites).</span></button>
@@ -304,7 +304,7 @@ volumes:
 
       <h4 id="speichern">Save and preview</h4>
       <p>The bar at the bottom collects changes and saves them with “Save”. “Preview” shows the view with all changes in the real visu, even unsaved, and follows further changes. The preview on the device sends the view to the device; without changes it returns to the previous view after 15 minutes.</p>
-      <div class="tipp"><p><b>Empty means default:</b> In a view every empty field takes the value from the defaults. Shown in grey in the field is what then applies.</p></div>
+      <div class="tipp"><p><b>Same as standard:</b> Under Appearance a view first shows “Same as standard” for tiles, base color, font and sizes, with what then applies next to it; the fields only appear with “Own”. Otherwise every empty field takes the value from the <a href="#standard">standard for all views</a>. Shown in grey in the field is what then applies.</p></div>
     </section>
 
     <!-- ================================================================ -->
@@ -408,35 +408,29 @@ volumes:
         <dt>Remember PIN (sec.)</dt><dd>See <a href="#visu-pin">PIN</a>. 0 = ask every time.</dd>
         <dt>Gestures</dt><dd><a href="#visu-gesten">Two-finger gestures</a> on or off, which room applies outside room pages, hint icon.</dd>
       </dl>
-      <p>“Display off after”, dim at night and brighten are in the <a href="#vorgaben-verhalten">Defaults</a> and on the card of each device, which also has the <a href="#praesenz">presence sensor</a>.</p>
+      <p>“Display off after”, dim at night and brighten are in the <a href="#standard-verhalten">standard for all views</a> and on the card of each device, which also has the <a href="#praesenz">presence sensor</a>.</p>
     </section>
 
 
     <!-- ================================================================ -->
-    <section class="kap" id="vorgaben">
-      <h2><span class="nr">7</span>Defaults</h2>
-      <p>Defaults apply to every view that leaves the field empty.</p>
+    <section class="kap" id="standard">
+      <h2><span class="nr">7</span>Standard for all views</h2>
+      <p>The standard is at the very top of the list of views. It applies to every view that shows “Same as standard” or leaves the field empty. What applies to the whole house and no view overrides (night trigger, buttons for the gestures, doorbell sound) is under <a href="#einstellungen">Settings</a>.</p>
 
-      <h3 id="vorgaben-appearance">Appearance</h3>
-      <p class="ort">Defaults → <b>Appearance</b></p>
-      <p>Base color, <a href="#ansicht-aussehen">tile set</a>, font and sizes, scaling, active overlay. The same fields as under <a href="#ansicht-aussehen">Appearance</a>, only for all views.</p>
+      <h3 id="standard-aussehen">Appearance</h3>
+      <p class="ort">Views → Standard for all views → <b>Appearance</b></p>
+      <p>Tile set, tile design (layout, tab bar, corners, border), base color, language, font and sizes. The same fields as under <a href="#ansicht-aussehen">Appearance</a> of a view, only for all. In a view, tiles, base color, font and sizes first show “Same as standard”; only “Own” shows the fields. The tiles count as a whole: if a view chooses something of its own there, nothing of it comes from the standard.</p>
+      <p>Below that the <b>category colors</b>: per category a state traffic light (◐) with an active and an OK color, e.g. security red on alarm, green when everything is fine. Without the traffic light a simple color or neutral. “Default” takes the color from Loxone Config.</p>
 
-      <h3 id="vorgaben-catcolors">Category colors</h3>
-      <p class="ort">Defaults → <b>Category colors</b></p>
-      <p>Per category a state traffic light (◐) with an active and an OK color, e.g. security red on alarm, green when everything is fine. Without the traffic light a simple color or neutral. “Default” takes the color from Loxone Config.</p>
-
-      <h3 id="vorgaben-verhalten">Behaviour</h3>
-      <p class="ort">Defaults → <b>Behaviour</b></p>
+      <h3 id="standard-verhalten">Behaviour</h3>
+      <p class="ort">Views → Standard for all views → <b>Behaviour</b></p>
       <dl>
-        <dt>Night · Trigger</dt><dd>It is night as soon as one of the chosen blocks is on. Without a trigger, sunset decides (times from the Miniserver, otherwise from the weather service). A <a href="#betriebsmodus">Loxone operating mode</a> works too, once it is mapped in Loxone Config to a status block with room and category.</dd>
-        <dt>Dim at night (%)</dt><dd>How much darker the display gets at night. In the <a href="#install-android">LoxPanel app</a> this lowers the real brightness.</dd>
+        <dt>Dim at night (%)</dt><dd>How much darker the display gets at night. In the <a href="#install-android">LoxPanel app</a> this lowers the real brightness. When it is night is set under <a href="#einstellungen-nacht">Settings → Night &amp; gestures</a>.</dd>
         <dt>Brighten on touch (s)</dt><dd>At night a touch brightens the display fully for this long.</dd>
         <dt>Night clock</dt><dd>At night the <a href="#visu-uhr">clock page</a> shows only the time, dimmed, like the night display of the Loxone switches. Brightness adjustable.</dd>
         <dt>Display off after (sec.)</dt><dd>For every device without its own value. 0 = the display stays on. As long as a <a href="#praesenz">presence sensor</a> of the device reports someone, it stays bright.</dd>
         <dt>Auto-restart every (hrs.)</dt><dd>For all views that set nothing themselves.</dd>
-        <dt id="klingelton">Doorbell sound</dt><dd>Off, only in the LoxPanel app, or on all displays. In a browser it only plays if the browser allows audio without a tap; the app and <a href="#display-steuerung">Fully Kiosk</a> do. A test sound checks it. If it stays silent: <a href="#fehler-ton">No doorbell sound in the browser</a>.</dd>
-        <dt>Gestures for all views</dt><dd><a href="#visu-gesten">Two-finger gestures</a> and hint icon. For “Leave room” (double tap) and “House off” (triple tap) choose a button from Loxone Config per room, then the Loxone logic handles everything. Without a button LoxPanel switches off what is on in the room; the room climate stays untouched. Blocks with a visu password are missing from the list because a gesture cannot ask for a <a href="#visu-pin">PIN</a>.</dd>
-        <dt id="gesten-probe">Try gestures</dt><dd>The real visu at the size of a device, on the page of a room; device, view and room can be chosen. The settings apply as they currently stand in the configurator, even unsaved. The mouse plays two fingers: dragging swipes up/down or sideways, a click taps, two and three quick clicks are double and triple tap. In the <b>dry run</b> the commands of each gesture are listed below the picture and none is sent to the Miniserver. With “Really switch”, lights, shading and music react as on the device.</dd>
+        <dt>Gestures for all views</dt><dd><a href="#visu-gesten">Two-finger gestures</a> and hint icon on or off. What double and triple tap trigger is set under <a href="#einstellungen-nacht">Settings → Night &amp; gestures</a>.</dd>
       </dl>
     </section>
 
@@ -450,7 +444,7 @@ volumes:
       <p>One card per device with five rows. “Change” opens the editor of the row; the bar at the bottom saves.</p>
       <dl>
         <dt>Shows</dt><dd>Which view the device shows. A change reloads the visu on the device at once.</dd>
-        <dt>Display</dt><dd>“Display off after”, dim at night, brighten, <a href="#praesenz">presence sensor</a>. Empty takes the value from the <a href="#vorgaben">defaults</a>. For the <a href="#install-android">LoxPanel app</a> only: “Back to the front after” brings the app back after this time when another app covers it, such as the Shelly interface. “To front” in the card header does it at once. Both work only while the app is running; if another app has closed it, it has to be started again on the device.</dd>
+        <dt>Display</dt><dd>“Display off after”, dim at night, brighten, <a href="#praesenz">presence sensor</a>. Empty takes the value from the <a href="#standard">standard for all views</a>. For the <a href="#install-android">LoxPanel app</a> only: “Back to the front after” brings the app back after this time when another app covers it, such as the Shelly interface. “To front” in the card header does it at once. Both work only while the app is running; if another app has closed it, it has to be started again on the device.</dd>
         <dt>Operating modes</dt><dd>Which view appears for which <a href="#betriebsmodus">Loxone operating mode</a>.</dd>
         <dt>Technology</dt><dd>Reported screen size, target tile and scaling (with a suggestion), <a href="#display-steuerung">display control</a> for Fully Kiosk or WallPanel. Each device also has a <a href="#einstellungen-backup">diagnostics package</a> here.</dd>
         <dt>Remove</dt><dd>Takes the device off the list.</dd>
@@ -580,6 +574,9 @@ volumes:
       <p class="ort">Settings → <b>Cameras / Door station</b></p>
       <p><b>Detected cameras:</b> When opened, LoxPanel searches the Miniserver for camera blocks (Intercom Gen 1 and Gen 2), webpage blocks whose address looks like a camera image, and the motionEye plugin on the LoxBerry (address under <a href="#einstellungen-loxberry">LoxBerry plugins</a>). For intercoms it shows whether an image is coming right now. Cameras from motionEye and webpage blocks cannot be chosen as a camera pane yet.</p>
       <p>Video URL (MJPEG) and login per door station. Leave empty and LoxPanel takes the camera the Miniserver provides (entered in Loxone Config at the intercom block). One stream per camera feeds all displays and reconnects by itself. What happens when the doorbell rings: <a href="#visu-klingel">Doorbell, camera and two-way audio</a>.</p>
+      <dl>
+        <dt id="klingelton">Doorbell sound</dt><dd>Off, only in the LoxPanel app, or on all displays. In a browser it only plays if the browser allows audio without a tap; the app and <a href="#display-steuerung">Fully Kiosk</a> do. A test sound checks it. If it stays silent: <a href="#fehler-ton">No doorbell sound in the browser</a>.</dd>
+      </dl>
 
       <h3 id="einstellungen-sip">SIP (two-way audio)</h3>
       <p class="ort">Settings → <b>SIP</b></p>
@@ -601,6 +598,15 @@ volumes:
         <dt>Holiday iCal</dt><dd>Optional. Holidays are marked red in the month grid.</dd>
         <dt>Weather</dt><dd>If the system has the Loxone weather service, the weather comes from there. Otherwise from Open-Meteo, free and without an account; enter latitude and longitude for it (e.g. 47.071 / 15.439).</dd>
         <dt>Display</dt><dd>Appointments of the next days, days of weather forecast, at most this many appointments on the <a href="#visu-uhr">clock page</a>, calendar colors on or off.</dd>
+      </dl>
+
+      <h3 id="einstellungen-nacht">Night &amp; gestures</h3>
+      <p class="ort">Settings → <b>Night &amp; gestures</b></p>
+      <p>What applies to the whole house and no view overrides. How much the displays dim at night and whether gestures are on is set in the <a href="#standard-verhalten">standard for all views</a>.</p>
+      <dl>
+        <dt>Night · Trigger</dt><dd>It is night as soon as one of the chosen blocks is on. Without a trigger, sunset decides (times from the Miniserver, otherwise from the weather service). A <a href="#betriebsmodus">Loxone operating mode</a> works too, once it is mapped in Loxone Config to a status block with room and category.</dd>
+        <dt>House off and leave room</dt><dd>For “Leave room” (double tap) per room and for “House off” (triple tap) choose a button from Loxone Config, then the Loxone logic handles everything. Without a button LoxPanel switches off what is on in the room; the room climate stays untouched. Blocks with a visu password are missing from the list because a gesture cannot ask for a <a href="#visu-pin">PIN</a>.</dd>
+        <dt id="gesten-probe">Try gestures</dt><dd>The real visu at the size of a device, on the page of a room; device, view and room can be chosen. The settings apply as they currently stand in the configurator, even unsaved. The mouse plays two fingers: dragging swipes up/down or sideways, a click taps, two and three quick clicks are double and triple tap. In the <b>dry run</b> the commands of each gesture are listed below the picture and none is sent to the Miniserver. With “Really switch”, lights, shading and music react as on the device.</dd>
       </dl>
 
       <h3 id="einstellungen-grafana">Grafana</h3>
@@ -776,7 +782,7 @@ volumes:
       </ul>
 
       <h3 id="fehler-ton">No doorbell sound in the browser</h3>
-      <p>Browsers usually only play sound after a tap. The <a href="#install-android">LoxPanel app</a> and <a href="#display-steuerung">Fully Kiosk</a> allow it without one. Test it under <a href="#vorgaben-verhalten">Defaults → Behaviour</a> or with the <a href="#einstellungen-audio">test tone</a>.</p>
+      <p>Browsers usually only play sound after a tap. The <a href="#install-android">LoxPanel app</a> and <a href="#display-steuerung">Fully Kiosk</a> allow it without one. Test it under <a href="#klingelton">Settings → Cameras / door station → Doorbell sound</a> or with the <a href="#einstellungen-audio">test tone</a>.</p>
 
       <h3 id="fehler-wecker">Display beeps along with the alarm clock</h3>
       <p>A display beeps with the Loxone alarm clock if its view shows the alarm clock, even if it is not on any page: it is enough that the room and category of the alarm clock are included in the view. If a display should stay silent (e.g. in the dining room when the alarm clock rings in the bedroom), hide the alarm clock tile in its view under <a href="#ansicht-aussehen">Appearance</a> or take the alarm clock's room out of the view (<a href="#ansicht-inhalt">Content</a>). If the view consists of free pages, Appearance only shows the blocks placed there: then first place the alarm clock on a page and then hide it. It is then not visible on the display. Then it does not beep and does not switch on with the alarm clock either. The other displays and the alarm clock itself are not affected.</p>
