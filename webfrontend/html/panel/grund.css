@@ -597,6 +597,11 @@
     color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums;}
   .tile .ico,.tile .icowrap{color:var(--ico,var(--muted));}
   .tile.on .ico,.tile.on .icowrap{color:var(--ico-fixed,var(--glow));}
+  /* Offen-Farbe statt Aktiv-Farbe (warnAn: Tuer/Tor/Fenster offen ohne Kategorie-Farbe,
+     states.open -> --offen): gilt in jedem Farbschema
+     und Kachel-Set; eigene Farben je Kachel (style, --ico-fixed) gewinnen weiter. */
+  .on.warnan{--on-rgb:var(--offen-rgb,214,162,74);--glow:var(--offen,#d6a24a);--an-text:var(--offen,#d6a24a);
+    --kachel-an:rgba(var(--offen-rgb,214,162,74),var(--ov-fill,.16));}
   .tile .ico svg{width:calc(var(--ico-size,38px) * var(--ks,1));height:calc(var(--ico-size,38px) * var(--ks,1));}
   /* Positionsring: Stellung von Rollladen, Tor, Fenster und Dimmer als Bogen
      um das Icon. Der Server schickt "pos" nur fuer diese Bausteine; ohne den

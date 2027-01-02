@@ -238,7 +238,7 @@ class Ansicht:
             return wert
 
         for _var, _key in (("--glow", "active"), ("--good", "good"),
-                           ("--crit", "crit"), ("--warn", "warn")):
+                           ("--crit", "crit"), ("--warn", "warn"), ("--offen", "open")):
             _wert = _gewaehlt(_key)
             if _wert:
                 v[_var] = _wert
@@ -275,7 +275,7 @@ class Ansicht:
         # Zustands-Farben zusaetzlich als R,G,B-Tripel, damit das Aktiv-Overlay
         # (Fuellung/Rahmen) die konfigurierte Farbe mit variabler Deckkraft nutzt.
         for skey, rvar in (("active", "--on-rgb"), ("good", "--good-rgb"),
-                           ("crit", "--crit-rgb"), ("warn", "--warn-rgb")):
+                           ("crit", "--crit-rgb"), ("warn", "--warn-rgb"), ("open", "--offen-rgb")):
             rgb = _hex_rgb(_gewaehlt(skey))
             if rgb:
                 v[rvar] = rgb
@@ -514,7 +514,7 @@ class Ansicht:
                          if isinstance(x, str)][:4],
             "ui": ui,
             "states": {k: v for k, v in (raw.get("states") or {}).items()
-                       if k in ("active", "good", "warn", "crit")},
+                       if k in ("active", "good", "warn", "crit", "open")},
             "tiles": raw.get("tiles") if isinstance(raw.get("tiles"), dict) else {},
             "hide": [u for u in (raw.get("hide") or [])
                      if isinstance(u, str) and u in self.controls],

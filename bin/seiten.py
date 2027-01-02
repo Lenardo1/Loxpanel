@@ -50,6 +50,13 @@ KACHEL_BREIT_TYPEN = frozenset({"AudioZone", "AudioZoneV2", "IRoomControllerV2",
 _ANALOG = {"InfoOnlyAnalog", "Slider", "UpDownAnalog", "Meter", "TextState", "InfoOnlyText",
            "Hourcounter", "EFM", "EnergyManager2", "PvProductionForecast", "SteakThermo"}
 
+# Tuer, Tor und Fenster ohne eigene Kategorie-Farbe: Standard-Ampel wie bei den
+# Kategorie-Farben, offen = Offen-Farbe der Ansicht (states.open, Standard orange;
+# warnAn, Visu .on.warnan), geschlossen = OK (tone "good", gruen). Eine
+# Kategorie-Farbe oder -Ampel und Farben je Kachel gelten weiter. Tueren sind
+# in Loxone Fenster-Bausteine oder Teil der Fensterueberwachung.
+_WARN_AN = frozenset({"Gate", "Window", "WindowMonitor"})
+
 # Trenner, die nach dem Streichen des Raumnamens am Rand eines Kachelnamens
 # haengen blieben ("Licht - Wohnzimmer" -> "Licht")
 _NAMEN_TRENNER = frozenset({"-", "–", "—", "·", "/", ",", ":", "|"})
@@ -384,6 +391,7 @@ class Seiten:
         # Anzeigen, Zentralbausteine und Bausteine mit eigenem tone (Rauch/…)
         # bleiben unberuehrt.
         cs = self._cat_states(c.get("cat"))
+        self._warn_an(t, c, it)
         if cs and t not in _ANALOG and not (t or "").startswith("Central") and not it.get("tone"):
             rgb = _hex_rgb(cs.get("on") if it.get("on") else cs.get("off"))
             if rgb:
@@ -396,6 +404,18 @@ class Seiten:
                 st.setdefault("bg", "rgba(%s,var(--ov-fill,.16))" % rgb)
                 st.setdefault("border", "rgba(%s,var(--ov-bord,.55))" % rgb)
         return self._apply_tile_style(it, uuid, prof)
+
+    def _warn_an(self, t: str | None, c: dict, it: dict) -> None:
+        """Standard-Ampel fuer Tuer, Tor und Fenster (_WARN_AN): offen in der
+        Offen-Farbe, geschlossen in der OK-Farbe. Mit Kategorie-Farbe oder
+        -Ampel und bei eigenem tone bleibt die Kachel, wie sie ist."""
+        if (t not in _WARN_AN or it.get("tone")
+                or self._cat_entry(c.get("cat")) is not None):
+            return
+        if it.get("on"):
+            it["warnAn"] = True
+        else:
+            it["tone"] = "good"
 
     def _apply_tile_style(self, it: dict, uuid: str, prof: dict | None) -> dict:
         """Pro-Kachel-Overrides (Farben/Icon/Schrift/Breite) aus dem Panel-Profil."""

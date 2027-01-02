@@ -128,6 +128,14 @@ function bindAppearance(p){
         markDirty(); };
       document.querySelectorAll('.akzSw').forEach(b=>{ b.onclick=()=>setAkz(b.dataset.akz); });
       const ac=$('#fAkzCustom'); if(ac) ac.oninput=()=>setAkz(ac.value.toLowerCase());
+      // Farbe fuer offen (Tuer, Tor, Fenster)
+      const setOffen=v=>{ p.states=p.states||{};
+        if(v) p.states.open=v; else delete p.states.open;
+        const ov=$('#fOffenVal'); if(ov) ov.textContent=v||T('Standard');
+        const oi=$('#fOffen'); if(oi && !v) oi.value=OFFEN_STANDARD;
+        markDirty(); };
+      const oi=$('#fOffen'); if(oi) oi.oninput=()=>setOffen(oi.value.toLowerCase());
+      const oc=$('#fOffenClr'); if(oc) oc.onclick=()=>setOffen('');
       const ax=$('#fAkzClr'); if(ax) ax.onclick=()=>setAkz(''); }
     { const c=$('#fBaseCustom'); if(c) c.oninput=()=>setBase(c.value); } }
 }
@@ -314,7 +322,7 @@ const AKZENT_FARBEN=[{n:'Kupfer',v:'#c8885a'},{n:'Gold',v:'#d6a84e'},{n:'Sand',v
 function akzentField(p){
   const cur=String(((p.states||{}).active)||'').toLowerCase();
   return '<div class="field" style="max-width:none">'+
-    '<p class="note" style="margin:0 0 8px">'+T('Farbe für alles, was „an“ ist: Licht an, Fenster offen, Bewohner da, aktive Seite unten.')+'</p>'+
+    '<p class="note" style="margin:0 0 8px">'+T('Farbe für alles, was „an“ ist: Licht an, Bewohner da, aktive Seite unten.')+'</p>'+
     '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">'+
       AKZENT_FARBEN.map(c=>'<button type="button" class="akzSw" data-akz="'+esc(c.v)+'" title="'+esc(T(c.n))+'" '+
         'aria-pressed="'+(cur===c.v?'true':'false')+'" style="width:46px;height:46px;border-radius:50%;padding:0;cursor:pointer;'+
@@ -323,7 +331,21 @@ function akzentField(p){
         'style="width:46px;height:46px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--bg);cursor:pointer">'+
       '<button type="button" class="minibtn" id="fAkzClr" style="height:46px">'+T('Standard')+'</button>'+
     '</div><span class="cval" id="fAkzVal" style="display:block;margin-top:6px;font-size:13px">'+
-      esc(((AKZENT_FARBEN.find(c=>c.v===cur)||{}).n)||cur||T('Standard'))+'</span></div>';
+      esc(((AKZENT_FARBEN.find(c=>c.v===cur)||{}).n)||cur||T('Standard'))+'</span>'+
+    offenFeld(p)+'</div>';
+}
+// Farbe fuer offen (states.open): Tuer, Tor und Fenster ohne eigene Kategorie-Farbe;
+// geschlossen nimmt die OK-Farbe. Eine Kategorie-Ampel geht vor.
+const OFFEN_STANDARD='#d6a24a';
+function offenFeld(p){
+  const cur=String(((p.states||{}).open)||'').toLowerCase();
+  return '<p class="note" style="margin:14px 0 8px">'+T('Farbe für offene Türen, Tore und Fenster. Geschlossen zeigen sie grün. Eine Ampel bei den Kategorie-Farben geht vor.')+'</p>'+
+    '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">'+
+      '<input type="color" id="fOffen" title="'+esc(T('Eigene Farbe'))+'" value="'+esc(cur&&cur[0]==='#'?cur:OFFEN_STANDARD)+'" '+
+        'style="width:46px;height:46px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--bg);cursor:pointer">'+
+      '<button type="button" class="minibtn" id="fOffenClr" style="height:46px">'+T('Standard')+'</button>'+
+      '<span class="cval" id="fOffenVal" style="font-size:13px">'+esc(cur||T('Standard'))+'</span>'+
+    '</div>';
 }
 function baseRing(an){ return an?'box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--accent);':''; }
 function baseField(ui){
