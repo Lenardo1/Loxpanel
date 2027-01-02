@@ -21,10 +21,20 @@ function panelControls(p){
     (rs.length ? rs.includes(c.room) : true) &&
     (cs.length ? cs.includes(c.cat) : true));
 }
+// Passt ein Baustein zur Suche (q schon klein geschrieben): Name, Raum, Art und
+// Loxone-Kategorie - wie die Bausteinauswahl (auswahl.js). Wer "Audio" sucht,
+// findet so die Zonen von Musik- und Audioserver, auch wenn "Audio" weder im
+// Namen noch im Raum steht.
+function bausteinPasst(c, q){
+  if(!q) return true;
+  const kat=((META.cats||[]).find(k=>k.uuid===c.cat)||{}).name||'';
+  const art=(typeof bausteinArt==='function') ? bausteinArt(c) : '';
+  return [c.name, c.roomName, art, kat, c.type].some(t=>String(t||'').toLowerCase().includes(q));
+}
 function renderTileList(){
   const box=$('#tiles'); if(!box) return;
-  const p=PANELS[cur]; const q=(($('#tileSearch')||{}).value||'').toLowerCase();
-  const list=panelControls(p).filter(c=>c.name.toLowerCase().includes(q)||(c.roomName||'').toLowerCase().includes(q));
+  const p=PANELS[cur]; const q=(($('#tileSearch')||{}).value||'').trim().toLowerCase();
+  const list=panelControls(p).filter(c=>bausteinPasst(c, q));
   box.innerHTML='';
   if(!list.length){ box.innerHTML='<div class="muted">'+(((p.rooms&&p.rooms.length)||(p.cats&&p.cats.length))?'keine Kacheln im gewählten Raum-/Kategorie-Filter':'nichts gefunden')+'</div>'; return; }
   list.slice(0,400).forEach(c=>{
