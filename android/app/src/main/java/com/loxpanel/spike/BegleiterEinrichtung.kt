@@ -43,20 +43,24 @@ class BegleiterEinrichtung : Activity() {
         super.onCreate(savedInstanceState)
         val pr = getSharedPreferences("begleiter", Context.MODE_PRIVATE)
         val spalte = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(24), dp(24), dp(24), dp(24)) }
-        spalte.addView(text("Begleit-Tablet", 22f, true))
-        spalte.addView(text("LoxPanel läuft auf diesem Tablet nur im Hintergrund, vorn bleibt eine andere App " +
+        spalte.addView(text(tx("Begleit-Tablet", "Companion tablet"), 22f, true))
+        spalte.addView(text(tx("LoxPanel läuft auf diesem Tablet nur im Hintergrund, vorn bleibt eine andere App " +
             "(z. B. die Loxone-App). LoxPanel blendet dort das Wetter ein, schaltet das Display über den " +
             "Bewegungsmelder und arbeitet als BLE-Scanner. Eingestellt wird das im LoxPanel-Konfigurator " +
-            "unter Geräte → „Begleit-Tablets“.", 15f, false))
+            "unter Geräte → „Begleit-Tablets“.",
+            "LoxPanel only runs in the background on this tablet; another app stays in front " +
+            "(e.g. the Loxone app). LoxPanel shows the weather on top of it, switches the display via the " +
+            "motion sensor and works as a BLE scanner. This is set up in the LoxPanel configurator " +
+            "under Devices → “Companion tablets”."), 15f, false))
 
-        spalte.addView(text("Adresse des LoxPanel-Servers", 15f, true))
-        server = feld(pr.getString("server", "") ?: "", "z. B. 192.168.1.10:${Visu.PORT}")
+        spalte.addView(text(tx("Adresse des LoxPanel-Servers", "Address of the LoxPanel server"), 15f, true))
+        server = feld(pr.getString("server", "") ?: "", tx("z. B. ", "e.g. ") + "192.168.1.10:${Visu.PORT}")
         spalte.addView(server)
-        spalte.addView(text("Name dieses Tablets (so erscheint es im Konfigurator)", 15f, true))
-        name = feld(pr.getString("name", "") ?: "", "z. B. Flur")
+        spalte.addView(text(tx("Name dieses Tablets (so erscheint es im Konfigurator)", "Name of this tablet (as shown in the configurator)"), 15f, true))
+        name = feld(pr.getString("name", "") ?: "", tx("z. B. Flur", "e.g. Hallway"))
         spalte.addView(name)
 
-        spalte.addView(text("Berechtigungen", 18f, true))
+        spalte.addView(text(tx("Berechtigungen", "Permissions"), 18f, true))
         schritte = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         spalte.addView(schritte)
 
@@ -64,11 +68,11 @@ class BegleiterEinrichtung : Activity() {
         spalte.addView(stand)
         val knoepfe = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.END }
         knoepfe.addView(Button(this).apply {
-            text = "Begleit-Modus beenden"
+            text = tx("Begleit-Modus beenden", "Leave companion mode")
             setOnClickListener { beenden() }
         })
         knoepfe.addView(Button(this).apply {
-            text = "Speichern und starten"
+            text = tx("Speichern und starten", "Save and start")
             setOnClickListener { starten() }
         })
         spalte.addView(knoepfe)
@@ -86,39 +90,47 @@ class BegleiterEinrichtung : Activity() {
 
     private fun schritteListe(): List<Schritt> {
         val l = ArrayList<Schritt>()
-        l += Schritt("Über anderen Apps einblenden", "für das Wetterfeld über der Loxone-App",
-            Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(this), "Erlauben") {
+        l += Schritt(tx("Über anderen Apps einblenden", "Display over other apps"), tx("für das Wetterfeld über der Loxone-App", "for the weather box over the Loxone app"),
+            Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(this), tx("Erlauben", "Allow")) {
             startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
         }
         val vorne = mutableListOf(Manifest.permission.ACCESS_FINE_LOCATION)
         if (Build.VERSION.SDK_INT >= 31) vorne += Manifest.permission.BLUETOOTH_SCAN
         if (Build.VERSION.SDK_INT >= 33) vorne += Manifest.permission.POST_NOTIFICATIONS
-        l += Schritt("Standort, Bluetooth, Benachrichtigungen", "für den BLE-Scanner (Android verlangt dafür den Standort)",
-            vorne.all { erlaubt(it) }, "Erlauben") { requestPermissions(vorne.toTypedArray(), 1) }
+        l += Schritt(tx("Standort, Bluetooth, Benachrichtigungen", "Location, Bluetooth, notifications"),
+            tx("für den BLE-Scanner (Android verlangt dafür den Standort)", "for the BLE scanner (Android requires location for it)"),
+            vorne.all { erlaubt(it) }, tx("Erlauben", "Allow")) { requestPermissions(vorne.toTypedArray(), 1) }
         if (Build.VERSION.SDK_INT >= 29) {
-            l += Schritt("Standort „Immer erlauben“", "damit der Scanner auch nach einem Neustart im Hintergrund startet",
-                erlaubt(Manifest.permission.ACCESS_BACKGROUND_LOCATION), "Erlauben") {
-                if (!erlaubt(Manifest.permission.ACCESS_FINE_LOCATION)) stand.text = "Zuerst „Standort, Bluetooth …“ erlauben."
+            l += Schritt(tx("Standort „Immer erlauben“", "Location “Allow all the time”"),
+                tx("damit der Scanner auch nach einem Neustart im Hintergrund startet", "so the scanner also starts in the background after a restart"),
+                erlaubt(Manifest.permission.ACCESS_BACKGROUND_LOCATION), tx("Erlauben", "Allow")) {
+                if (!erlaubt(Manifest.permission.ACCESS_FINE_LOCATION)) stand.text = tx("Zuerst „Standort, Bluetooth …“ erlauben.", "First allow “Location, Bluetooth …”.")
                 else requestPermissions(arrayOf(Manifest.permission.ACCESS_BACKGROUND_LOCATION), 2)
             }
         }
         val pm = getSystemService(POWER_SERVICE) as PowerManager
-        l += Schritt("Akku-Optimierung aus", "damit Android LoxPanel nicht schlafen legt",
-            Build.VERSION.SDK_INT < 23 || pm.isIgnoringBatteryOptimizations(packageName), "Ausnehmen") {
+        l += Schritt(tx("Akku-Optimierung aus", "Battery optimization off"), tx("damit Android LoxPanel nicht schlafen legt", "so Android does not put LoxPanel to sleep"),
+            Build.VERSION.SDK_INT < 23 || pm.isIgnoringBatteryOptimizations(packageName), tx("Ausnehmen", "Exempt")) {
             startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName")))
         }
         val dpm = getSystemService(DEVICE_POLICY_SERVICE) as DevicePolicyManager
         val admin = ComponentName(this, LockAdmin::class.java)
-        l += Schritt("Display ausschalten dürfen", "Geräteadministrator, nur „Bildschirm sperren“ – für Display aus per Bewegungsmelder",
-            dpm.isAdminActive(admin), "Aktivieren") {
+        l += Schritt(tx("Display ausschalten dürfen", "Allow turning the display off"),
+            tx("Geräteadministrator, nur „Bildschirm sperren“ – für Display aus per Bewegungsmelder",
+                "Device admin, only “Lock screen” – for display off via motion sensor"),
+            dpm.isAdminActive(admin), tx("Aktivieren", "Activate")) {
             startActivity(Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN)
                 .putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, admin)
-                .putExtra(DevicePolicyManager.EXTRA_ADD_EXPLANATION, "LoxPanel schaltet das Display aus, wenn der Bewegungsmelder niemanden sieht."))
+                .putExtra(DevicePolicyManager.EXTRA_ADD_EXPLANATION, tx("LoxPanel schaltet das Display aus, wenn der Bewegungsmelder niemanden sieht.",
+                    "LoxPanel turns the display off when the motion sensor sees nobody.")))
         }
         val dienste = Settings.Secure.getString(contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES) ?: ""
-        l += Schritt("Bedienungshilfe „LoxPanel“ (optional)", "blendet das Wetter aus, wenn das Menü der Loxone-App offen ist. " +
-            "Dort unter „Installierte Apps“ → LoxPanel einschalten.",
-            dienste.contains("$packageName/"), "Öffnen") { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
+        l += Schritt(tx("Bedienungshilfe „LoxPanel“ (optional)", "Accessibility service “LoxPanel” (optional)"),
+            tx("blendet das Wetter aus, wenn das Menü der Loxone-App offen ist. " +
+                "Dort unter „Installierte Apps“ → LoxPanel einschalten.",
+                "hides the weather while the Loxone app menu is open. " +
+                "Turn on LoxPanel there under “Installed apps”."),
+            dienste.contains("$packageName/"), tx("Öffnen", "Open")) { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
         return l
     }
 
@@ -149,16 +161,19 @@ class BegleiterEinrichtung : Activity() {
     private fun starten() {
         val s = Visu.serverEingabe(server.text.toString())
         val n = name.text.toString().trim()
-        if (s == null) { stand.text = "Bitte die Adresse des LoxPanel-Servers eintragen, z. B. 192.168.1.10:${Visu.PORT}."; return }
-        if (!Regex("^[\\wäöüÄÖÜß .\\-]{1,40}$").matches(n)) { stand.text = "Bitte einen Namen eintragen (Buchstaben, Zahlen, Leerzeichen)."; return }
+        if (s == null) { stand.text = tx("Bitte die Adresse des LoxPanel-Servers eintragen, z. B. ", "Please enter the address of the LoxPanel server, e.g. ") +
+            "192.168.1.10:${Visu.PORT}."; return }
+        if (!Regex("^[\\wäöüÄÖÜß .\\-]{1,40}$").matches(n)) { stand.text = tx("Bitte einen Namen eintragen (Buchstaben, Zahlen, Leerzeichen).", "Please enter a name (letters, digits, spaces)."); return }
         // Voreinstellungen beim ersten Mal: Loxone-App nach dem Hochfahren öffnen, Weckdienst an
         val sa = getSharedPreferences("startapp", Context.MODE_PRIVATE)
         if (sa.getString("paket", "").isNullOrEmpty() && installiert("com.loxone.kerberos"))
             sa.edit().putString("paket", "com.loxone.kerberos").apply()
         if (!WachDienst.an(this)) WachDienst.setzen(this, true)
         BegleiterDienst.setzen(this, Intent().putExtra("begleiterServer", s).putExtra("begleiterName", n))
-        stand.text = "Gespeichert. „$n“ meldet sich gleich im LoxPanel-Konfigurator unter Geräte → „Begleit-Tablets“. " +
-            "Dort Wetter, Farbe und BLE-Scanner einstellen."
+        stand.text = tx("Gespeichert. „$n“ meldet sich gleich im LoxPanel-Konfigurator unter Geräte → „Begleit-Tablets“. " +
+            "Dort Wetter, Farbe und BLE-Scanner einstellen.",
+            "Saved. “$n” will appear shortly in the LoxPanel configurator under Devices → “Companion tablets”. " +
+            "Set weather, color and BLE scanner there.")
         // die eingestellte App nach vorn
         StartApp.oeffnen(this)
     }

@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Englisch für alle Geräte, die nicht auf Deutsch stehen; Deutsch in values-de -->
 <resources>
-    <string name="lox_sicht_beschreibung">LoxPanel blendet das Wetter über der Loxone-App aus, wenn dort das Menü oder eine Detailansicht offen ist. Beobachtet nur die Loxone-App.</string>
+    <string name="lox_sicht_beschreibung">LoxPanel hides the weather over the Loxone app while its menu or a detail view is open. Only watches the Loxone app.</string>
 </resources>

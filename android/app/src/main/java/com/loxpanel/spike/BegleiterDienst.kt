@@ -162,10 +162,10 @@ class BegleiterDienst : Service() {
         val kanal = "loxpanel-begleiter"
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             (getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).createNotificationChannel(
-                NotificationChannel(kanal, "Begleit-Tablet", NotificationManager.IMPORTANCE_MIN))
+                NotificationChannel(kanal, tx("Begleit-Tablet", "Companion tablet"), NotificationManager.IMPORTANCE_MIN))
         }
         val b = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) Notification.Builder(this, kanal)
         else @Suppress("DEPRECATION") Notification.Builder(this)
-        return b.setSmallIcon(android.R.drawable.ic_menu_manage).setContentTitle("Begleit-Tablet").setOngoing(true).build()
+        return b.setSmallIcon(android.R.drawable.ic_menu_manage).setContentTitle(tx("Begleit-Tablet", "Companion tablet")).setOngoing(true).build()
     }
 }

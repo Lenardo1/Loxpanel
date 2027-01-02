@@ -38,6 +38,8 @@ function e(s){return (s==null?'':String(s)).replace(/[&<>"']/g,c=>({'&':'&amp;',
 function ico(d,k){return (d.icons&&d.icons[k])||'';}
 function zeigen(d){
   const c=d.cur||{};
+  const w=d.texte||{};
+  document.querySelector('#lang h1').textContent=w.titel||'Wetter';
   document.getElementById('ki').innerHTML=ico(d,c.icon);
   document.getElementById('kt').textContent=c.t||'';
   document.getElementById('ka').textContent=c.desc||'';
@@ -49,7 +51,7 @@ function zeigen(d){
   document.getElementById('tage').innerHTML=(d.days||[]).map(t=>
     '<div class="tag"><div class="n">'+e(t.name)+'</div><div class="ico">'+ico(d,t.icon)+'</div>'+
     '<div class="mm">'+e(t.max)+' <span>'+e(t.min)+'</span></div><div class="d">'+e(t.desc)+'</div>'+
-    (t.pop!=null?'<div class="r">'+e(t.pop)+' % Regen</div>':'')+'</div>').join('');
+    (t.pop!=null?'<div class="r">'+e(t.pop)+' % '+e(w.regen||'Regen')+'</div>':'')+'</div>').join('');
   requestAnimationFrame(messen);
 }
 function messen(){ const k=document.getElementById('kurz');

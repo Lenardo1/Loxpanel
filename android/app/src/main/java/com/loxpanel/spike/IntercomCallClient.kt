@@ -51,7 +51,7 @@ class IntercomCallClient(private val ctx: Context) : IntercomCalls {
     private fun reply(json: JSONObject): IntercomReply {
         val state = json.optString("state", "error")
         if (state !in listOf("idle", "connecting", "connected", "ending", "error")) {
-            throw IOException("Ungültiger Gesprächsstatus")
+            throw IOException(tx("Ungültiger Gesprächsstatus", "Invalid call status"))
         }
         val media = json.optJSONObject("media")?.let {
             val host = it.optString("remoteHost")
@@ -60,11 +60,11 @@ class IntercomCallClient(private val ctx: Context) : IntercomCalls {
             val payload = it.optInt("payloadType", -1)
             if (host.isBlank() || port !in 1..65535 || codec !in listOf("PCMA", "PCMU") ||
                 payload !in 0..127 || it.optInt("sampleRate") != 8000 || it.optInt("ptime") != 20) {
-                throw IOException("Die Türstation nennt kein unterstütztes Audioformat")
+                throw IOException(tx("Die Türstation nennt kein unterstütztes Audioformat", "The door station offers no supported audio format"))
             }
             IntercomMedia(host, port, codec, payload)
         }
-        if (state == "connected" && media == null) throw IOException("Die Audioadresse der Türstation fehlt")
+        if (state == "connected" && media == null) throw IOException(tx("Die Audioadresse der Türstation fehlt", "The audio address of the door station is missing"))
         return IntercomReply(state, json.optString("message"), media)
     }
 
@@ -91,8 +91,9 @@ class IntercomCallClient(private val ctx: Context) : IntercomCalls {
             val input = if (code in 200..299) con.inputStream else con.errorStream
             val text = input?.bufferedReader(Charsets.UTF_8)?.use { it.readText() } ?: ""
             val json = try { JSONObject(text) } catch (e: Exception) {
-                throw IOException(if (eigener) "Der lokale Gesprächsdienst antwortet nicht"
-                    else "Der Server im Netz kennt kein Gegensprechen für Displays (LoxPanel aktualisieren)")
+                throw IOException(if (eigener) tx("Der lokale Gesprächsdienst antwortet nicht", "The local call service does not answer")
+                    else tx("Der Server im Netz kennt kein Gegensprechen für Displays (LoxPanel aktualisieren)",
+                        "The server on the network has no intercom for displays (update LoxPanel)"))
             }
             if (code !in 200..299 || !json.optBoolean("ok")) {
                 throw IOException(json.optString("message").ifBlank {
