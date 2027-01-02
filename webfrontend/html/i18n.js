@@ -1540,7 +1540,10 @@
       'Nichts gefunden': 'Nothing found',
       'Die Anleitung konnte nicht geladen werden': 'The guide could not be loaded',
       "Ohne Vorschlag, nur Kennung": "Without suggestion, identifier only",
-      "← Zurück": "← Back"
+      "← Zurück": "← Back",
+      // Visu-Sprache (Ansicht → Allgemein)
+      'Texte der Visu: Deutsch bei Standard/Deutsch, sonst Englisch. Datum & Uhr folgen der gewählten Sprache. Namen aus dem Miniserver bleiben, wie sie sind.':
+        'Visu texts: German for Default/German, English otherwise. Date & clock follow the selected language. Names from the Miniserver stay as they are.'
     }
   };
 
