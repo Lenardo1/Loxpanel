@@ -99,7 +99,7 @@ class Seiten:
             # Die Uhr-Seite zeigt nur an — Navigation und Steuer-Buttons haetten
             # dort keine Wirkung (ein Tipp weckt das Panel) und wuerden Platz
             # kosten. Deshalb hier raus, statt sie im Panel zu ignorieren.
-            for k in ("nav", "controls", "secured"):
+            for k in ("nav", "controls", "kopfTaste", "secured"):
                 it.pop(k, None)
             # Kurzname (eigene Version): tiles[uuid].kurz, z. B. "Fenster" statt "Fensterueberwachung"
             tov = (((prof or {}).get("tiles") or {}).get(u)) or {}
@@ -330,6 +330,15 @@ class Seiten:
         fn = bausteine.kachel_fuer(t)
         if fn:
             fn(self, uuid, c, it)
+        # Schieber/Knopf oben rechts und ‹ › der Lichtsteuerung nur, wenn die
+        # Ansicht sie will (Aussehen -> Anzeige, ui.kachelTasten); sonst bleibt
+        # die Kachel wie bisher
+        if not ((prof or {}).get("kachelTasten") or ((prof or {}).get("ui") or {}).get("kachelTasten")):
+            it.pop("kopfTaste", None)
+            if it.pop("stimmungTasten", None):
+                it.pop("controls", None)
+        else:
+            it.pop("stimmungTasten", None)
         # Warnen (eigene Version): Vorgaben ui.warnen {uuid: "an"|"aus"} -> rot, wenn der
         # Baustein an (z. B. Fenster offen, Regenwarnung) bzw. aus ist (Alarmanlage unscharf)
         wr = ((self.theme.get("ui") or {}).get("warnen") or {}).get(uuid)
@@ -367,8 +376,8 @@ class Seiten:
             it.pop("subInfo", None)
             if "bigSub" in it:
                 it["bigSub"] = SPERRE_KURZ
-            it.pop("cmd", None)
-            it.pop("controls", None)
+            for k in ("cmd", "controls", "kopfTaste"):
+                it.pop(k, None)
             it.setdefault("nav", {"view": "control", "id": uuid})
         # Kategorie-Ampel: Bausteine mit an/aus-Zustand einer Kategorie mit
         # Zustandsfarben leuchten aktiv (on-Farbe) bzw. ok (off-Farbe). Analoge
