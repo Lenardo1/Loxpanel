@@ -73,6 +73,7 @@
       '„Wie Standard“ übernimmt, was unter „Standard für alle Ansichten“ steht. „Eigene“ stellt es nur für diese Ansicht ein.': '“Same as standard” takes what is set under “Standard for all views”. “Own” sets it for this view only.',
       'Eigene': 'Own',
       'gilt: {w}': 'applies: {w}',
+      'Übernommen von „Standard für alle Ansichten“. Antippen, um es nur für diese Ansicht zu ändern.': 'Taken from “Default for all views”. Tap to change it for this view only.',
       'Icon': 'Icon',
       'Ein leeres Feld übernimmt den Standard für alle Ansichten, sonst den des Kachel-Aufbaus; grau steht, was dann gilt.': 'An empty field takes the standard for all views, otherwise that of the tile layout; shown in grey is what then applies.',
       'Nacht & Gesten': 'Night & gestures',

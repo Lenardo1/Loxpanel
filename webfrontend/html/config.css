@@ -138,6 +138,10 @@
   .segmode{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:2px 0 14px;}
   .segmode button{border:0;background:transparent;color:var(--muted);padding:7px 16px;cursor:pointer;font-size:13px;font-family:inherit;}
   .segmode button.on{background:rgba(224,162,77,.16);color:var(--fg);}
+  .wst-std{cursor:pointer;border:1px dashed var(--line);border-radius:10px;padding:10px 12px;margin-bottom:6px;}
+  .wst-std:hover,.wst-std:focus{border-color:var(--accent);outline:none;}
+  .wst-std fieldset{border:0;padding:0;margin:0;min-width:0;opacity:.45;pointer-events:none;}
+  .wst-std-tipp{font-size:12.5px;color:var(--accent);margin-bottom:8px;}
   .sizes .field{max-width:120px;}
   .row2{display:flex;gap:12px;flex-wrap:wrap;}
   /* Herkunft eines Werts (Schritt 6): was gilt und woher, "× zurücksetzen" */
