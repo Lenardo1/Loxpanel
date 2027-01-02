@@ -11,13 +11,17 @@
 
       <h3 id="was-ist">Was LoxPanel ist</h3>
       <p>LoxPanel verbindet sich per WebSocket mit dem Miniserver, liest Räume, Kategorien und Bausteine selbst ein und zeigt sie als Kacheln. Man legt keine Bedienelemente von Hand an. Im Konfigurator bestimmt man nur, welches Gerät was zeigt und wie es aussieht. Alles läuft im eigenen Netz, ohne Cloud und ohne Konto.</p>
-      <p>Es gibt drei Wege, LoxPanel zu betreiben. Die Visu ist überall dieselbe:</p>
-      <ul>
-        <li><b>LoxBerry-Plugin (Docker):</b> ein zentraler Server für beliebig viele Displays. → <a href="#install-loxberry">Installation</a></li>
-        <li><b>Android-App:</b> der Server läuft in der App auf dem Tablet, ohne LoxBerry. Die App kann auch nur die Visu eines Servers im Netz zeigen. → <a href="#install-android">Installation</a></li>
-        <li><b>Docker</b> auf einem anderen Rechner (Portainer, compose). → <a href="#install-docker">Installation</a></li>
-      </ul>
-      <p>Ein Linux-Wandpanel bekommt zusätzlich den kleinen <a href="#install-agent">Panel-Agent</a>, der Chromium im Kiosk startet und das Display schaltet.</p>
+
+      <p>Wo der Server läuft und wie die Displays ihn nutzen, steht gleich unten unter <a href="#betriebsarten">Plugin, App oder beides</a>.</p>
+
+      <h3 id="betriebsarten">Plugin, App oder beides</h3>
+      <p>Das Herz von LoxPanel ist der Server. Er spricht mit dem Miniserver und liefert Visu und Konfigurator. Die Visu ist überall dieselbe, es ändert sich nur, wo der Server läuft und wo man einrichtet:</p>
+      <dl>
+        <dt>Nur LoxBerry-Plugin</dt><dd>Der Server läuft auf dem LoxBerry, für beliebig viele Displays. Jedes Display öffnet die Visu im Browser, <code>http://&lt;LoxBerry&gt;:8099/?panel=&lt;kennung&gt;</code>. Eingerichtet wird alles an einer Stelle, im Konfigurator am LoxBerry. Ein Browser kann das Display aber nicht ein- und ausschalten; das übernimmt am Linux-Wandpanel der <a href="#install-agent">Panel-Agent</a>, am Tablet die App. → <a href="#install-loxberry">Installation</a></dd>
+        <dt>Plugin und App („Im Netz“)</dt><dd>Der Server bleibt auf dem LoxBerry, die App auf dem Tablet ist der Bildschirm. Sie schaltet das Display bei Klingel, Präsenz und nachts, startet nach dem Booten, zeigt Vollbild und kann an der Intercom gegensprechen. Eingerichtet wird weiter nur am LoxBerry. Gut bei mehreren Displays und für Tablets in einem eigenen Netz. → <a href="#install-android">Installation</a></dd>
+        <dt>Nur App („Auf diesem Gerät“)</dt><dd>Der Server läuft in der App auf dem Tablet, ohne LoxBerry. Der Konfigurator liegt dann auf dem Tablet, <code>http://&lt;IP des Tablets&gt;:8099/config</code>. Am einfachsten für ein einzelnes Tablet; jedes weitere Tablet mit eigenem Server richtet man für sich ein. → <a href="#install-android">Installation</a></dd>
+      </dl>
+      <p>Statt auf dem LoxBerry kann der Server auch in <a href="#install-docker">Docker</a> auf einem anderen Rechner laufen, das verhält sich wie das Plugin. Wechseln geht jederzeit: In der App auf der Uhr-Seite den Finger drei Sekunden liegen lassen, dann „Server ändern“. Die Einstellungen nimmt man über die <a href="#einstellungen-backup">Sicherung</a> mit.</p>
 
       <h3 id="begriffe">Begriffe</h3>
       <dl class="begriffe">

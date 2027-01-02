@@ -12,13 +12,17 @@
 
       <h3 id="was-ist">What LoxPanel is</h3>
       <p>LoxPanel connects to the Miniserver via WebSocket, reads rooms, categories and blocks by itself and shows them as tiles. You do not create controls by hand. In the configurator you only decide which device shows what and how it looks. Everything runs in your own network, without cloud and without an account.</p>
-      <p>There are three ways to run LoxPanel. The visu is the same everywhere:</p>
-      <ul>
-        <li><b>LoxBerry plugin (Docker):</b> one central server for any number of displays. → <a href="#install-loxberry">Installation</a></li>
-        <li><b>Android app:</b> the server runs inside the app on the tablet, without LoxBerry. The app can also just show the visu of a server in the network. → <a href="#install-android">Installation</a></li>
-        <li><b>Docker</b> on another computer (Portainer, compose). → <a href="#install-docker">Installation</a></li>
-      </ul>
-      <p>A Linux wall panel additionally gets the small <a href="#install-agent">panel agent</a>, which starts Chromium in kiosk mode and switches the display.</p>
+
+      <p>Where the server runs and how the displays use it is described right below under <a href="#betriebsarten">Plugin, app or both</a>.</p>
+
+      <h3 id="betriebsarten">Plugin, app or both</h3>
+      <p>The heart of LoxPanel is the server. It talks to the Miniserver and delivers visu and configurator. The visu is the same everywhere, only where the server runs and where you set things up changes:</p>
+      <dl>
+        <dt>LoxBerry plugin only</dt><dd>The server runs on the LoxBerry, for any number of displays. Every display opens the visu in the browser, <code>http://&lt;LoxBerry&gt;:8099/?panel=&lt;id&gt;</code>. Everything is set up in one place, in the configurator on the LoxBerry. A browser cannot switch the display on and off, though; on a Linux wall panel the <a href="#install-agent">panel agent</a> does that, on a tablet the app. → <a href="#install-loxberry">Installation</a></dd>
+        <dt>Plugin and app (“In the network”)</dt><dd>The server stays on the LoxBerry, the app on the tablet is the screen. It switches the display on doorbell, presence and at night, starts after booting, shows full screen and can talk at the intercom. Setup still happens only on the LoxBerry. Good for several displays and for tablets in a network of their own. → <a href="#install-android">Installation</a></dd>
+        <dt>App only (“On this device”)</dt><dd>The server runs inside the app on the tablet, without LoxBerry. The configurator is then on the tablet, <code>http://&lt;tablet IP&gt;:8099/config</code>. Easiest for a single tablet; every further tablet with its own server is set up on its own. → <a href="#install-android">Installation</a></dd>
+      </dl>
+      <p>Instead of the LoxBerry the server can also run in <a href="#install-docker">Docker</a> on another computer, which behaves like the plugin. You can switch at any time: in the app keep a finger on the clock page for three seconds, then “Change server”. Take your settings along with the <a href="#einstellungen-backup">backup</a>.</p>
 
       <h3 id="begriffe">Terms</h3>
       <dl class="begriffe">
