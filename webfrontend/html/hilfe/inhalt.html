@@ -11,13 +11,18 @@
 
       <h3 id="was-ist">Was LoxPanel ist</h3>
       <p>LoxPanel verbindet sich per WebSocket mit dem Miniserver, liest Räume, Kategorien und Bausteine selbst ein und zeigt sie als Kacheln. Man legt keine Bedienelemente von Hand an. Im Konfigurator bestimmt man nur, welches Gerät was zeigt und wie es aussieht. Alles läuft im eigenen Netz, ohne Cloud und ohne Konto.</p>
-      <p>Es gibt drei Wege, LoxPanel zu betreiben. Die Visu ist überall dieselbe:</p>
-      <ul>
-        <li><b>LoxBerry-Plugin (Docker):</b> ein zentraler Server für beliebig viele Displays. → <a href="#install-loxberry">Installation</a></li>
-        <li><b>Android-App:</b> der Server läuft in der App auf dem Tablet, ohne LoxBerry. Die App kann auch nur die Visu eines Servers im Netz zeigen. → <a href="#install-android">Installation</a></li>
-        <li><b>Docker</b> auf einem anderen Rechner (Portainer, compose). → <a href="#install-docker">Installation</a></li>
-      </ul>
-      <p>Ein Linux-Wandpanel bekommt zusätzlich den kleinen <a href="#install-agent">Panel-Agent</a>, der Chromium im Kiosk startet und das Display schaltet.</p>
+
+      <p>Wo der Server läuft und wie die Displays ihn nutzen, steht gleich unten unter <a href="#betriebsarten">Plugin, App oder beides</a>.</p>
+
+      <h3 id="betriebsarten">Plugin, App oder beides</h3>
+      <p>Das Herz von LoxPanel ist der Server. Er spricht mit dem Miniserver und liefert Visu und Konfigurator. Die Visu ist überall dieselbe, es ändert sich nur, wo der Server läuft und wo man einrichtet:</p>
+      <dl>
+        <dt>Nur LoxBerry-Plugin</dt><dd>Der Server läuft auf dem LoxBerry, für beliebig viele Displays. Jedes Display öffnet die Visu im Browser, <code>http://&lt;LoxBerry&gt;:8099/?panel=&lt;kennung&gt;</code>. Eingerichtet wird alles an einer Stelle, im Konfigurator am LoxBerry. Ein Browser kann das Display aber nicht ein- und ausschalten; das übernimmt am Linux-Wandpanel der <a href="#install-agent">Panel-Agent</a>, am Tablet die App. → <a href="#install-loxberry">Installation</a></dd>
+        <dt>Plugin und App („Im Netz“)</dt><dd>Der Server bleibt auf dem LoxBerry, die App auf dem Tablet ist der Bildschirm. Sie schaltet das Display bei Klingel, Präsenz und nachts, startet nach dem Booten, zeigt Vollbild und kann an der Intercom gegensprechen. Eingerichtet wird weiter nur am LoxBerry. Gut bei mehreren Displays und für Tablets in einem eigenen Netz. → <a href="#install-android">Installation</a></dd>
+        <dt>Nur App („Auf diesem Gerät“)</dt><dd>Der Server läuft in der App auf dem Tablet, ohne LoxBerry. Der Konfigurator liegt dann auf dem Tablet, <code>http://&lt;IP des Tablets&gt;:8099/config</code>. Am einfachsten für ein einzelnes Tablet; jedes weitere Tablet mit eigenem Server richtet man für sich ein. → <a href="#install-android">Installation</a></dd>
+      </dl>
+      <div class="tipp"><p><b>Wichtig fürs Tablet:</b> Das Plugin allein kann ein Tablet nicht steuern. Damit es das Display einschaltet, nach „Display aus nach“ abschaltet, nachts abdunkelt und bei <a href="#visu-klingel">Klingel</a> oder <a href="#praesenz">Präsenzmelder</a> aufweckt, muss am Tablet zusätzlich die LoxPanel-App installiert sein, in der Betriebsart „Im Netz“. Ein normaler Browser zeigt nur die Visu. Fully Kiosk und WallPanel können das Display ebenfalls ein- und ausschalten (<a href="#display-steuerung">Display ein- und ausschalten</a>), die echte Helligkeit senkt nachts aber nur die App.</p></div>
+      <p>Statt auf dem LoxBerry kann der Server auch in <a href="#install-docker">Docker</a> auf einem anderen Rechner laufen, das verhält sich wie das Plugin. Wechseln geht jederzeit: In der App auf der Uhr-Seite den Finger drei Sekunden liegen lassen, dann „Server ändern“. Die Einstellungen nimmt man über die <a href="#einstellungen-backup">Sicherung</a> mit.</p>
 
       <h3 id="begriffe">Begriffe</h3>
       <dl class="begriffe">
@@ -29,6 +34,22 @@
         <dt>Widget</dt><dd>Eine fertige Fläche statt Kacheln: Wetter, <a href="#einstellungen-calendar">Kalender</a>, Energiefluss, <a href="#einstellungen-intercom">Kamera</a>, Verlauf, Werte oder Audio. Es steht als <a href="#aufteilung">Pane</a> 2 neben den Kacheln, auf der <a href="#visu-uhr">Uhr-Seite</a> oder als ganze Seite.</dd>
         <dt>Standard für alle Ansichten</dt><dd>Aussehen und Verhalten für alle Ansichten. Eine Ansicht übernimmt sie, solange sie „Wie Standard“ zeigt oder ein Feld leer lässt.</dd>
         <dt>Uhr-Seite</dt><dd>Der Bildschirmschoner der Visu mit Uhr, Wetter und Terminen. Er erscheint nach der eingestellten Leerlaufzeit.</dd>
+      </dl>
+
+      <h3 id="visu-bauen">So baust du deine Visu</h3>
+      <p>Eine Visu entsteht in vier Stufen. Jede Stufe ist freiwillig: Was du nicht einstellst, kommt von der Stufe darüber. Fang oben an und geh nur so weit, wie du es brauchst.</p>
+      <ol>
+        <li><b>Was zeigt das Gerät?</b> Lege eine <a href="#ansichten">Ansicht</a> an und wähle unter <a href="#ansicht-inhalt">Inhalt</a>, wie die untere Leiste arbeitet. Bei „Raum-Ansicht“ und „Klassisch“ stellt LoxPanel die Kacheln selbst aus den Räumen und Kategorien deines Miniservers zusammen. Bei „Eigene Auswahl“ legst du die Bausteine selbst auf Seiten, im <a href="#ansicht-seiten">Seiten-Editor</a>.</li>
+        <li><b>Wie sieht alles aus?</b> Unter <a href="#standard">Standard für alle Ansichten</a> → Aussehen wählst du einmal Kachel-Set oder Grundfarbe, Kachel-Aufbau (z. B. Status oben oder unten), Tab-Leiste, Schrift und Größen. Das gilt für jede Ansicht.</li>
+        <li><b>Soll eine Ansicht anders aussehen?</b> In der Ansicht unter <a href="#ansicht-aussehen">Aussehen</a> steht jede Gruppe (Kacheln, Grundfarbe, Schrift, Größen) zuerst auf „Wie Standard“. Die Felder sind dann ausgegraut und zeigen, was gilt. Tippe sie an oder wähle „Eigene“, und du stellst diese Gruppe nur für diese Ansicht ein. Die anderen Gruppen bleiben beim Standard.</li>
+        <li><b>Soll eine einzelne Kachel anders sein?</b> Unter <a href="#kachel-optionen">Kacheln gestalten</a> gibst du einer Kachel eigene Farben, ein anderes Icon oder einen Kurznamen, oder du blendest sie aus.</li>
+      </ol>
+      <p>Merke: „Eigene Auswahl“ unter Inhalt bestimmt, <i>welche</i> Kacheln zu sehen sind. „Eigene“ unter Aussehen bestimmt, <i>wie</i> sie aussehen. Das eine hängt nicht vom anderen ab.</p>
+      <p>Drei typische Wege:</p>
+      <dl>
+        <dt>Überall gleich</dt><dd>Nur Stufe 1 und 2. Alle Geräte sehen gleich aus, jedes zeigt seine Räume.</dd>
+        <dt>Eigene Kacheln, gewohntes Aussehen</dt><dd>Inhalt → „Eigene Auswahl“ und die Seiten im Seiten-Editor füllen. Das Aussehen bleibt „Wie Standard“.</dd>
+        <dt>Ein Gerät ganz eigen</dt><dd>Eine eigene Ansicht für das Gerät, dort unter Aussehen die Gruppen auf „Eigene“. Zum Beispiel ein helles Kachel-Set nur fürs Schlafzimmer.</dd>
       </dl>
 
       <h3 id="aufteilung">Geräteklassen und Aufteilung</h3>
@@ -242,7 +263,7 @@ volumes:
 
       <h3 id="visu-uhr">Uhr-Seite (Bildschirmschoner)</h3>
       <p>Nach der Leerlaufzeit erscheint die Uhr-Seite mit Uhr, Wetter und den nächsten Terminen. Auf dem Tablet ist daneben bzw. darunter Platz für eine zweite Fläche (<a href="#ansicht-verhalten">Verhalten → Screensaver</a>). Ein Tipp weckt die Visu. Danach schaltet das Display ab, wenn „Display aus nach“ gesetzt ist.</p>
-      <p>Nachts kann die Uhr-Seite nur die Uhrzeit zeigen, gedimmt auf Schwarz (Nacht-Uhr), und das Display abdunkeln. Siehe <a href="#standard-verhalten">Standard für alle Ansichten → Verhalten</a>.</p>
+      <p>Nachts kann die Uhr-Seite nur die Uhrzeit zeigen, gedimmt auf Schwarz (Nacht-Uhr), und das Display abdunkeln. Siehe <a href="#standard-verhalten">Standard für alle Ansichten → Verhalten</a>. Am Tablet braucht das die LoxPanel-App, siehe <a href="#betriebsarten">Plugin, App oder beides</a>.</p>
 
       <h3 id="visu-gesten">Zwei-Finger-Gesten</h3>
       <p>Wenn eingeschaltet, bedienen zwei Finger den Raum der Seite wie ein Loxone-Taster:</p>
@@ -405,7 +426,7 @@ volumes:
         <dt>PIN merken (Sek.)</dt><dd>Siehe <a href="#visu-pin">PIN</a>. 0 = jedes Mal fragen.</dd>
         <dt>Gesten</dt><dd><a href="#visu-gesten">Zwei-Finger-Gesten</a> an oder aus, welcher Raum außerhalb von Raumseiten gilt, Hinweis-Symbol.</dd>
       </dl>
-      <p>„Display aus nach“, Nachts abdunkeln und Aufhellen stehen im <a href="#standard-verhalten">Standard für alle Ansichten</a> und auf der Karte jedes Geräts, dort auch der <a href="#praesenz">Präsenzmelder</a>.</p>
+      <p>„Display aus nach“, Nachts abdunkeln und Aufhellen stehen im <a href="#standard-verhalten">Standard für alle Ansichten</a> und auf der Karte jedes Geräts, dort auch der <a href="#praesenz">Präsenzmelder</a>. Am Tablet braucht das die LoxPanel-App, siehe <a href="#betriebsarten">Plugin, App oder beides</a>.</p>
     </section>
 
     <!-- ================================================================ -->
@@ -415,16 +436,16 @@ volumes:
 
       <h3 id="standard-aussehen">Aussehen</h3>
       <p class="ort">Ansichten → Standard für alle Ansichten → <b>Aussehen</b></p>
-      <p>Kachel-Set, Kachelgestaltung (Aufbau, Tab-Leiste, Ecken, Rahmen), Grundfarbe, Sprache, Schrift und Größen. Dieselben Felder wie unter <a href="#ansicht-aussehen">Aussehen</a> einer Ansicht, nur für alle. In einer Ansicht stehen Kacheln, Grundfarbe, Schrift und Größen zuerst auf „Wie Standard“; erst „Eigene“ zeigt die Felder. Die Kacheln gelten dabei als Ganzes: Wählt eine Ansicht dort etwas Eigenes, gilt nichts davon aus dem Standard.</p>
+      <p>Kachel-Set, Kachelgestaltung (Aufbau, Tab-Leiste, Ecken, Rahmen), Grundfarbe, Sprache, Schrift und Größen. Dieselben Felder wie unter <a href="#ansicht-aussehen">Aussehen</a> einer Ansicht, nur für alle. In einer Ansicht stehen Kacheln, Grundfarbe, Schrift und Größen zuerst auf „Wie Standard“; die Felder stehen dann ausgegraut da, ein Tipp darauf oder „Eigene“ macht sie wählbar. Die Kacheln gelten dabei als Ganzes: Wählt eine Ansicht dort etwas Eigenes, gilt nichts davon aus dem Standard.</p>
       <p>Darunter die <b>Kategorie-Farben</b>: je Kategorie eine Zustands-Ampel (◐) mit Aktiv- und OK-Farbe, z. B. Sicherheit rot bei Alarm, grün wenn alles in Ordnung ist. Ohne Ampel eine einfache Farbe oder neutral. „Standard“ übernimmt die Farbe aus Loxone Config.</p>
 
       <h3 id="standard-verhalten">Verhalten</h3>
       <p class="ort">Ansichten → Standard für alle Ansichten → <b>Verhalten</b></p>
       <dl>
-        <dt>Nachts abdunkeln (%)</dt><dd>Wie stark das Display nachts dunkler wird. In der <a href="#install-android">LoxPanel-App</a> senkt das die echte Helligkeit. Wann es Nacht ist, steht unter <a href="#einstellungen-nacht">Einstellungen → Nacht &amp; Gesten</a>.</dd>
+        <dt>Nachts abdunkeln (%)</dt><dd>Wie stark das Display nachts dunkler wird. In der <a href="#install-android">LoxPanel-App</a> senkt das die echte Helligkeit. Wann es Nacht ist, steht unter <a href="#einstellungen-nacht">Einstellungen → Nacht &amp; Gesten</a>. Am Tablet braucht das die LoxPanel-App, siehe <a href="#betriebsarten">Plugin, App oder beides</a>.</dd>
         <dt>Aufhellen bei Berührung (Sek.)</dt><dd>Nachts hellt eine Berührung das Display so lange voll auf.</dd>
         <dt>Nacht-Uhr</dt><dd>Nachts zeigt die <a href="#visu-uhr">Uhr-Seite</a> nur die Uhrzeit, gedimmt, wie die Nachtanzeige der Loxone-Taster. Helligkeit einstellbar.</dd>
-        <dt>Display aus nach (Sek.)</dt><dd>Für jedes Gerät ohne eigenen Wert. 0 = Display bleibt an. Solange ein <a href="#praesenz">Präsenzmelder</a> des Geräts jemanden meldet, bleibt es hell.</dd>
+        <dt>Display aus nach (Sek.)</dt><dd>Für jedes Gerät ohne eigenen Wert. 0 = Display bleibt an. Solange ein <a href="#praesenz">Präsenzmelder</a> des Geräts jemanden meldet, bleibt es hell. Am Tablet braucht das die LoxPanel-App, siehe <a href="#betriebsarten">Plugin, App oder beides</a>.</dd>
         <dt>Auto-Neustart alle (Std.)</dt><dd>Für alle Ansichten, die selbst nichts eintragen.</dd>
         <dt>Gesten für alle Ansichten</dt><dd><a href="#visu-gesten">Zwei-Finger-Gesten</a> und Hinweis-Symbol an oder aus. Was Doppel- und Dreifachtipp auslösen, steht unter <a href="#einstellungen-nacht">Einstellungen → Nacht &amp; Gesten</a>.</dd>
       </dl>
@@ -440,17 +461,17 @@ volumes:
       <p>Eine Karte je Gerät mit fünf Zeilen. „Ändern“ klappt den Editor der Zeile auf, gespeichert wird mit der Leiste unten.</p>
       <dl>
         <dt>Zeigt</dt><dd>Welche Ansicht das Gerät zeigt. Ein Wechsel lädt die Visu auf dem Gerät sofort neu.</dd>
-        <dt>Display</dt><dd>„Display aus nach“, Nachts abdunkeln, Aufhellen, <a href="#praesenz">Präsenzmelder</a>. Leer gilt der Wert aus dem <a href="#standard">Standard für alle Ansichten</a>. Nur für die <a href="#install-android">LoxPanel-App</a>: „Zurück nach vorne nach“ holt die App nach dieser Zeit selbst zurück, wenn eine andere App sie verdeckt, etwa die Shelly-Oberfläche. Sofort geht das mit „Nach vorne“ im Kopf der Karte. Beides wirkt nur, solange die App läuft; hat eine andere App sie beendet, muss sie am Gerät neu gestartet werden.</dd>
+        <dt>Display</dt><dd>„Display aus nach“, Nachts abdunkeln, Aufhellen, <a href="#praesenz">Präsenzmelder</a>. Leer gilt der Wert aus dem <a href="#standard">Standard für alle Ansichten</a>. Nur für die <a href="#install-android">LoxPanel-App</a>: „Zurück nach vorne nach“ holt die App nach dieser Zeit selbst zurück, wenn eine andere App sie verdeckt, etwa die Shelly-Oberfläche. Sofort geht das mit „Nach vorne“ im Kopf der Karte. Beides wirkt nur, solange die App läuft; hat eine andere App sie beendet, muss sie am Gerät neu gestartet werden. Am Tablet braucht das die LoxPanel-App, siehe <a href="#betriebsarten">Plugin, App oder beides</a>.</dd>
         <dt>Betriebsmodi</dt><dd>Welche Ansicht bei welchem <a href="#betriebsmodus">Loxone-Betriebsmodus</a> erscheint.</dd>
         <dt>Technik</dt><dd>Gemeldete Bildschirmgröße, Zielkachel und Skalierung (mit Vorschlag), <a href="#display-steuerung">Display-Steuerung</a> für Fully Kiosk oder WallPanel. Je Gerät gibt es hier auch ein <a href="#einstellungen-backup">Diagnose-Paket</a>.</dd>
         <dt>Entfernen</dt><dd>Nimmt das Gerät aus der Liste.</dd>
       </dl>
 
       <h3 id="display-steuerung">Display ein- und ausschalten</h3>
-      <p>Die <a href="#install-android">LoxPanel-App</a> und der Linux-Agent schalten das Display selbst. Bei <b>Fully Kiosk</b> die Remote-Admin-Schnittstelle einschalten (Port 2323, Passwort), bei <b>WallPanel</b> den HTTP-Server (Port 2971), und das in der Zeile Technik unter Display-Steuerung eintragen. Dann schaltet der Server das Display bei <a href="#visu-klingel">Klingel</a>, Wecker, Notify und Goto ein und nach der Abschaltzeit aus.</p>
+      <p>Die <a href="#install-android">LoxPanel-App</a> und der Linux-Agent schalten das Display selbst. Bei <b>Fully Kiosk</b> die Remote-Admin-Schnittstelle einschalten (Port 2323, Passwort), bei <b>WallPanel</b> den HTTP-Server (Port 2971), und das in der Zeile Technik unter Display-Steuerung eintragen. Dann schaltet der Server das Display bei <a href="#visu-klingel">Klingel</a>, Wecker, Notify und Goto ein und nach der Abschaltzeit aus. Warum das Plugin allein kein Display schalten kann: <a href="#betriebsarten">Plugin, App oder beides</a>.</p>
 
       <h3 id="praesenz">Display nach Anwesenheit</h3>
-      <p>Ist beim Gerät ein Präsenzmelder gewählt, bleibt das Display hell, solange er jemanden meldet, und geht aus, wenn der Raum leer wird. Das wirkt mit der <a href="#install-android">LoxPanel-App</a>, <a href="#display-steuerung">Fully Kiosk</a> und WallPanel, nicht bei Linux-Geräten mit <a href="#install-agent">Agent</a>.</p>
+      <p>Ist beim Gerät ein Präsenzmelder gewählt, bleibt das Display hell, solange er jemanden meldet, und geht aus, wenn der Raum leer wird. Das wirkt mit der <a href="#install-android">LoxPanel-App</a>, <a href="#display-steuerung">Fully Kiosk</a> und WallPanel, nicht bei Linux-Geräten mit <a href="#install-agent">Agent</a>. Warum das Plugin allein kein Display schalten kann: <a href="#betriebsarten">Plugin, App oder beides</a>.</p>
       <p>Gewählt wird er unter Display → Ändern. Die Auswahl zeigt zuerst nur die Präsenzmelder aus Loxone Config. „Andere Bausteine anzeigen …“ blendet die übrigen Ein/Aus-Bausteine ein, etwa einen Bewegungsmelder am Digitaleingang oder einen Merker; „Nur Präsenzmelder anzeigen …“ ganz oben in der Liste macht sie wieder kurz, ebenso das Zuklappen des Editors. Die gewählte Einstellung bleibt dabei unverändert. Gibt es keinen Präsenzmelder, steht gleich die ganze Liste da.</p>
 
       <h3 id="betriebsmodus">Betriebsmodus: Loxone schaltet die Ansicht um</h3>
