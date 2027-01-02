@@ -22,6 +22,7 @@
         <dt>Plugin and app (“In the network”)</dt><dd>The server stays on the LoxBerry, the app on the tablet is the screen. It switches the display on doorbell, presence and at night, starts after booting, shows full screen and can talk at the intercom. Setup still happens only on the LoxBerry. Good for several displays and for tablets in a network of their own. → <a href="#install-android">Installation</a></dd>
         <dt>App only (“On this device”)</dt><dd>The server runs inside the app on the tablet, without LoxBerry. The configurator is then on the tablet, <code>http://&lt;tablet IP&gt;:8099/config</code>. Easiest for a single tablet; every further tablet with its own server is set up on its own. → <a href="#install-android">Installation</a></dd>
       </dl>
+      <div class="tipp"><p><b>Important for tablets:</b> The plugin alone cannot control a tablet. For it to switch the display on, off after “Display off after”, dim it at night and wake it on <a href="#visu-klingel">doorbell</a> or <a href="#praesenz">presence sensor</a>, the LoxPanel app must also be installed on the tablet, in the mode “In the network”. A normal browser only shows the visu. Fully Kiosk and WallPanel can also switch the display on and off (<a href="#display-steuerung">Switching the display on and off</a>), but only the app lowers the real brightness at night.</p></div>
       <p>Instead of the LoxBerry the server can also run in <a href="#install-docker">Docker</a> on another computer, which behaves like the plugin. You can switch at any time: in the app keep a finger on the clock page for three seconds, then “Change server”. Take your settings along with the <a href="#einstellungen-backup">backup</a>.</p>
 
       <h3 id="begriffe">Terms</h3>
@@ -255,7 +256,7 @@ volumes:
 
       <h3 id="visu-uhr">Clock page (screensaver)</h3>
       <p>After the idle time the clock page appears with clock, weather and the next appointments. On the tablet there is room next to or below it for a second area (<a href="#ansicht-verhalten">Behaviour → Screensaver</a>). A tap wakes the visu. After that the display turns off if “Display off after” is set.</p>
-      <p>At night the clock page can show only the time, dimmed to black (night clock), and darken the display. See <a href="#standard-verhalten">Standard for all views → Behaviour</a>.</p>
+      <p>At night the clock page can show only the time, dimmed to black (night clock), and darken the display. See <a href="#standard-verhalten">Standard for all views → Behaviour</a>. On a tablet this needs the LoxPanel app, see <a href="#betriebsarten">Plugin, app or both</a>.</p>
 
       <h3 id="visu-gesten">Two-finger gestures</h3>
       <p>When turned on, two fingers control the room of the page like a Loxone push button:</p>
@@ -419,7 +420,7 @@ volumes:
         <dt>Remember PIN (sec.)</dt><dd>See <a href="#visu-pin">PIN</a>. 0 = ask every time.</dd>
         <dt>Gestures</dt><dd><a href="#visu-gesten">Two-finger gestures</a> on or off, which room applies outside room pages, hint icon.</dd>
       </dl>
-      <p>“Display off after”, dim at night and brighten are in the <a href="#standard-verhalten">standard for all views</a> and on the card of each device, which also has the <a href="#praesenz">presence sensor</a>.</p>
+      <p>“Display off after”, dim at night and brighten are in the <a href="#standard-verhalten">standard for all views</a> and on the card of each device, which also has the <a href="#praesenz">presence sensor</a>. On a tablet this needs the LoxPanel app, see <a href="#betriebsarten">Plugin, app or both</a>.</p>
     </section>
 
 
@@ -436,10 +437,10 @@ volumes:
       <h3 id="standard-verhalten">Behaviour</h3>
       <p class="ort">Views → Standard for all views → <b>Behaviour</b></p>
       <dl>
-        <dt>Dim at night (%)</dt><dd>How much darker the display gets at night. In the <a href="#install-android">LoxPanel app</a> this lowers the real brightness. When it is night is set under <a href="#einstellungen-nacht">Settings → Night &amp; gestures</a>.</dd>
+        <dt>Dim at night (%)</dt><dd>How much darker the display gets at night. In the <a href="#install-android">LoxPanel app</a> this lowers the real brightness. When it is night is set under <a href="#einstellungen-nacht">Settings → Night &amp; gestures</a>. On a tablet this needs the LoxPanel app, see <a href="#betriebsarten">Plugin, app or both</a>.</dd>
         <dt>Brighten on touch (s)</dt><dd>At night a touch brightens the display fully for this long.</dd>
         <dt>Night clock</dt><dd>At night the <a href="#visu-uhr">clock page</a> shows only the time, dimmed, like the night display of the Loxone switches. Brightness adjustable.</dd>
-        <dt>Display off after (sec.)</dt><dd>For every device without its own value. 0 = the display stays on. As long as a <a href="#praesenz">presence sensor</a> of the device reports someone, it stays bright.</dd>
+        <dt>Display off after (sec.)</dt><dd>For every device without its own value. 0 = the display stays on. As long as a <a href="#praesenz">presence sensor</a> of the device reports someone, it stays bright. On a tablet this needs the LoxPanel app, see <a href="#betriebsarten">Plugin, app or both</a>.</dd>
         <dt>Auto-restart every (hrs.)</dt><dd>For all views that set nothing themselves.</dd>
         <dt>Gestures for all views</dt><dd><a href="#visu-gesten">Two-finger gestures</a> and hint icon on or off. What double and triple tap trigger is set under <a href="#einstellungen-nacht">Settings → Night &amp; gestures</a>.</dd>
       </dl>
@@ -455,17 +456,17 @@ volumes:
       <p>One card per device with five rows. “Change” opens the editor of the row; the bar at the bottom saves.</p>
       <dl>
         <dt>Shows</dt><dd>Which view the device shows. A change reloads the visu on the device at once.</dd>
-        <dt>Display</dt><dd>“Display off after”, dim at night, brighten, <a href="#praesenz">presence sensor</a>. Empty takes the value from the <a href="#standard">standard for all views</a>. For the <a href="#install-android">LoxPanel app</a> only: “Back to the front after” brings the app back after this time when another app covers it, such as the Shelly interface. “To front” in the card header does it at once. Both work only while the app is running; if another app has closed it, it has to be started again on the device.</dd>
+        <dt>Display</dt><dd>“Display off after”, dim at night, brighten, <a href="#praesenz">presence sensor</a>. Empty takes the value from the <a href="#standard">standard for all views</a>. For the <a href="#install-android">LoxPanel app</a> only: “Back to the front after” brings the app back after this time when another app covers it, such as the Shelly interface. “To front” in the card header does it at once. Both work only while the app is running; if another app has closed it, it has to be started again on the device. On a tablet this needs the LoxPanel app, see <a href="#betriebsarten">Plugin, app or both</a>.</dd>
         <dt>Operating modes</dt><dd>Which view appears for which <a href="#betriebsmodus">Loxone operating mode</a>.</dd>
         <dt>Technology</dt><dd>Reported screen size, target tile and scaling (with a suggestion), <a href="#display-steuerung">display control</a> for Fully Kiosk or WallPanel. Each device also has a <a href="#einstellungen-backup">diagnostics package</a> here.</dd>
         <dt>Remove</dt><dd>Takes the device off the list.</dd>
       </dl>
 
       <h3 id="display-steuerung">Switching the display on and off</h3>
-      <p>The <a href="#install-android">LoxPanel app</a> and the Linux agent switch the display themselves. With <b>Fully Kiosk</b> enable the Remote Admin interface (port 2323, password), with <b>WallPanel</b> the HTTP server (port 2971), and enter it in the Technology row under display control. The server then switches the display on for <a href="#visu-klingel">doorbell</a>, alarm clock, notify and goto, and off after the timeout.</p>
+      <p>The <a href="#install-android">LoxPanel app</a> and the Linux agent switch the display themselves. With <b>Fully Kiosk</b> enable the Remote Admin interface (port 2323, password), with <b>WallPanel</b> the HTTP server (port 2971), and enter it in the Technology row under display control. The server then switches the display on for <a href="#visu-klingel">doorbell</a>, alarm clock, notify and goto, and off after the timeout. Why the plugin alone cannot switch a display: <a href="#betriebsarten">Plugin, app or both</a>.</p>
 
       <h3 id="praesenz">Display by presence</h3>
-      <p>If a presence sensor is chosen for the device, the display stays bright while it reports someone and turns off when the room is empty. This works with the <a href="#install-android">LoxPanel app</a>, <a href="#display-steuerung">Fully Kiosk</a> and WallPanel, not on Linux devices with the <a href="#install-agent">agent</a>.</p>
+      <p>If a presence sensor is chosen for the device, the display stays bright while it reports someone and turns off when the room is empty. This works with the <a href="#install-android">LoxPanel app</a>, <a href="#display-steuerung">Fully Kiosk</a> and WallPanel, not on Linux devices with the <a href="#install-agent">agent</a>. Why the plugin alone cannot switch a display: <a href="#betriebsarten">Plugin, app or both</a>.</p>
       <p>It is chosen under Display → Change. The list first shows only the presence detectors from Loxone Config. “Show other blocks …” adds the other on/off blocks, such as a motion sensor on a digital input or a flag; “Show presence detectors only …” at the top of the list makes it short again, and so does closing the editor. The chosen setting stays unchanged. If there is no presence detector, the full list appears straight away.</p>
 
       <h3 id="betriebsmodus">Operating mode: Loxone switches the view</h3>
