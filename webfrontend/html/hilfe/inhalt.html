@@ -113,7 +113,16 @@ $BIN/loxpanel-ctl.sh zustand    # Port, läuft, gestoppt seit, wer den Port bele
         <dt>Im Netz</dt><dd>Die App zeigt die Visu eines anderen LoxPanel-Servers (LoxBerry, <a href="#install-docker">Docker</a>, anderes Tablet). Ins Feld kommt <code>host</code> oder <code>host:port</code>; die Zeile aus <a href="#geraet-verbinden">Gerät verbinden</a> darf samt <code>http://</code> eingefügt werden. Die App prüft den Server und meldet sich dann im Konfigurator wie ein neues Gerät.</dd>
         <dt>Nur im Hintergrund (Begleit-Tablet)</dt><dd>Vorn bleibt eine andere App, z. B. die Loxone-App. Siehe <a href="#begleit-tablet">Begleit-Tablet</a>.</dd>
       </dl>
-      <p><b>Später ändern:</b> auf der Uhr-Seite den Finger drei Sekunden liegen lassen, dann „Server ändern“. Antwortet der Server nicht, steht der Knopf auf der Fehlerseite der App.</p>
+      <p><b>Später ändern:</b> auf der Uhr-Seite einen Finger auflegen und drei Sekunden liegen lassen, dann „Server ändern“. Die Visu geht schon nach dem Antippen auf; den Finger trotzdem liegen lassen, nach drei Sekunden erscheint die Frage. Anfangen muss man auf der Uhr-Seite, in der offenen Visu geht es nicht. Antwortet der Server nicht, steht der Knopf auf der Fehlerseite der App.</p>
+      <h4 id="android-im-netz">App und LoxBerry zusammen („Im Netz“)</h4>
+      <p>Mit „Im Netz“ ist die App der Bildschirm und der LoxPanel-Server auf dem LoxBerry das Gehirn. Dafür das <a href="#install-loxberry">LoxBerry-Plugin</a> und die App installieren und in der App „Im Netz“ mit der Adresse des LoxBerry wählen, z. B. <code>10.0.0.55:8099</code>. Eingerichtet wird dann alles im Konfigurator am LoxBerry. Die App übernimmt am Tablet, was am Linux-Wandpanel der <a href="#install-agent">Agent</a> macht:</p>
+      <ul>
+        <li>Display ein und aus, z. B. wenn es <a href="#visu-klingel">klingelt</a>, über den <a href="#praesenz">Präsenzmelder</a> oder nach „Display aus nach“, und nachts die echte Helligkeit senken,</li>
+        <li>Vollbild, eigener <a href="#visu-uhr">Bildschirmschoner</a> und Start nach dem Booten,</li>
+        <li><a href="#visu-klingel">Gegensprechen</a> an der Intercom.</li>
+      </ul>
+      <p>Ein normaler Browser zeigt dieselbe Visu, kann das Tablet aber nicht steuern.</p>
+      <p><b>Was sich wann lohnt:</b> „Im Netz“ bei mehreren Displays, weil man alles nur einmal am LoxBerry einrichtet, und wenn das Tablet in einem getrennten Netz hängt, etwa einem IoT-VLAN. Dann braucht es nur Port 8099 zum LoxBerry; zum Miniserver muss nichts offen sein, auch das Kamerabild kommt über den LoxPanel-Server. Nur fürs Gegensprechen muss das Tablet die Türstation selbst erreichen, weil Türstation und Display den Ton direkt austauschen. Für ein einzelnes Tablet im Heimnetz ist „Auf diesem Gerät“ einfacher. Dann spricht das Tablet selbst mit dem Miniserver (Port 443 bei Gen2, 80 bei Gen1) und mit dem Audioserver (Port 7091).</p>
       <h4 id="android-stabil">Was die App am Laufen hält</h4>
       <ul>
         <li>Mit eigenem Server fragt ein Wächter alle 30 s nach dem Server. Antwortet er dreimal nicht, startet Android die App neu, höchstens dreimal je Stunde. Fehlt nur die Verbindung zum Miniserver, verbindet der Server von selbst neu.</li>
@@ -216,13 +225,14 @@ volumes:
 
       <h3 id="visu-navigation">Navigation</h3>
       <p>Unten steht eine Leiste mit bis zu vier Tabs, z. B. <b>Favoriten</b>, <b>Zentral</b>, <b>Räume</b>, <b>Kategorien</b>, einzelne Räume oder Kategorien oder eigene Seiten. Der erste Tab ist die Startseite. In der Raum-Ansicht zeigt die Leiste die Kategorien des Raums. Welche Tabs erscheinen, legt die Ansicht fest (<a href="#ansicht-inhalt">Inhalt</a>).</p>
-      <p>Die Hausübersicht zeigt Räume, was gerade an ist, Audio, Uhr, Wetter und Energie. Sie stellt sich aus der Anlage selbst zusammen.</p>
+      <p>Die Hausübersicht zeigt Räume, was gerade an ist, Audio, Uhr, Wetter und Energie. Sie stellt sich aus der Anlage selbst zusammen. Was unter „Gerade aktiv“ zählt und welche Energie oben steht, wählt die Ansicht (<a href="#ansicht-aussehen">Aussehen → Hausübersicht</a>).</p>
 
       <h3 id="visu-kacheln">Kacheln</h3>
       <ul>
         <li><b>Tippen</b> schaltet einen Schalter oder öffnet die Detailseite des Bausteins.</li>
         <li><b>Direkt schalten:</b> Auf Wunsch schaltet eine Lichtsteuerung per Tipp aus bzw. in eine gewählte Stimmung, ein Tor fährt per Tipp auf, zu oder stoppt. Lang drücken öffnet weiterhin das Menü.</li>
         <li><b>1 s halten:</b> Eine Kachel kann so eingestellt sein, dass sie nur nach einer Sekunde Drücken schaltet, als Schutz z. B. für „Abwesend“.</li>
+        <li><b>Schieber und Tasten:</b> Ist das in der Ansicht eingeschaltet (<a href="#ansicht-aussehen">Aussehen → Anzeige</a>), zeigen Schalter oben rechts einen Schieber mit ihrem Zustand und Taster einen runden Knopf; ein Tipp darauf schaltet wie ein Tipp auf die Kachel. Eine Lichtsteuerung bekommt ‹ › für die vorige und nächste Stimmung, „Aus“ wird dabei übersprungen.</li>
         <li>Aktive Kacheln sind farbig hervorgehoben. Rot heißt Warnung, z. B. Fenster offen oder pH außerhalb der Grenzwerte.</li>
       </ul>
       <p>Eingestellt wird das je Kachel unter <a href="#kachel-optionen">Kacheln gestalten</a>. Welche Loxone-Bausteine LoxPanel wie zeigt, steht in der <a href="#bausteine-liste">Liste der Bausteine</a>.</p>
@@ -241,7 +251,7 @@ volumes:
         <li><b>Links:</b> Beschattung. <b>Rechts:</b> <a href="#visu-musik">Musik</a>.</li>
         <li><b>Doppeltipp:</b> Raum verlassen. <b>Dreifachtipp:</b> Haus aus.</li>
       </ul>
-      <p>Ein Finger bedient die Visu wie gewohnt. In der <a href="#install-android">LoxPanel-App</a> wirken Gesten auch auf der <a href="#visu-uhr">Uhr-Seite</a> und bei dunklem Display, ohne es zu wecken. Ein Hinweis-Symbol unter den Kacheln zeigt auf Wunsch, was zwei Finger dort tun. Einstellungen unter <a href="#vorgaben-verhalten">Vorgaben → Verhalten</a> und je Ansicht unter <a href="#ansicht-verhalten">Verhalten</a>.</p>
+      <p>Ein Finger bedient die Visu wie gewohnt. In der <a href="#install-android">LoxPanel-App</a> wirken Gesten auch auf der <a href="#visu-uhr">Uhr-Seite</a> und bei dunklem Display, ohne es zu wecken. Ein Hinweis-Symbol unter den Kacheln zeigt auf Wunsch, was zwei Finger dort tun. Einstellungen unter <a href="#vorgaben-verhalten">Vorgaben → Verhalten</a> und je Ansicht unter <a href="#ansicht-verhalten">Verhalten</a>. Am PC lassen sie sich dort unter <a href="#gesten-probe">Gesten ausprobieren</a> mit der Maus testen.</p>
 
       <h3 id="visu-pin">Gesicherte Bausteine (PIN)</h3>
       <p>Bausteine mit Visu-Passwort fragen nach der PIN. Nach der richtigen PIN fragt die Visu so lange nicht erneut, wie „PIN merken“ es erlaubt, und nur auf derselben Seite. <a href="#visu-uhr">Uhr-Seite</a>, Display aus und Seitenwechsel vergessen die PIN sofort.</p>
@@ -253,6 +263,7 @@ volumes:
 
       <h3 id="visu-musik">Musik</h3>
       <p>Audiozonen zeigen eine Liste mit Mini-Player und einen Raum-Player mit Cover, Titel, Lautstärke und Radio-Favoriten. Cover und Titel vom Loxone-Audioserver (Gen2) kommen über <a href="#einstellungen-audio">Einstellungen → Audio</a>.</p>
+      <p>Das <b>⋮</b> rechts oben öffnet die Musikauswahl der Zone mit Sendern und Favoriten, im Spieler der Hausübersicht, im festen Player im Split und auf der Detailseite der Zone.</p>
 
       <h3 id="visu-energie">Energiefluss</h3>
       <p>Das Widget Energiefluss zeigt die Knoten des Energieflussmonitors rund um das Haus, mit Leistung und Flussrichtung. Ein Speicher zeigt unter der Leistung seinen Ladestand. Eine Gruppe (etwa „Verbraucher“ oder „Heizung“) lässt sich antippen und zeigt dann ihre Verbraucher und Untergruppen, in der Mitte steht die Summe der Gruppe. „‹“ oben links geht eine Ebene zurück.</p>
@@ -357,8 +368,8 @@ volumes:
         <dt>Grundfarbe</dt><dd>Ohne Kachel-Set: eine Grundfarbe, aus der Hintergrund, Kacheln, Leiste, Schrift und Zustandsfarben berechnet werden.</dd>
         <dt>Kachelgestaltung</dt><dd>Geht mit jedem Farbschema, ob Kachel-Set oder Grundfarbe. Kachel-Aufbau: „Status oben“ (Zustand groß über dem Namen), „Status unten“ (Name groß, Zustand darunter, der klassische Aufbau), „Status oben, flach“ wie die Loxone-App, „Status oben, Symbol im Kreis“, „Status mittig“ (die aktive Kachel kippt ganz um) oder „Status seitlich“ (breite Zeilen). Tab-Leiste: unten, unten als Pille, oben nur mit Symbolen, seitlich links oder unten als Pille mit Namen. Ecken von eckig bis sehr rund und ein Rahmen um alle Kacheln mit 1 bis 6 px Strichstärke. „Wie Farbschema“ nimmt, was das Set mitbringt.</dd>
         <dt>Schrift</dt><dd>Schriftart, Größe, Farbe und Stärke.</dd>
-        <dt>Hausübersicht</dt><dd>„Status zuerst“, „Räume direkt“ (jede Raumkarte schaltet mit runden Tasten) oder „Spalte links“ für breite Schirme.</dd>
-        <dt>Anzeige</dt><dd>Ohne Raumnamen; <a href="#visu-uhr">Uhr-Seite</a> schwarz (Sparmodus); <a href="#ansicht-inhalt">Kopfzeile</a> ohne Kästen; Schirm-Hinweis, wenn es regnet oder in 6 Stunden Regen angesagt ist.</dd>
+        <dt>Hausübersicht</dt><dd>„Status zuerst“, „Räume direkt“ (jede Raumkarte schaltet mit runden Tasten) oder „Spalte links“ für breite Schirme. „Zählt unter ‚Gerade aktiv‘“: Haken für Licht, Musik, Schalter und Sauna. Was nicht zählt, fehlt in „Gerade aktiv“, in „n an“ der Raumkarten und in der Zahl der Titelzeile; ohne Haken gibt es die Zeile nicht. „Energie im Kopf“: Automatisch (der erste Energiefluss bzw. Energiemanager der Seite, sonst der Anlage), Keine oder ein bestimmter.</dd>
+        <dt>Anzeige</dt><dd>Ohne Raumnamen; <a href="#visu-uhr">Uhr-Seite</a> schwarz (Sparmodus); <a href="#ansicht-inhalt">Kopfzeile</a> ohne Kästen; Schirm-Hinweis, wenn es regnet oder in 6 Stunden Regen angesagt ist; <a href="#visu-kacheln">Schieber und Tasten auf Kacheln</a> (nicht bei gesperrten Bausteinen, auf der Uhr-Seite und im Aufbau „Status seitlich“, der schon eine Wippe hat).</dd>
         <dt>Aktiv-Overlay</dt><dd>Wie eine aktive Kachel hervorgehoben wird: Rahmen, Füllung, Deckkraft. Dazu der Rahmen inaktiver Kacheln und der <a href="#aufteilung">Panes</a>, falls er auf hellen Displays kaum sichtbar ist.</dd>
       </dl>
 
@@ -421,6 +432,7 @@ volumes:
         <dt>Auto-Neustart alle (Std.)</dt><dd>Für alle Ansichten, die selbst nichts eintragen.</dd>
         <dt id="klingelton">Klingelton</dt><dd>Aus, nur in der LoxPanel-App oder auf allen Displays. Im Browser spielt er nur, wenn der Browser Audio ohne Antippen erlaubt; die App und <a href="#display-steuerung">Fully Kiosk</a> tun das. Ein Testton prüft es. Bleibt es still: <a href="#fehler-ton">Kein Klingelton im Browser</a>.</dd>
         <dt>Gesten für alle Ansichten</dt><dd><a href="#visu-gesten">Zwei-Finger-Gesten</a> und Hinweis-Symbol. Für „Raum verlassen“ (Doppeltipp) und „Haus aus“ (Dreifachtipp) je Raum einen Taster aus Loxone Config wählen, dann regelt die Loxone-Logik alles. Ohne Taster schaltet LoxPanel aus, was im Raum an ist; das Raumklima bleibt dann unberührt. Bausteine mit Visu-Passwort fehlen in der Auswahl, weil eine Geste keine <a href="#visu-pin">PIN</a> abfragen kann.</dd>
+        <dt id="gesten-probe">Gesten ausprobieren</dt><dd>Die echte Visu in der Größe eines Geräts, auf der Seite eines Raums; Gerät, Ansicht und Raum sind wählbar. Es gelten die Einstellungen, wie sie gerade im Konfigurator stehen, auch ungespeichert. Die Maus spielt zwei Finger: Ziehen wischt hoch/runter oder quer, ein Klick tippt, zwei und drei schnelle Klicks sind Doppel- und Dreifachtipp. Im <b>Probelauf</b> stehen die Befehle jeder Geste unter dem Bild, an den Miniserver geht keiner. Mit „Wirklich schalten“ reagieren Licht, Beschattung und Musik wie am Gerät.</dd>
       </dl>
     </section>
 
@@ -445,14 +457,16 @@ volumes:
 
       <h3 id="praesenz">Display nach Anwesenheit</h3>
       <p>Ist beim Gerät ein Präsenzmelder gewählt, bleibt das Display hell, solange er jemanden meldet, und geht aus, wenn der Raum leer wird. Das wirkt mit der <a href="#install-android">LoxPanel-App</a>, <a href="#display-steuerung">Fully Kiosk</a> und WallPanel, nicht bei Linux-Geräten mit <a href="#install-agent">Agent</a>.</p>
+      <p>Gewählt wird er unter Display → Ändern. Die Auswahl zeigt zuerst nur die Präsenzmelder aus Loxone Config. „Andere Bausteine anzeigen …“ blendet die übrigen Ein/Aus-Bausteine ein, etwa einen Bewegungsmelder am Digitaleingang oder einen Merker; „Nur Präsenzmelder anzeigen …“ ganz oben in der Liste macht sie wieder kurz, ebenso das Zuklappen des Editors. Die gewählte Einstellung bleibt dabei unverändert. Gibt es keinen Präsenzmelder, steht gleich die ganze Liste da.</p>
 
       <h3 id="betriebsmodus">Betriebsmodus: Loxone schaltet die Ansicht um</h3>
       <p>Loxone kann die Ansicht je Betriebsart umschalten, z. B. tagsüber das Haus, nachts nur das Schlafzimmer. Der <b>🧭 Betriebsmodus-Assistent</b> führt durch die Einrichtung:</p>
       <ol>
-        <li>Modi festlegen und je Gerät die Ansicht wählen. „Unverändert lassen“ heißt, dieser Modus schaltet das Gerät nicht um.</li>
+        <li>Modi festlegen und je Gerät die Ansicht wählen. Zur Auswahl stehen die Betriebsmodi aus deiner Loxone-Konfiguration; ohne Verbindung zum Miniserver Beispiele wie Anwesend, Abwesend oder Urlaub. Ein eigener Name geht auch. „Unverändert lassen“ heißt, dieser Modus schaltet das Gerät nicht um.</li>
         <li>In Loxone Config je Betriebsart einen virtuellen HTTP-Ausgang mit dieser Adresse anlegen, der Modusname am Ende zählt:</li>
       </ol>
 <pre><code>GET http://&lt;server&gt;:8099/api/mode/&lt;modus&gt;</code></pre>
+      <p>Der Modusname in der Adresse ist der Name ohne Leer- und Sonderzeichen, Umlaute werden ersetzt (<code>Gäste</code> → <code>gaeste</code>); der Assistent zeigt die fertige Adresse zum Kopieren. Später ändert man die Zuordnung auf der Karte des Geräts unter Betriebsmodi → Ändern. Auch dort wählt man den Modus aus der Liste aus Loxone; „Eigener Modus …“ macht daraus ein Textfeld.</p>
 
       <h3 id="begleit-tablets">Begleit-Tablets</h3>
       <p>Tablets, auf denen die App nur im Hintergrund läuft (<a href="#begleit-tablet">Begleit-Tablet</a>). Hier stellt man Wetter, Farbe, Bewegungsmelder und <a href="#begleit-tablet">BLE-Scanner</a> ein und sieht den Zustand des Scanners.</p>
